@@ -56,9 +56,9 @@ function Chip({ cx, cy, w, rot, text, dot, depth, P, i = 0 }: { cx: number; cy: 
   const nudge = useNudge(cx, cy)
   return (
     <A x={cx - w / 2} y={cy - 27.5} w={w} h={55} style={nudge}>
-      <motion.div className="h-full w-full" initial={rich ? { opacity: 0, scale: 0.8 } : false}
-        animate={rich ? { opacity: 1, scale: 1, y: [0, -10, 0], x: [0, i % 2 ? 5 : -5, 0] } : undefined}
-        transition={{ opacity: { delay: 0.7 + i * 0.18, duration: 0.9 }, scale: { delay: 0.7 + i * 0.18, duration: 0.9, ease: [0.22, 1, 0.36, 1] }, y: { duration: 4.2 + i * 0.7, repeat: Infinity, ease: 'easeInOut', delay: 1.4 + i * 0.3 }, x: { duration: 5.6 + i * 0.5, repeat: Infinity, ease: 'easeInOut', delay: 1.4 + i * 0.3 } }}>
+      <motion.div className="h-full w-full" initial={rich ? { opacity: 0, scale: 0.94, filter: 'blur(8px)' } : false}
+        animate={rich ? { opacity: 1, scale: 1, filter: 'blur(0px)', y: [0, -10, 0], x: [0, i % 2 ? 5 : -5, 0] } : undefined}
+        transition={{ opacity: { delay: 0.6 + i * 0.12, duration: 1.1, ease: [0.22, 1, 0.36, 1] }, scale: { delay: 0.6 + i * 0.12, duration: 1.1, ease: [0.22, 1, 0.36, 1] }, filter: { delay: 0.6 + i * 0.12, duration: 1.1, ease: [0.22, 1, 0.36, 1] }, y: { duration: 4.2 + i * 0.7, repeat: Infinity, ease: 'easeInOut', delay: 1.4 + i * 0.3 }, x: { duration: 5.6 + i * 0.5, repeat: Infinity, ease: 'easeInOut', delay: 1.4 + i * 0.3 } }}>
       <div className="flex h-full w-full items-center justify-center">
       <motion.div style={{ x, y, opacity: o, rotate: rot, boxShadow: chipShadow, borderRadius: u(34.5), paddingLeft: u(26), paddingRight: u(26), gap: u(12) }} className={`${glass} inline-flex h-full shrink-0 items-center`}>
         <img alt="" src={dot} style={{ width: u(9), height: u(9) }} />
@@ -142,6 +142,13 @@ export default function Desktop() {
   const root = useUnit()
   useViewSync(root)
   const P = useP()
+  // the hero waits for its fonts (max 1.2 s), then everything enters once, smoothly; no reflow mid-animation
+  const [heroGo, setHeroGo] = useState(!rich)
+  useEffect(() => {
+    let on = true
+    Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1200))]).then(() => { if (on) requestAnimationFrame(() => setHeroGo(true)) })
+    return () => { on = false }
+  }, [])
   const [active, setActive] = useState(0) // the active question card: the first until the scan moves on
   useScanState(P, (i) => setActive((a) => (a === i ? a : i)))
   const shift = useCanvasShift()
@@ -159,6 +166,7 @@ export default function Desktop() {
       <Surface P={P} />
 
       {/* ---------- hero ---------- */}
+      {heroGo && (<>
       <A x={260} y={222} w={1400} reveal delay={0.08} className="text-center">
         <h1 className="!font-sans font-bold !tracking-[-0.015em]" style={{ fontSize: fs(66, 38), lineHeight: 1.1 }}>
           <span className="block bg-clip-text !text-transparent" style={{ backgroundImage: 'linear-gradient(90deg, #d9cdf3 0%, #ffffff 50%, #ece6fa 100%)' }}>Build your Global Capability Centre,</span>
@@ -178,6 +186,8 @@ export default function Desktop() {
       <Chip P={P} cx={1632.5} cy={674.5} w={279} rot={-1.05} text="Unclear accountability" dot={IMG.chipDotB} depth={70} i={1} />
       <Chip P={P} cx={1326.5} cy={827.5} w={227} rot={7.07} text="Difficulty scaling" dot={IMG.chipDotB} depth={110} i={2} />
       <Chip P={P} cx={594} cy={827.5} w={392} rot={-7.07} text="Not delivering what was planned" dot={IMG.chipDotA} depth={100} i={3} />
+
+      </>)}
 
       {/* ---------- what makes Finism different ---------- */}
       <A x={182} y={1542} w={276} reveal><h2 className="whitespace-nowrap !font-sans font-medium !tracking-normal !text-white" style={{ fontSize: fs(48, 30), lineHeight: 1.264 }}>What makes</h2></A>

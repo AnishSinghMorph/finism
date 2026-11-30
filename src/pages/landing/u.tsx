@@ -1,4 +1,4 @@
-import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react'
+import { useLayoutEffect, useRef, type CSSProperties, type ReactNode } from 'react'
 import { motion, type MotionStyle } from 'motion/react'
 
 // The desktop landing is laid out on the design's 1920-unit canvas: `--u` is the pixel size of one design unit
@@ -10,7 +10,8 @@ export const FIG_SHADOW = '0 63px 38px rgba(0,0,0,.05), 0 28px 28px rgba(0,0,0,.
 
 export function useUnit(designWidth = 1920) {
   const ref = useRef<HTMLDivElement>(null)
-  useEffect(() => {
+  // before the first paint, so the canvas never renders at one scale and then snaps to another
+  useLayoutEffect(() => {
     const el = ref.current!
     const set = () => el.style.setProperty('--u', `${el.clientWidth / designWidth}px`)
     set()
