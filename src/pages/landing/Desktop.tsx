@@ -136,7 +136,7 @@ export default function Desktop() {
       <Chip P={P} cx={1632.5} cy={674.5} w={279} rot={-1.05} text="Unclear accountability" dot={IMG.chipDotB} depth={70} i={1} />
       <Chip P={P} cx={1326.5} cy={827.5} w={227} rot={7.07} text="Difficulty scaling" dot={IMG.chipDotB} depth={110} i={2} />
       <A x={528} y={977} w={865} reveal delay={0.9} className="text-center font-body font-medium text-muted" style={{ fontSize: fs(24), lineHeight: 'normal' }}>
-        Challenges we solve: fragmented delivery, unclear accountability, difficulty scaling, and centres that are not delivering what was planned.
+        Most centres launch. Few keep delivering.
       </A>
 
       {/* ---------- what makes Finism different ---------- */}

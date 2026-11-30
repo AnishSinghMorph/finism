@@ -35,7 +35,7 @@ export default function Mobile() {
             <span key={t as string} style={{ rotate: `${r}deg` }} className={`${glass} inline-flex items-center gap-2.5 rounded-full px-5 py-3 font-body text-[15px] text-white`}><img alt="" src={IMG.chipDotB} className="h-2 w-2" />{t}</span>
           ))}
         </div>
-        <p className="relative z-[47] mx-auto mt-28 max-w-md font-body text-[15px] font-medium leading-snug text-muted">Challenges we solve: fragmented delivery, unclear accountability, difficulty scaling, and centres that are not delivering what was planned.</p>
+        <p className="relative z-[47] mx-auto mt-28 max-w-md font-body text-[15px] font-medium leading-snug text-muted">Most centres launch. Few keep delivering.</p>
       </section>
 
       {/* what makes Finism different */}

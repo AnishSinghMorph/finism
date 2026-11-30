@@ -40,9 +40,13 @@ export default function Nav() {
             <li key={item.label} className="relative" onMouseEnter={() => setOpen(item.label)} onFocus={() => setOpen(item.label)}>
               <NavLink
                 to={item.to}
-                className={({ isActive }) => `relative block rounded-full px-4 py-2 text-sm transition-colors ${light ? 'text-[max(11px,0.625vw)] font-medium text-white hover:text-cta' : `hover:text-purple ${isActive ? 'text-purple' : 'text-ink'}`}`}
+                className={({ isActive }) => `relative flex items-center rounded-full px-4 py-2 text-sm transition-colors ${light ? 'gap-[0.45em] text-[max(13px,0.78vw)] font-medium text-white hover:text-cta' : `hover:text-purple ${isActive ? 'text-purple' : 'text-ink'}`}`}
               >
-                {item.label}{item.children && <span aria-hidden className="ml-1 text-[10px]">▾</span>}
+                {light && <span aria-hidden className="size-[0.36em] shrink-0 rounded-full bg-gradient-to-br from-[#a98ddd] to-[#6d3fc0]" />}
+                {item.label}
+                {item.children && (
+                  <svg aria-hidden viewBox="0 0 10 6" className="ml-[0.1em] h-[0.42em] w-[0.7em] shrink-0" fill="currentColor"><path d="M0.6 0.4h8.8L5 5.6z" /></svg>
+                )}
               </NavLink>
               <AnimatePresence>
                 {item.children && open === item.label && (
