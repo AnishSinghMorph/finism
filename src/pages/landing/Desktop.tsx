@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { motion, useMotionValue, useSpring, useTransform, type MotionValue } from 'motion/react'
+import { motion, useMotionValue, useSpring, type MotionValue } from 'motion/react'
 import Magnetic from '../../components/Magnetic'
 import { rich } from '../../components/rich'
 import { A as IMG } from './assets'
@@ -72,12 +72,12 @@ function Chip({ cx, cy, w, rot, text, dot, depth, P, i = 0 }: { cx: number; cy: 
 
 const SITEMAP = [
   { h: 'Solutions', links: [['Services', '/solutions/services'], ['Operating Models', '/solutions/operating-models'], ['Who We Help', '/solutions/who-we-help']] },
-  { h: 'Why GCC', links: [['Why a GCC', '/why-gcc'], ['Why India', '/why-gcc/why-india']] },
-  { h: 'Why Finism', links: [['Why Finism', '/why-finism']] },
+  { h: 'Why GCC?', links: [['Why a GCC?', '/why-gcc'], ['Why India?', '/why-gcc/why-india']] },
+  { h: 'Why Finism?', links: [['Why Finism?', '/why-finism']] },
   { h: 'Insights', links: [['Guides', '/insights'], ['FAQ', '/insights/faq'], ['Research and events', '/insights/research']] },
 ] as const
 // the closing call to action as a seal: a gold core with an arrow, ringed by slowly turning type; speeds up on hover
-const RING_TEXT = 'PLAN YOUR GCC \u00a0 \u00a0RIGHT, THE FIRST TIME \u00a0 \u00a0'
+const RING_TEXT = '\u00a0PLAN YOUR GCC, RIGHT THE FIRST TIME\u00a0\u00a0\u2022\u00a0'
 function PlanBadge() {
   return (
     <Magnetic className="h-full w-full">
@@ -85,7 +85,7 @@ function PlanBadge() {
         <motion.svg viewBox="0 0 140 140" className="absolute inset-0 h-full w-full overflow-visible" animate={rich ? { rotate: 360 } : undefined} transition={{ duration: 18, repeat: Infinity, ease: 'linear' }}>
           <defs><path id="plan-ring" d="M70,70 m-56,0 a56,56 0 1,1 112,0 a56,56 0 1,1 -112,0" /></defs>
           <text className="fill-white/80 font-sans font-bold uppercase transition-[fill] duration-300 group-hover:fill-[#ffd166]" style={{ fontSize: 10.2, letterSpacing: 2.6 }}>
-            <textPath href="#plan-ring">{RING_TEXT}</textPath>
+            <textPath href="#plan-ring" textLength={348} lengthAdjust="spacing">{RING_TEXT}</textPath>
           </text>
         </motion.svg>
         <span className="absolute left-1/2 top-1/2 grid -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-[#ffd166] shadow-[0_0_0_0_rgba(255,209,102,.5)] transition-[transform,box-shadow] duration-500 ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-110 group-hover:shadow-[0_0_0_10px_rgba(255,209,102,.12),0_12px_40px_rgba(255,209,102,.45)]" style={{ width: u(112), height: u(112) }}>
@@ -145,9 +145,6 @@ export default function Desktop() {
   const [active, setActive] = useState(0) // the active question card: the first until the scan moves on
   useScanState(P, (i) => setActive((a) => (a === i ? a : i)))
   const shift = useCanvasShift()
-  // the line under the bowl waits until the tags have faded, then rises in
-  const lineT = useJ(P, (p) => { const v = Math.min(1, Math.max(0, (p - view.vhd / 2 - 290) / 150)); return v * v * (3 - 2 * v) }, 1)
-  const lineIn = { opacity: lineT, y: useTransform(lineT, (v) => `${(1 - v) * 24 * view.u}px`), filter: useTransform(lineT, (v) => `blur(${(1 - v) * 6}px)`) }
 
   return (
     <div className="w-full overflow-x-clip bg-pale">
@@ -181,13 +178,10 @@ export default function Desktop() {
       <Chip P={P} cx={1632.5} cy={674.5} w={279} rot={-1.05} text="Unclear accountability" dot={IMG.chipDotB} depth={70} i={1} />
       <Chip P={P} cx={1326.5} cy={827.5} w={227} rot={7.07} text="Difficulty scaling" dot={IMG.chipDotB} depth={110} i={2} />
       <Chip P={P} cx={594} cy={827.5} w={392} rot={-7.07} text="Not delivering what was planned" dot={IMG.chipDotA} depth={100} i={3} />
-      <A x={528} y={977} w={865} className="text-center font-body font-medium text-muted" style={{ fontSize: fs(24), lineHeight: 'normal', ...lineIn }}>
-        Building new or already running a centre, we help it keep delivering.
-      </A>
 
       {/* ---------- what makes Finism different ---------- */}
       <A x={182} y={1542} w={276} reveal><h2 className="whitespace-nowrap !font-sans font-medium !tracking-normal !text-white" style={{ fontSize: fs(48, 30), lineHeight: 1.264 }}>What makes</h2></A>
-      <A x={1423} y={1542} w={350} reveal delay={0.1}><p className="whitespace-nowrap font-sans font-medium !text-white" style={{ fontSize: fs(48, 30), lineHeight: 1.264 }}>Finism different.</p></A>
+      <A x={1423} y={1542} w={350} reveal delay={0.1}><p className="whitespace-nowrap font-sans font-medium !text-white" style={{ fontSize: fs(48, 30), lineHeight: 1.264 }}>Finism different?</p></A>
       <CoreCircle P={P} />
       <Deck P={P} items={deck} />
 

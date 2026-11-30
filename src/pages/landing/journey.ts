@@ -6,7 +6,7 @@ export const view = { u: 1, vhd: 1080, holds: true, left: 0 } // pixels per desi
 // HOLDS: stretches of scroll during which the page stays put while the story keeps moving, so each scene plays out with its
 // section fully on screen. A hold of `len` design units adds exactly `len` to the page and to the timeline, so P (real scroll
 // position) is the timeline everywhere; `at` is where in the design (page y at the viewport centre) the section is centred.
-export const HOLDS = [{ at: 1600, len: 620 }, { at: 2830, len: 560 }, { at: 3700, len: 900 }, { at: 4760, len: 700 }, { at: 5500, len: 1000 }] as const
+export const HOLDS = [{ at: 1600, len: 620 }, { at: 2830, len: 560 }, { at: 3700, len: 1300 }, { at: 4760, len: 700 }, { at: 5500, len: 1000 }] as const
 export const PAGE_H = 6890 // the Figma's 6090 plus the scale scene inserted after Why India
 export const HOLD_TOTAL = HOLDS.reduce((a, h) => a + h.len, 0)
 // P at which hold k begins (the scene is centred and the page stops moving)
