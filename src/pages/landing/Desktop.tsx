@@ -1,16 +1,17 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { motion, useMotionValue, useSpring, type MotionValue } from 'motion/react'
+import { motion, useMotionValue, useSpring, useTransform, type MotionValue } from 'motion/react'
 import Magnetic from '../../components/Magnetic'
 import { rich } from '../../components/rich'
 import { A as IMG } from './assets'
 import { A, u, fs, FIG_SHADOW, useUnit } from './u'
 import { deck, questions } from './copy'
 import { Deck, HOLD_TOTAL, CoreCircle, RowShift, Surface, useCanvasShift, useJ, useP, useScanState, useViewSync } from './Live'
-import { orbs, surface, view } from './journey'
+import { PAGE_H, orbs, surface, view } from './journey'
 import { FooterFx, IndiaScene, JourneyScene, WordmarkSheen } from './Scenes'
+import ScaleScene from './ScaleScene'
 
-// Desktop landing, built on the Figma's 1920 x 6090 canvas (see u.tsx). Anchors for the 3D orb:
+// Desktop landing, built on the Figma's 1920 x 6090 canvas (+800 for the scale scene) (see u.tsx). Anchors for the 3D orb:
 //   #orb-hero  the giant sphere (its lower arc glows in the hero)    #orb-core  the finism circle in "What makes Finism different"
 //   #dot-end   the dot of the big finism logo in the footer, where the orb finally docks
 
@@ -50,7 +51,8 @@ function Chip({ cx, cy, w, rot, text, dot, depth, P, i = 0 }: { cx: number; cy: 
   const y = useJ(P, (p) => `${(ride(p).y + bump(p).y) * view.u}px`, '0px')
   const x = useJ(P, (p) => `${(ride(p).x + bump(p).x) * view.u}px`, '0px')
   void depth
-  const o = useJ(P, (p) => 1 - Math.min(1, Math.max(0, (p - view.vhd / 2) / 700)), 1)
+  // the tags are gone before the closing line arrives below them (they never cross it)
+  const o = useJ(P, (p) => 1 - Math.min(1, Math.max(0, (p - view.vhd / 2 - 80) / 200)), 1)
   const nudge = useNudge(cx, cy)
   return (
     <A x={cx - w / 2} y={cy - 27.5} w={w} h={55} style={nudge}>
@@ -145,13 +147,16 @@ export default function Desktop() {
   const [active, setActive] = useState(0) // the active question card: the first until the scan moves on
   useScanState(P, (i) => setActive((a) => (a === i ? a : i)))
   const shift = useCanvasShift()
+  // the line under the bowl waits until the tags have faded, then rises in
+  const lineT = useJ(P, (p) => { const v = Math.min(1, Math.max(0, (p - view.vhd / 2 - 290) / 150)); return v * v * (3 - 2 * v) }, 1)
+  const lineIn = { opacity: lineT, y: useTransform(lineT, (v) => `${(1 - v) * 24 * view.u}px`), filter: useTransform(lineT, (v) => `blur(${(1 - v) * 6}px)`) }
 
   return (
     <div className="w-full overflow-x-clip bg-pale">
-    <div ref={root} id="journey-root" className="landing relative mx-auto" style={{ width: 'min(100%, 213vh)', height: u(6090 + (rich ? HOLD_TOTAL : 0)), ['--u' as string]: 'calc(min(100vw, 213vh) / 1920)' }}>
-      <motion.div className="absolute left-0 top-0 w-full" style={{ y: shift, height: u(6090) }}>
+    <div ref={root} id="journey-root" className="landing relative mx-auto" style={{ width: 'min(100%, 213vh)', height: u(PAGE_H + (rich ? HOLD_TOTAL : 0)), ['--u' as string]: 'calc(min(100vw, 213vh) / 1920)' }}>
+      <motion.div className="absolute left-0 top-0 w-full" style={{ y: shift, height: u(PAGE_H) }}>
       {/* ---------- backgrounds (below the 3D orb) ---------- */}
-      <A z={false} y={4260} h={1830} w={1920} className="rounded-t-[40px] bg-ink" style={{ left: 'calc((100% - 100vw) / 2)', width: '100vw', borderTopLeftRadius: u(40), borderTopRightRadius: u(40) }} />
+      <A z={false} y={4260} h={2630} w={1920} className="rounded-t-[40px] bg-ink" style={{ left: 'calc((100% - 100vw) / 2)', width: '100vw', borderTopLeftRadius: u(40), borderTopRightRadius: u(40) }} />
       <FooterFx />
       <img alt="" src={IMG.diffBg} className="absolute max-w-none" style={{ left: 'calc((100% - 100vw) / 2)', width: '100vw', top: u(499), height: u(1693) }} />
       <A z={false} y={4} w={1920} h={1791} style={{ left: 'calc((100% - 100vw) / 2)', width: '100vw', backgroundImage: 'linear-gradient(180deg, rgb(0,0,0) 57.733%, rgb(16,10,29) 66.3%, rgb(24,15,43) 76.132%, rgba(31,19,56,.84) 82.324%, rgba(36,22,64,.33) 88.16%)' }} />
@@ -159,20 +164,27 @@ export default function Desktop() {
       <Surface P={P} />
 
       {/* ---------- hero ---------- */}
-      <A x={560} y={250} w={800} reveal className="text-center">
-        <h1 className="!font-sans font-bold !tracking-[-0.01em]" style={{ fontSize: fs(72, 40), lineHeight: 1.12 }}>
-          <span className="block bg-clip-text !text-transparent" style={{ backgroundImage: 'linear-gradient(90deg, #d9cdf3 0%, #ffffff 55%, #ece6fa 100%)' }}>Build your GCC</span>
-          <span className="block bg-clip-text !text-transparent" style={{ backgroundImage: 'linear-gradient(90deg, #b7a2e0 0%, #d6caf1 60%, #c4b2ea 100%)' }}>Right, the first time.</span>
+      <A x={460} y={176} w={1000} reveal className="text-center">
+        <p className="inline-flex items-center font-body font-medium uppercase text-[#ffd166]" style={{ fontSize: fs(15, 11), letterSpacing: '0.24em', gap: u(12) }}>
+          <span className="rounded-full bg-gradient-to-br from-[#ffe39a] to-[#f4b73f]" style={{ width: u(7), height: u(7) }} />Global Capability Centres
+        </p>
+      </A>
+      <A x={260} y={222} w={1400} reveal delay={0.08} className="text-center">
+        <h1 className="!font-sans font-bold !tracking-[-0.015em]" style={{ fontSize: fs(66, 38), lineHeight: 1.1 }}>
+          <span className="block bg-clip-text !text-transparent" style={{ backgroundImage: 'linear-gradient(90deg, #d9cdf3 0%, #ffffff 50%, #ece6fa 100%)' }}>Build your Global Capability Centre,</span>
+          <span className="block bg-clip-text !text-transparent" style={{ backgroundImage: 'linear-gradient(90deg, #b7a2e0 0%, #d6caf1 60%, #c4b2ea 100%)' }}>right the first time.</span>
         </h1>
       </A>
-      <A x={612} y={470} w={696} className="text-center font-body font-normal text-white" style={{ fontSize: fs(24), lineHeight: 1.3 }} reveal delay={0.25}>
-        Finism builds and scales GCCs around your operating objectives, then stays accountable for the value they create.
+      <A x={420} y={404} w={1080} className="text-center font-body font-normal text-white/90" style={{ fontSize: fs(21), lineHeight: 1.45 }} reveal delay={0.25}>
+        A launch is a milestone. A centre that keeps delivering business value is the outcome. Finism designs it around your operating objectives and stays accountable from first decision to scale.
       </A>
-      <Pill to="/plan-your-gcc/readiness-check" x={865} y={575} w={190} label="Plan a new GCC" fill="bg-white" labelColor="#3b1f70" arrow={IMG.arrowInk} size={16} gap={12} />
+      <Pill to="/plan-your-gcc/readiness-check" x={715} y={536} w={190} label="Plan a new GCC" fill="bg-white" labelColor="#3b1f70" arrow={IMG.arrowInk} size={16} gap={12} />
+      <Pill to="/plan-your-gcc/strategy-session" x={925} y={536} w={280} label="Optimise an existing centre" fill="border border-solid border-white/45 bg-white/[.06] backdrop-blur-md" labelColor="#fff" arrow={IMG.arrowWhite} size={16} gap={12} />
       <Chip P={P} cx={336.07} cy={694.68} w={268} rot={-5.7} text="Fragmented delivery" dot={IMG.chipDotA} depth={90} i={0} />
       <Chip P={P} cx={1632.5} cy={674.5} w={279} rot={-1.05} text="Unclear accountability" dot={IMG.chipDotB} depth={70} i={1} />
       <Chip P={P} cx={1326.5} cy={827.5} w={227} rot={7.07} text="Difficulty scaling" dot={IMG.chipDotB} depth={110} i={2} />
-      <A x={528} y={977} w={865} className="text-center font-body font-medium text-muted" style={{ fontSize: fs(24), lineHeight: 'normal' }} reveal delay={0.9}>
+      <Chip P={P} cx={594} cy={827.5} w={392} rot={-7.07} text="Not delivering what was planned" dot={IMG.chipDotA} depth={100} i={3} />
+      <A x={528} y={977} w={865} className="text-center font-body font-medium text-muted" style={{ fontSize: fs(24), lineHeight: 'normal', ...lineIn }}>
         Building new or already running a centre, we help it keep delivering.
       </A>
 
@@ -209,15 +221,16 @@ export default function Desktop() {
 
       {/* ---------- why India ---------- */}
       <IndiaScene P={P} />
-      <A z={false} x={0} y={5340} w={1921} h={1} style={{ left: 'calc((100% - 100vw) / 2)', width: '100vw' }}><img alt="" src={IMG.divider} className="w-full max-w-none" /></A>
-      <A x={200} y={5438} w={1115} reveal><h2 className="!font-sans font-medium !tracking-normal" style={{ fontSize: fs(50, 30), lineHeight: 'normal' }}><span className="bg-clip-text !text-transparent" style={{ backgroundImage: 'linear-gradient(90deg, #f9f8f5 0%, #f9f8f5 45%, #cdb8ff 80%, #ffd166 100%)' }}>Ready to build a centre that <br />keeps delivering?</span></h2></A>
-      <Pill to="/plan-your-gcc/readiness-check" x={200} y={5592} w={217} label="Readiness Check" fill="bg-[#ffd166]" labelColor="#000" arrow={IMG.arrowDark} gap={12} />
-      <Pill to="/plan-your-gcc/business-case" x={439} y={5592} w={217} label="Business Case" fill="border border-solid border-white" labelColor="#fff" arrow={IMG.arrowWhite} gap={12} />
-      <Pill to="/plan-your-gcc/strategy-session" x={678} y={5592} w={217} label="Strategy Session" fill="border border-solid border-white" labelColor="#fff" arrow={IMG.arrowWhite} gap={12} />
+      <ScaleScene P={P} />
+      <A z={false} x={0} y={6140} w={1921} h={1} style={{ left: 'calc((100% - 100vw) / 2)', width: '100vw' }}><img alt="" src={IMG.divider} className="w-full max-w-none" /></A>
+      <A x={200} y={6238} w={1115} reveal><h2 className="!font-sans font-medium !tracking-normal" style={{ fontSize: fs(50, 30), lineHeight: 'normal' }}><span className="bg-clip-text !text-transparent" style={{ backgroundImage: 'linear-gradient(90deg, #f9f8f5 0%, #f9f8f5 45%, #cdb8ff 80%, #ffd166 100%)' }}>Ready to build a centre that <br />keeps delivering?</span></h2></A>
+      <Pill to="/plan-your-gcc/readiness-check" x={200} y={6392} w={217} label="Readiness Check" fill="bg-[#ffd166]" labelColor="#000" arrow={IMG.arrowDark} gap={12} />
+      <Pill to="/plan-your-gcc/business-case" x={439} y={6392} w={217} label="Business Case" fill="border border-solid border-white" labelColor="#fff" arrow={IMG.arrowWhite} gap={12} />
+      <Pill to="/plan-your-gcc/strategy-session" x={678} y={6392} w={217} label="Strategy Session" fill="border border-solid border-white" labelColor="#fff" arrow={IMG.arrowWhite} gap={12} />
 
       {/* footer: site map (Figma "Group 27") */}
       {SITEMAP.map((col, ci) => (
-        <A key={col.h} x={200 + ci * 270} y={5749} reveal delay={ci * 0.06}>
+        <A key={col.h} x={200 + ci * 270} y={6549} reveal delay={ci * 0.06}>
           <p className="whitespace-nowrap font-sans font-medium uppercase text-muted" style={{ fontSize: fs(24, 14), lineHeight: 'normal' }}>{col.h}</p>
           {col.links.map(([l, to], li) => (
             <Link key={l} to={to} className="absolute whitespace-nowrap font-body font-medium text-white transition-colors hover:text-[#ffd166]" style={{ top: u(61 + li * 42), fontSize: fs(16, 11), lineHeight: 'normal' }}>{l}</Link>
@@ -225,14 +238,14 @@ export default function Desktop() {
         </A>
       ))}
       {/* wordmark + line (Figma "Group 28") */}
-      <A x={1503} y={5783} w={217} h={60}><img alt="Finism" src={IMG.logoBig} className="h-full w-full max-w-none" /><WordmarkSheen src={IMG.logoBig} /></A>
-      <div id="dot-end" aria-hidden className="pointer-events-none absolute rounded-full" style={{ left: u(1503), top: u(5783 + 44.4), width: u(14.85), height: u(14.95), background: rich ? undefined : 'linear-gradient(135deg,#3b1f70,#6d3fc0 70%,#a98ddd)' }} />
-      <A x={1404} y={5873} w={316} reveal className="whitespace-nowrap text-right font-body font-normal text-[#d4d4d4]" style={{ fontSize: fs(24, 14), lineHeight: u(40) }}>Made to build. Made to last.</A>
-      <A z={false} x={0} y={6011} w={1921} h={1} style={{ left: 'calc((100% - 100vw) / 2)', width: '100vw' }}><img alt="" src={IMG.divider} className="w-full max-w-none" /></A>
-      <A x={200} y={6031} className="whitespace-nowrap font-body font-normal text-[#d4d4d4]" style={{ fontSize: fs(12, 9), lineHeight: u(40) }}>
-        Finism Solutions Pvt Ltd • Contact: contact@finismsolutions.com © 2026
+      <A x={1503} y={6583} w={217} h={60}><img alt="Finism" src={IMG.logoBig} className="h-full w-full max-w-none" /><WordmarkSheen src={IMG.logoBig} /></A>
+      <div id="dot-end" aria-hidden className="pointer-events-none absolute rounded-full" style={{ left: u(1503), top: u(6583 + 44.4), width: u(14.85), height: u(14.95), background: rich ? undefined : 'linear-gradient(135deg,#3b1f70,#6d3fc0 70%,#a98ddd)' }} />
+      <A x={1404} y={6673} w={316} reveal className="whitespace-nowrap text-right font-body font-normal text-[#d4d4d4]" style={{ fontSize: fs(24, 14), lineHeight: u(40) }}>Made to build. Made to last.</A>
+      <A z={false} x={0} y={6811} w={1921} h={1} style={{ left: 'calc((100% - 100vw) / 2)', width: '100vw' }}><img alt="" src={IMG.divider} className="w-full max-w-none" /></A>
+      <A x={200} y={6831} className="whitespace-nowrap font-body font-normal text-[#d4d4d4]" style={{ fontSize: fs(12, 9), lineHeight: u(40) }}>
+        Finism Solutions Pvt Ltd • <a href="mailto:contact@finismsolutions.com" className="underline-offset-4 transition-colors hover:text-[#ffd166] hover:underline">contact@finismsolutions.com</a> © 2026
       </A>
-      <A x={1490} y={5410} w={230} h={230} reveal><PlanBadge /></A>
+      <A x={1490} y={6210} w={230} h={230} reveal><PlanBadge /></A>
       </motion.div>
     </div>
     </div>

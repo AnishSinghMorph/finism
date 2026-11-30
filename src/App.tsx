@@ -1,4 +1,4 @@
-import { lazy, Suspense, useLayoutEffect } from 'react'
+import { lazy, Suspense, useEffect, useLayoutEffect } from 'react'
 import { Route, Routes, useLocation } from 'react-router-dom'
 import { motion } from 'motion/react'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
@@ -46,9 +46,24 @@ const built: Record<string, React.ComponentType> = {
 
 const Dot3D = lazy(() => import('./components/Dot3D'))
 
+// For now the site is the landing page only: links to other pages do nothing (the logo still returns home and the
+// email link still opens mail). Flip to false when the inner pages are ready.
+const LANDING_ONLY = true
+
 export default function App() {
   useSmoothScroll()
   const location = useLocation()
+
+  useEffect(() => {
+    if (!LANDING_ONLY) return
+    const stop = (e: MouseEvent) => {
+      const a = (e.target as HTMLElement | null)?.closest('a')
+      const href = a?.getAttribute('href')
+      if (a && href && href.startsWith('/') && href !== '/') e.preventDefault() // react-router skips prevented clicks
+    }
+    document.addEventListener('click', stop, true)
+    return () => document.removeEventListener('click', stop, true)
+  }, [])
 
   // New route: back to top and let ScrollTrigger re-measure.
   useLayoutEffect(() => {

@@ -6,7 +6,8 @@ export const view = { u: 1, vhd: 1080, holds: true, left: 0 } // pixels per desi
 // HOLDS: stretches of scroll during which the page stays put while the story keeps moving, so each scene plays out with its
 // section fully on screen. A hold of `len` design units adds exactly `len` to the page and to the timeline, so P (real scroll
 // position) is the timeline everywhere; `at` is where in the design (page y at the viewport centre) the section is centred.
-export const HOLDS = [{ at: 1600, len: 620 }, { at: 2830, len: 560 }, { at: 3700, len: 900 }, { at: 4760, len: 700 }] as const
+export const HOLDS = [{ at: 1600, len: 620 }, { at: 2830, len: 560 }, { at: 3700, len: 900 }, { at: 4760, len: 700 }, { at: 5500, len: 1000 }] as const
+export const PAGE_H = 6890 // the Figma's 6090 plus the scale scene inserted after Why India
 export const HOLD_TOTAL = HOLDS.reduce((a, h) => a + h.len, 0)
 // P at which hold k begins (the scene is centred and the page stops moving)
 export const holdStart = (k: number) => HOLDS[k].at + HOLDS.slice(0, k).reduce((a, h) => a + h.len, 0)
@@ -83,7 +84,7 @@ export const jPhoto = (P: number) => ({ a: win(P, 4900, 4980) * (1 - win(P, 5200
 
 // ---- India: one orb becomes three nodes, then they reunite ----
 export const NODE = [{ x: 766.5, y: 4547.5 }, { x: 1279.5, y: 4545.5 }, { x: 1279.5, y: 4806.5 }]
-const FOOT = { x: 1510.4, y: 5834.9, r: 7.4 } // the dot of the footer wordmark
+const FOOT = { x: 1510.4, y: 6634.9, r: 7.4 } // the dot of the footer wordmark
 export { win }
 
 export type OrbS = { x: number; y: number; r: number; sx: number; sy: number; spin: number; vis: number; glow: number; glass?: number }
@@ -97,13 +98,15 @@ export function orbs(P: number): OrbS[] {
   // no ball in the hero or the operating core. After the core collapses the orb stays on the right-hand edge like a scroll
   // indicator, travelling down it with the page, and at the very end it lands as the dot of the footer's finism logo
   if (P < 2385) return [{ ...none }]
-  const end = 6090 + HOLD_TOTAL - view.vhd / 2 // P at the very bottom of the page; the logo comes on screen ~300 before it
+  const end = PAGE_H + HOLD_TOTAL - view.vhd / 2 // P at the very bottom of the page; the logo comes on screen ~300 before it
   const f = sm(win(P, end - 250, end - 10))
-  const E = edge(P, 0.2 + 0.6 * lin(P, 2400, end - 250))
-  // the collapsed circle IS the orb: it leaves the centre and glides out to the right-hand edge, shrinking as it goes
+  // the collapsed circle IS the orb: it leaves the centre and glides out to the right-hand edge, shrinking as it goes.
+  // It leaves low (under the content, never across the heading), then eases up into its place on the edge.
+  const fRide = 0.2 + 0.6 * lin(P, 2400, end - 250)
+  const E = edge(P, lerp(0.82, fRide, win(P, 2640, 3000)))
   const t = win(P, 2400, 2640)
   const bow = Math.sin(Math.PI * t) * 90
-  const x = lerp(CORE.x, E.x, t), y = lerp(CORE.y, E.y, t) - bow
+  const x = lerp(CORE.x, E.x, t), y = lerp(CORE.y, E.y, t) + bow
   return [{ ...none, x: lerp(x, FOOT.x, f), y: lerp(y, FOOT.y, f), r: lerp(lerp(48, 10, t), FOOT.r, f), vis: win(P, 2385, 2405), spin: P * 0.01 }]
 }
 

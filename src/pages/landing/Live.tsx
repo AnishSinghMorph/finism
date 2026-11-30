@@ -1,6 +1,7 @@
 import { useEffect, type ReactNode } from 'react'
-import { motion, useMotionValueEvent, useScroll, useTransform, type MotionValue } from 'motion/react'
+import { motion, motionValue, useMotionValueEvent, useScroll, useTransform, type MotionValue } from 'motion/react'
 import { rich } from '../../components/rich'
+import { jumpTo } from '../../components/useSmoothScroll'
 import { A as IMG } from './assets'
 import { A, R, u, fs, FIG_SHADOW } from './u'
 import { deckC, deckD, deckFill, CORE, CARD_P, CARD_ORDER, CORE_OUT, LAND, MARK, SCANNER_FADE, SCAN, jPhoto, jState, orbs, qLayout, scanA, sm, surface, view, win, holdPx, HOLD_TOTAL } from './journey'
@@ -8,9 +9,11 @@ import { deckC, deckD, deckFill, CORE, CARD_P, CARD_ORDER, CORE_OUT, LAND, MARK,
 // DOM that moves with the orb journey. Everything is a pure function of P (journey.ts); nothing here re-renders on scroll.
 // With reduced motion (`rich` false) the functions are not evaluated and the static design shows.
 
+// bumps whenever the window/canvas changes size, so every scroll-driven value recomputes immediately (not on next scroll)
+export const viewVer = motionValue(0)
 export function useP(): MotionValue<number> {
   const { scrollY } = useScroll()
-  return useTransform(scrollY, (y) => y / view.u + view.vhd / 2)
+  return useTransform([scrollY, viewVer] as MotionValue<number>[], ([y]: number[]) => y / view.u + view.vhd / 2)
 }
 // P -> value, or the static fallback when motion is reduced
 export function useJ<T>(P: MotionValue<number>, fn: (p: number) => T, still: T): MotionValue<T> {
@@ -19,9 +22,23 @@ export function useJ<T>(P: MotionValue<number>, fn: (p: number) => T, still: T):
 export function useViewSync(root: React.RefObject<HTMLDivElement | null>) {
   useEffect(() => {
     const el = root.current!
-    const set = () => { view.u = el.clientWidth / 1920; view.left = el.getBoundingClientRect().left; view.vhd = window.innerHeight / view.u; view.holds = rich }
-    set(); const ro = new ResizeObserver(set); ro.observe(el); window.addEventListener('resize', set)
-    return () => { ro.disconnect(); window.removeEventListener('resize', set) }
+    let first = true, lastU = el.clientWidth / 1920, lastVhd = window.innerHeight / lastU
+    const set = () => {
+      // keep the reader at the same point of the story: remember the design position before the size changes
+      // (lastU/lastVhd are tracked here; view.* is also written every frame by the orb canvas)
+      const P0 = window.scrollY / lastU + lastVhd / 2
+      const u = el.clientWidth / 1920, vhd = window.innerHeight / u
+      const changed = Math.abs(u - lastU) > 1e-4 || Math.abs(vhd - lastVhd) > 0.5
+      lastU = u; lastVhd = vhd
+      view.u = u; view.left = el.getBoundingClientRect().left; view.vhd = vhd; view.holds = rich
+      if (!first && changed && window.scrollY > 0) jumpTo(Math.max(0, (P0 - vhd / 2) * u))
+      first = false
+      viewVer.set(viewVer.get() + 1)
+    }
+    let raf = 0
+    const onResize = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(set) }
+    set(); const ro = new ResizeObserver(onResize); ro.observe(el); window.addEventListener('resize', onResize)
+    return () => { cancelAnimationFrame(raf); ro.disconnect(); window.removeEventListener('resize', onResize) }
   }, [root])
 }
 const px = (v: number) => `calc(var(--u) * ${v})`
@@ -172,7 +189,7 @@ void sm; void orbs; void R; void u
 // the whole canvas is carried down by the holds so a scene stays on screen while its beats play
 export function useCanvasShift() {
   const { scrollY } = useScroll()
-  return useTransform(scrollY, (sy) => holdPx(sy))
+  return useTransform([scrollY, viewVer] as MotionValue<number>[], ([sy]: number[]) => holdPx(sy))
 }
 export { HOLD_TOTAL }
 
