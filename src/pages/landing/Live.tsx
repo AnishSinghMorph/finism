@@ -2,8 +2,8 @@ import { useEffect, type ReactNode } from 'react'
 import { motion, useMotionValueEvent, useScroll, useTransform, type MotionValue } from 'motion/react'
 import { rich } from '../../components/rich'
 import { A as IMG } from './assets'
-import { A, R, u, FIG_SHADOW } from './u'
-import { CORE, CARD_P, CARD_ORDER, CORE_OUT, LAND, MARK, SCANNER_FADE, SCAN, jPhoto, jState, orbs, qLayout, scanA, sm, surface, view, win, holdPx, HOLD_TOTAL } from './journey'
+import { A, R, u, fs, FIG_SHADOW } from './u'
+import { deckC, deckD, CORE, CARD_P, CARD_ORDER, CORE_OUT, LAND, MARK, SCANNER_FADE, SCAN, jPhoto, jState, orbs, qLayout, scanA, sm, surface, view, win, holdPx, HOLD_TOTAL } from './journey'
 
 // DOM that moves with the orb journey. Everything is a pure function of P (journey.ts); nothing here re-renders on scroll.
 // With reduced motion (`rich` false) the functions are not evaluated and the static design shows.
@@ -52,14 +52,12 @@ export function CoreCircle({ P }: { P: MotionValue<number> }) {
   const op = useJ(P, (p) => win(p, LAND - 50, LAND) * (1 - win(p, CORE_OUT[0], CORE_OUT[1])), 1)
   const scale = useJ(P, (p) => (1 + 0.06 * Math.sin(Math.PI * win(p, LAND, LAND + 90))) * (1 - 0.74 * win(p, 2290, 2395)), 1)
   const bright = useJ(P, (p) => `brightness(${1 + 0.3 * Math.sin(Math.PI * win(p, LAND, LAND + 90))})`, 'none')
-  const logo = useJ(P, (p) => win(p, LAND - 30, LAND + 20) * (1 - win(p, 2290, 2330)), 1)
   const shock = useJ(P, (p) => win(p, LAND + 2, LAND + 130), 1)
   return (
     <>
-      <motion.div aria-hidden id="orb-core" className="pointer-events-none absolute" style={{ left: px(770), top: px(1525), width: px(374), height: px(374), opacity: op, scale, filter: bright }}>
+      <motion.div aria-hidden id="orb-core" className="pointer-events-none absolute" style={{ left: px(CORE.x - 187), top: px(CORE.y - 187), width: px(374), height: px(374), opacity: op, scale, filter: bright }}>
         <img alt="" src={IMG.circleCore} className="absolute max-w-none" style={{ left: px(-1), top: px(-5), width: px(398), height: px(388) }} />
       </motion.div>
-      <A x={881} y={1690} w={152} h={43}><motion.img alt="" src={IMG.logoCore} className="h-full w-full max-w-none" style={{ opacity: logo, scale }} /></A>
       {rich && (
         <motion.div aria-hidden className="pointer-events-none absolute rounded-full border-2 border-[#a98ddd]" style={{ left: px(CORE.x - 187), top: px(CORE.y - 187), width: px(374), height: px(374), scale: useTransform(shock, (t) => 0.5 + 1.7 * t), opacity: useTransform(shock, (t) => (t > 0 && t < 1 ? 0.55 * (1 - t) : 0)) }} />
       )}
@@ -187,4 +185,50 @@ export function useSort(P: MotionValue<number>, which: 0 | 1) {
     rotate: useTransform(m, (v) => d.r * v), scale: useTransform(m, (v) => 1 - 0.12 * v),
     opacity: useTransform(m, (v) => 1 - 0.6 * v),
   }
+}
+
+// ---------- the capability deck (Figma "What makes Finism different" stack) ----------
+const DECK_CARD = { w: 687, h: 304 }
+const STACK_ROT = [0, -4, 2.5, -3], QUEUE_ROT = [4, 4, -4, 4]
+const GLASS_PILL = 'backdrop-blur-[8.7px] bg-[rgba(109,63,192,0.4)] border border-solid border-[rgba(255,255,255,0.38)]'
+const WHITE_SHADOW = '-3px 12px 27px rgba(0,0,0,.1), -11px 48px 49px rgba(0,0,0,.09), -26px 108px 67px rgba(0,0,0,.05), -46px 192px 79px rgba(0,0,0,.01)'
+export type DeckItem = { n: string; t: string; d: string }
+function DeckFace({ item, white }: { item: DeckItem; white: boolean }) {
+  const ink = white ? 'text-deep' : 'text-white'
+  return (
+    <>
+      <div className={`absolute ${GLASS_PILL}`} style={{ left: px(8), top: px(7), width: px(40), height: px(290), borderRadius: px(34.5) }} />
+      <img alt="" src={IMG.deckGrip} className="absolute max-w-none" style={{ left: px(18.25), top: px(268), width: px(19.5), height: px(14) }} />
+      <p className={`absolute right-0 font-body font-semibold opacity-[.22] ${ink}`} style={{ right: px(30), top: px(8), fontSize: fs(96, 40), lineHeight: 'normal' }}>{item.n}</p>
+      <p className={`absolute whitespace-nowrap font-sans font-bold uppercase ${ink}`} style={{ left: px(104), top: px(176), fontSize: fs(28, 16), lineHeight: 'normal' }}>{item.t}</p>
+      <p className={`absolute font-body font-normal ${ink}`} style={{ left: px(104), top: px(226), width: px(535), fontSize: fs(16, 10), lineHeight: 1.171 }}>{item.d}</p>
+    </>
+  )
+}
+function DeckCard({ item, i, d, c }: { item: DeckItem; i: number; d: MotionValue<number>; c: MotionValue<number> }) {
+  // j > 0: still in the queue below the stack (j = 1 is the next one up); j <= 0: on the stack, -j cards deep
+  const j = useTransform(d, (v) => i - v)
+  const arrive = useTransform(j, (v) => Math.min(1, Math.max(0, 1 - v)))
+  const y = useTransform([j, c], ([v, k]: number[]) => (v > 0 ? 430 * v : 14 * Math.min(3, -v)) * view.u * (1 - k))
+  const rotate = useTransform(j, (v) => {
+    if (v >= 1) return QUEUE_ROT[i]
+    if (v > 0) return QUEUE_ROT[i] + (STACK_ROT[i] - QUEUE_ROT[i]) * (1 - v)
+    return STACK_ROT[i]
+  })
+  const scale = useTransform([j, c], ([v, k]: number[]) => (v > 0 ? 1 + 0.04 * Math.sin(Math.PI * Math.min(1, v)) : 1 - 0.035 * Math.min(3, -v)) * (1 - 0.75 * k))
+  const opacity = useTransform([j, c], ([v, k]: number[]) => (v > 1 ? Math.max(0, 2 - v) : 1) * (1 - k))
+  return (
+    <motion.div className="absolute z-[45]" style={{ left: px(CORE.x - DECK_CARD.w / 2), top: px(CORE.y - DECK_CARD.h / 2), width: px(DECK_CARD.w), height: px(DECK_CARD.h), zIndex: 45 + i, y, rotate, scale, opacity }}>
+      <div className="absolute inset-0 border border-solid border-[rgba(255,255,255,0.1)] bg-[rgba(255,255,255,0.05)] backdrop-blur-[2.4px]" style={{ borderRadius: px(20) }}>
+        <DeckFace item={item} white={false} />
+      </div>
+      <motion.div className="absolute inset-0 bg-white" style={{ borderRadius: px(20), boxShadow: WHITE_SHADOW, opacity: arrive }}>
+        <DeckFace item={item} white />
+      </motion.div>
+    </motion.div>
+  )
+}
+export function Deck({ P, items }: { P: MotionValue<number>; items: DeckItem[] }) {
+  const d = useJ(P, deckD, 3), c = useJ(P, deckC, 0)
+  return <>{items.map((it, i) => <DeckCard key={it.n} item={it} i={i} d={d} c={c} />)}</>
 }

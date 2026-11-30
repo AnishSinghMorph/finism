@@ -5,8 +5,8 @@ import Magnetic from '../../components/Magnetic'
 import { rich } from '../../components/rich'
 import { A as IMG } from './assets'
 import { A, R, u, fs, FIG_SHADOW, useUnit } from './u'
-import { diffs, questions, journeyCopy, india } from './copy'
-import { HOLD_TOTAL, ctaGlow, CoreCircle, JourneyPhotos, Operating, RowShift, RingDot, Surface, cardActStyle, tabActive, useCanvasShift, useEnter, useSort, useJ, useP, useScanState, useViewSync } from './Live'
+import { deck, questions, journeyCopy, india } from './copy'
+import { Deck, HOLD_TOTAL, ctaGlow, CoreCircle, JourneyPhotos, RowShift, Surface, tabActive, useCanvasShift, useSort, useJ, useP, useScanState, useViewSync } from './Live'
 import { orbs, view } from './journey'
 
 // Desktop landing, built on the Figma's 1920 x 6230 canvas (see u.tsx). Anchors for the 3D orb:
@@ -105,19 +105,6 @@ function QCard({ q, active, index }: { q: (typeof questions)[number]; active: bo
   )
 }
 
-function DiffCard({ d, i, act, P }: { d: (typeof diffs)[number]; i: number; act: MotionValue<number>; P: MotionValue<number> }) {
-  const st = cardActStyle(act)
-  const enter = useEnter(P, i, d.x + 128, d.y + 60)
-  return (
-    <motion.div className="absolute" style={{ left: u(d.x), top: u(d.y), width: u(256), height: u(120), ...enter }}>
-      <motion.div className="h-full w-full bg-white" style={{ borderRadius: u(20), ...st }}>
-        <R x={16} y={12} className="font-sans font-normal text-deep" style={{ fontSize: fs(16) }}>{d.n}</R>
-        <R x={16} y={51} className="whitespace-nowrap font-sans font-bold text-black" style={{ fontSize: fs(16) }}>{d.t}</R>
-        <R x={16} y={76} w={d.tw} className="font-body font-medium text-muted" style={{ fontSize: fs(12, 9), lineHeight: 1.17 }}>{d.d}</R>
-      </motion.div>
-    </motion.div>
-  )
-}
 
 export default function Desktop() {
   const root = useUnit()
@@ -155,20 +142,10 @@ export default function Desktop() {
       </A>
 
       {/* ---------- what makes Finism different ---------- */}
-      <A x={765} y={1233} w={390} reveal className="text-center">
-        <h2 className="!font-sans font-medium !tracking-normal" style={{ fontSize: fs(48, 30), lineHeight: 1.264 }}>
-          <span className="!text-white">What makes </span><br /><span className="!text-purple">Finism different.</span>
-        </h2>
-      </A>
+      <A x={182} y={1542} w={276} reveal><h2 className="whitespace-nowrap !font-sans font-medium !tracking-normal !text-white" style={{ fontSize: fs(48, 30), lineHeight: 1.264 }}>What makes</h2></A>
+      <A x={1423} y={1542} w={350} reveal delay={0.1}><p className="whitespace-nowrap font-sans font-medium !text-purple" style={{ fontSize: fs(48, 30), lineHeight: 1.264 }}>Finism different.</p></A>
       <CoreCircle P={P} />
-      <Operating P={P}>
-        {(acts) => (
-          <>
-            {diffs.map((d, i) => <DiffCard key={d.t} d={d} i={i} act={acts[i]} P={P} />)}
-            {[[710, 1569, 0], [729, 1869, 1], [1128, 1918, 2], [1209, 1599, 3]].map(([x, y, i]) => <RingDot key={`${x}${y}`} P={P} i={i} x={x} y={y} />)}
-          </>
-        )}
-      </Operating>
+      <Deck P={P} items={deck} />
 
       {/* ---------- why companies build a GCC ---------- */}
       <A x={622} y={2289} w={676} reveal className="text-center">

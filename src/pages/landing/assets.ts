@@ -17,6 +17,7 @@ import chipDotB from '../../assets/landing/chip-dot-b.svg'
 import circleCore from '../../assets/landing/circle-core.svg'
 import ringDashed from '../../assets/landing/ring-dashed.svg'
 import logoCore from '../../assets/landing/logo-core.svg'
+import deckGrip from '../../assets/landing/deck-grip.svg'
 import ringDot from '../../assets/landing/ring-dot.svg'
 import cursor from '../../assets/landing/cursor.svg'
 import arrowCircle from '../../assets/landing/arrow-circle.svg'
@@ -37,6 +38,6 @@ import arrowDark from '../../assets/landing/arrow-up-right-dark.svg'
 
 export const A = {
   bandTalent, bandBusiness, bandControl, bandIntegration, bandSuccess, journeyPhoto, indiaPhoto, diffBg, heroGlow, heroSphere, logoNav, arrowInk,
-  headline, chipDotA, chipDotB, circleCore, ringDashed, logoCore, ringDot, cursor, arrowCircle, arrowWhite, arrowCircleBig, arrowGlyphBig,
+  headline, chipDotA, chipDotB, circleCore, ringDashed, logoCore, deckGrip, ringDot, cursor, arrowCircle, arrowWhite, arrowCircleBig, arrowGlyphBig,
   arrowRightWhite, arrowRightMuted, docOutline, docLines, globeVector, globeGroup, divider, dotPurple, dotWhite, logoBig, arrowDark,
 }

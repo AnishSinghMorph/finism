@@ -6,7 +6,7 @@ export const view = { u: 1, vhd: 1080, holds: true, left: 0 } // pixels per desi
 // HOLDS: stretches of scroll during which the page stays put while the story keeps moving, so each scene plays out with its
 // section fully on screen. A hold of `len` design units adds exactly `len` to the page and to the timeline, so P (real scroll
 // position) is the timeline everywhere; `at` is where in the design (page y at the viewport centre) the section is centred.
-export const HOLDS = [{ at: 1650, len: 620 }, { at: 2830, len: 560 }, { at: 3700, len: 520 }, { at: 4760, len: 900 }] as const
+export const HOLDS = [{ at: 1600, len: 620 }, { at: 2830, len: 560 }, { at: 3700, len: 520 }, { at: 4760, len: 900 }] as const
 export const HOLD_TOTAL = HOLDS.reduce((a, h) => a + h.len, 0)
 export function holdPx(scrollY: number) {
   if (!view.holds) return 0
@@ -24,7 +24,7 @@ const lin = (P: number, a: number, b: number) => cl((P - a) / (b - a))
 
 // ---- beats (page y of the viewport centre) ----
 const top = () => view.vhd / 2 // P at scroll 0
-export const CORE = { x: 960, y: 1712 } // centre of the finism circle
+export const CORE = { x: 960, y: 1572 } // centre of the purple circle behind the card deck
 export const LAND = 1450 // the finism circle is complete (and pulses) by here, well before the section is mid-screen
 export const CARD_P = [1700, 1830, 1960, 2090] as const // activation of 01, 04, 02, 03 (centre -> card)
 export const CARD_ORDER = [0, 3, 1, 2] as const // the design's cards: 01 top-left, 02 bottom-left, 03 bottom-right, 04 top-right
@@ -101,3 +101,7 @@ export function orbs(P: number): OrbS[] {
   const E = edge(P, 0.2 + 0.6 * lin(P, 2400, end - 250))
   return [{ ...none, x: lerp(E.x, FOOT.x, f), y: lerp(E.y, FOOT.y, f), r: lerp(10, FOOT.r, f), vis: win(P, 2380, 2460), spin: P * 0.01 }]
 }
+
+// ---- the capability deck: cards 02, 03, 04 rise from below, turn white and land on the stack, one after another ----
+export const deckD = (P: number) => sm(win(P, 1520, 1700)) + sm(win(P, 1760, 1940)) + sm(win(P, 2000, 2180))
+export const deckC = (P: number) => win(P, 2250, 2380) // the deck is pulled into the core as it collapses
