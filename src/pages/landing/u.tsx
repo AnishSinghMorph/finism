@@ -5,7 +5,7 @@ import { motion, type MotionStyle } from 'motion/react'
 // (set from the page width), so every position and size in the Figma translates one-to-one at any width.
 export const u = (n: number) => `calc(var(--u) * ${n})`
 // Text: scales with the page but never below a readable floor.
-export const fs = (n: number, min = Math.max(11, Math.round(n * 0.72))) => `max(${min}px, calc(var(--u) * ${n}))`
+export const fs = (n: number, min = Math.max(9, Math.round(n * 0.6))) => `max(${min}px, calc(var(--u) * ${n}))`
 export const FIG_SHADOW = '0 63px 38px rgba(0,0,0,.05), 0 28px 28px rgba(0,0,0,.09), 0 7px 15px rgba(0,0,0,.1)'
 
 export function useUnit(designWidth = 1920) {

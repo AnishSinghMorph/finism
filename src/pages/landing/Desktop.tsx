@@ -113,7 +113,7 @@ function DiffCard({ d, i, act, P }: { d: (typeof diffs)[number]; i: number; act:
       <motion.div className="h-full w-full bg-white" style={{ borderRadius: u(20), ...st }}>
         <R x={16} y={12} className="font-sans font-normal text-deep" style={{ fontSize: fs(16) }}>{d.n}</R>
         <R x={16} y={51} className="whitespace-nowrap font-sans font-bold text-black" style={{ fontSize: fs(16) }}>{d.t}</R>
-        <R x={16} y={76} w={d.tw} className="font-body font-medium text-muted" style={{ fontSize: fs(12, 11), lineHeight: 1.17 }}>{d.d}</R>
+        <R x={16} y={76} w={d.tw} className="font-body font-medium text-muted" style={{ fontSize: fs(12, 9), lineHeight: 1.17 }}>{d.d}</R>
       </motion.div>
     </motion.div>
   )
@@ -258,10 +258,10 @@ export default function Desktop() {
       <div id="dot-end" aria-hidden className="pointer-events-none absolute rounded-full" style={{ left: u(1337), top: u(5824 + 79.2), width: u(26.2), height: u(26.4), background: rich ? undefined : 'linear-gradient(135deg,#3b1f70,#6d3fc0 70%,#a98ddd)' }} />
       <A z={false} x={0} y={6120} w={1921} h={1}><img alt="" src={IMG.divider} className="w-full max-w-none" /></A>
       {[['Solutions', 1189, '/solutions/services'], ['Why GCC', 1273, '/why-gcc'], ['Why Finism', 1359, '/why-finism'], ['Insights', 1455, '/insights']].map(([l, x, to]) => (
-        <A key={l as string} x={x as number} y={6026}><Link to={to as string} className="font-body font-medium text-[#f9f8f5] hover:text-white" style={{ fontSize: fs(12, 11) }}>{l}</Link></A>
+        <A key={l as string} x={x as number} y={6026}><Link to={to as string} className="font-body font-medium text-[#f9f8f5] hover:text-white" style={{ fontSize: fs(12, 9) }}>{l}</Link></A>
       ))}
       <Pill to="/plan-your-gcc" x={1531} y={6007} w={189} label="Plan Your GCC" fill="bg-[#ffd166]" labelColor="#000" arrow={IMG.arrowDark} gap={10} />
-      <A x={199} y={6143} className="whitespace-nowrap font-body font-normal text-[#d4d4d4]" style={{ fontSize: fs(12, 11), lineHeight: u(40) }}>
+      <A x={199} y={6143} className="whitespace-nowrap font-body font-normal text-[#d4d4d4]" style={{ fontSize: fs(12, 9), lineHeight: u(40) }}>
         Made to build. Made to last. • Finism Solutions Pvt Ltd • Contact: contact@finismsolutions.com© 2026
       </A>
       </motion.div>
