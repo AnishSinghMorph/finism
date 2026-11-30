@@ -6,7 +6,7 @@ import { rich } from '../../components/rich'
 import { A as IMG } from './assets'
 import { A, R, u, fs, FIG_SHADOW, useUnit } from './u'
 import { diffs, questions, journeyCopy, india } from './copy'
-import { HOLD_TOTAL, ctaGlow, CoreCircle, JourneyPhotos, JourneyRail, Operating, RowShift, RingDot, Surface, cardActStyle, tabActive, useCanvasShift, useEnter, useSort, useJ, useP, useScanState, useViewSync } from './Live'
+import { HOLD_TOTAL, ctaGlow, CoreCircle, JourneyPhotos, Operating, RowShift, RingDot, Surface, cardActStyle, tabActive, useCanvasShift, useEnter, useSort, useJ, useP, useScanState, useViewSync } from './Live'
 import { orbs, view } from './journey'
 
 // Desktop landing, built on the Figma's 1920 x 6230 canvas (see u.tsx). Anchors for the 3D orb:
@@ -225,7 +225,6 @@ export default function Desktop() {
         <R x={46} y={562} className="flex items-center whitespace-nowrap font-sans font-medium text-[#ffd166]" style={{ fontSize: fs(20), gap: u(17) }}>{journeyCopy[2].link}<img alt="" src={IMG.arrowRightWhite} style={{ width: u(24), height: u(24) }} className="transition-transform duration-300 group-hover:translate-x-1.5" /></R>
       </A>
 
-      <JourneyRail P={P} />
 
       {/* ---------- why India ---------- */}
       <A x={200} y={4368} reveal><h2 className="!font-sans font-medium !tracking-normal !text-white" style={{ fontSize: fs(50, 32), lineHeight: 'normal' }}>Why India?</h2></A>

@@ -3,7 +3,7 @@ import { motion, useMotionValueEvent, useScroll, useTransform, type MotionValue 
 import { rich } from '../../components/rich'
 import { A as IMG } from './assets'
 import { A, R, u, FIG_SHADOW } from './u'
-import { CORE, CARD_P, CARD_ORDER, CORE_OUT, LAND, MARK, NODE, SCANNER_FADE, SCAN, jPhoto, jState, linesA, orbs, qLayout, scanA, sm, surface, view, win, holdPx, HOLD_TOTAL } from './journey'
+import { CORE, CARD_P, CARD_ORDER, CORE_OUT, LAND, MARK, SCANNER_FADE, SCAN, jPhoto, jState, orbs, qLayout, scanA, sm, surface, view, win, holdPx, HOLD_TOTAL } from './journey'
 
 // DOM that moves with the orb journey. Everything is a pure function of P (journey.ts); nothing here re-renders on scroll.
 // With reduced motion (`rich` false) the functions are not evaluated and the static design shows.
@@ -164,17 +164,6 @@ export function tabActive(P: MotionValue<number>, which: 0 | 1) {
 }
 
 // ---------- India: one orb became three nodes; faint connections form between them ----------
-export function NodeLines({ P }: { P: MotionValue<number> }) {
-  const o = useJ(P, (p) => linesA(p), 0)
-  const pairs = [[0, 1], [0, 2], [1, 2]]
-  return (
-    <A z={false} x={0} y={0} w={1920} h={6230} className="pointer-events-none">
-      <svg aria-hidden viewBox="0 0 1920 6230" className="h-full w-full">
-        {pairs.map(([a, b]) => <motion.line key={`${a}${b}`} x1={NODE[a].x} y1={NODE[a].y} x2={NODE[b].x} y2={NODE[b].y} stroke="#a98ddd" strokeWidth="1.6" strokeDasharray="4 7" style={{ opacity: useTransform(o, (v) => 0.55 * v) }} />)}
-      </svg>
-    </A>
-  )
-}
 
 // small helper for the first closing pill: a soft glow when the orb settles beside it
 export function ctaGlow(P: MotionValue<number>) {
