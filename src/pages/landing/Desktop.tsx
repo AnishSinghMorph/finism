@@ -59,10 +59,12 @@ function Chip({ cx, cy, w, rot, text, dot, depth, P, i = 0 }: { cx: number; cy: 
       <motion.div className="h-full w-full" initial={rich ? { opacity: 0, scale: 0.8 } : false}
         animate={rich ? { opacity: 1, scale: 1, y: [0, -10, 0], x: [0, i % 2 ? 5 : -5, 0] } : undefined}
         transition={{ opacity: { delay: 0.7 + i * 0.18, duration: 0.9 }, scale: { delay: 0.7 + i * 0.18, duration: 0.9, ease: [0.22, 1, 0.36, 1] }, y: { duration: 4.2 + i * 0.7, repeat: Infinity, ease: 'easeInOut', delay: 1.4 + i * 0.3 }, x: { duration: 5.6 + i * 0.5, repeat: Infinity, ease: 'easeInOut', delay: 1.4 + i * 0.3 } }}>
-      <motion.div style={{ x, y, opacity: o, rotate: rot, boxShadow: chipShadow, borderRadius: u(34.5), paddingLeft: u(30), gap: u(12) }} className={`${glass} flex h-full w-full items-center`}>
+      <div className="flex h-full w-full items-center justify-center">
+      <motion.div style={{ x, y, opacity: o, rotate: rot, boxShadow: chipShadow, borderRadius: u(34.5), paddingLeft: u(26), paddingRight: u(26), gap: u(12) }} className={`${glass} inline-flex h-full shrink-0 items-center`}>
         <img alt="" src={dot} style={{ width: u(9), height: u(9) }} />
         <span className="whitespace-nowrap font-body font-normal text-white" style={{ fontSize: fs(20) }}>{text}</span>
       </motion.div>
+      </div>
       </motion.div>
     </A>
   )
@@ -75,7 +77,7 @@ const SITEMAP = [
   { h: 'Insights', links: [['Guides', '/insights'], ['FAQ', '/insights/faq'], ['Research and events', '/insights/research']] },
 ] as const
 // the closing call to action as a seal: a gold core with an arrow, ringed by slowly turning type; speeds up on hover
-const RING_TEXT = 'PLAN YOUR GCC • RIGHT, THE FIRST TIME • '
+const RING_TEXT = 'PLAN YOUR GCC \u00a0 \u00a0RIGHT, THE FIRST TIME \u00a0 \u00a0'
 function PlanBadge() {
   return (
     <Magnetic className="h-full w-full">
@@ -93,17 +95,13 @@ function PlanBadge() {
     </Magnetic>
   )
 }
-function Pill({ to, x, y, w, label, fill, labelColor, arrow, size = 14, gap = 11, glow, still = false }: { to: string; x: number; y: number; w: number; label: string; fill: string; labelColor: string; arrow: string; size?: number; gap?: number; glow?: MotionValue<string>; still?: boolean }) {
+function PillBtn({ to, label, fill, labelColor, arrow }: { to: string; label: string; fill: string; labelColor: string; arrow: string }) {
   return (
-    <A x={x} y={y} w={w} h={53} reveal={!still}>
-      <Magnetic className="h-full w-full">
-        <motion.div className="h-full w-full rounded-full" style={{ boxShadow: glow }}>
-          <Link to={to} className={`flex h-full w-full items-center justify-center rounded-full font-sans font-bold ${fill}`} style={{ color: labelColor, fontSize: fs(size), gap: u(gap) }}>
-            {label}<img alt="" src={arrow} style={{ width: u(24), height: u(24) }} />
-          </Link>
-        </motion.div>
-      </Magnetic>
-    </A>
+    <Magnetic className="h-full">
+      <Link to={to} className={`inline-flex h-full items-center whitespace-nowrap rounded-full font-body font-semibold ${fill}`} style={{ color: labelColor, fontSize: fs(16, 12), gap: u(10), paddingLeft: u(28), paddingRight: u(28) }}>
+        {label}<img alt="" src={arrow} style={{ width: u(18), height: u(18) }} />
+      </Link>
+    </Magnetic>
   )
 }
 
@@ -164,11 +162,6 @@ export default function Desktop() {
       <Surface P={P} />
 
       {/* ---------- hero ---------- */}
-      <A x={460} y={176} w={1000} reveal className="text-center">
-        <p className="inline-flex items-center font-body font-medium uppercase text-[#ffd166]" style={{ fontSize: fs(15, 11), letterSpacing: '0.24em', gap: u(12) }}>
-          <span className="rounded-full bg-gradient-to-br from-[#ffe39a] to-[#f4b73f]" style={{ width: u(7), height: u(7) }} />Global Capability Centres
-        </p>
-      </A>
       <A x={260} y={222} w={1400} reveal delay={0.08} className="text-center">
         <h1 className="!font-sans font-bold !tracking-[-0.015em]" style={{ fontSize: fs(66, 38), lineHeight: 1.1 }}>
           <span className="block bg-clip-text !text-transparent" style={{ backgroundImage: 'linear-gradient(90deg, #d9cdf3 0%, #ffffff 50%, #ece6fa 100%)' }}>Build your Global Capability Centre,</span>
@@ -178,8 +171,12 @@ export default function Desktop() {
       <A x={420} y={404} w={1080} className="text-center font-body font-normal text-white/90" style={{ fontSize: fs(21), lineHeight: 1.45 }} reveal delay={0.25}>
         A launch is a milestone. A centre that keeps delivering business value is the outcome. Finism designs it around your operating objectives and stays accountable from first decision to scale.
       </A>
-      <Pill to="/plan-your-gcc/readiness-check" x={715} y={536} w={190} label="Plan a new GCC" fill="bg-white" labelColor="#3b1f70" arrow={IMG.arrowInk} size={16} gap={12} />
-      <Pill to="/plan-your-gcc/strategy-session" x={925} y={536} w={280} label="Optimise an existing centre" fill="border border-solid border-white/45 bg-white/[.06] backdrop-blur-md" labelColor="#fff" arrow={IMG.arrowWhite} size={16} gap={12} />
+      <A x={0} y={536} w={1920} h={53} reveal delay={0.35}>
+        <div className="flex h-full items-center justify-center" style={{ gap: u(16) }}>
+          <PillBtn to="/plan-your-gcc/readiness-check" label="Plan a new GCC" fill="bg-white" labelColor="#3b1f70" arrow={IMG.arrowInk} />
+          <PillBtn to="/plan-your-gcc/strategy-session" label="Optimise an existing centre" fill="border border-solid border-white/45 bg-white/[.06] backdrop-blur-md" labelColor="#fff" arrow={IMG.arrowWhite} />
+        </div>
+      </A>
       <Chip P={P} cx={336.07} cy={694.68} w={268} rot={-5.7} text="Fragmented delivery" dot={IMG.chipDotA} depth={90} i={0} />
       <Chip P={P} cx={1632.5} cy={674.5} w={279} rot={-1.05} text="Unclear accountability" dot={IMG.chipDotB} depth={70} i={1} />
       <Chip P={P} cx={1326.5} cy={827.5} w={227} rot={7.07} text="Difficulty scaling" dot={IMG.chipDotB} depth={110} i={2} />
@@ -224,9 +221,13 @@ export default function Desktop() {
       <ScaleScene P={P} />
       <A z={false} x={0} y={6140} w={1921} h={1} style={{ left: 'calc((100% - 100vw) / 2)', width: '100vw' }}><img alt="" src={IMG.divider} className="w-full max-w-none" /></A>
       <A x={200} y={6238} w={1115} reveal><h2 className="!font-sans font-medium !tracking-normal" style={{ fontSize: fs(50, 30), lineHeight: 'normal' }}><span className="bg-clip-text !text-transparent" style={{ backgroundImage: 'linear-gradient(90deg, #f9f8f5 0%, #f9f8f5 45%, #cdb8ff 80%, #ffd166 100%)' }}>Ready to build a centre that <br />keeps delivering?</span></h2></A>
-      <Pill to="/plan-your-gcc/readiness-check" x={200} y={6392} w={217} label="Readiness Check" fill="bg-[#ffd166]" labelColor="#000" arrow={IMG.arrowDark} gap={12} />
-      <Pill to="/plan-your-gcc/business-case" x={439} y={6392} w={217} label="Business Case" fill="border border-solid border-white" labelColor="#fff" arrow={IMG.arrowWhite} gap={12} />
-      <Pill to="/plan-your-gcc/strategy-session" x={678} y={6392} w={217} label="Strategy Session" fill="border border-solid border-white" labelColor="#fff" arrow={IMG.arrowWhite} gap={12} />
+      <A x={200} y={6392} h={53} reveal>
+        <div className="flex h-full items-center" style={{ gap: u(16) }}>
+          <PillBtn to="/plan-your-gcc/readiness-check" label="Readiness Check" fill="bg-[#ffd166]" labelColor="#241640" arrow={IMG.arrowDark} />
+          <PillBtn to="/plan-your-gcc/business-case" label="Business Case" fill="border border-solid border-white/70" labelColor="#fff" arrow={IMG.arrowWhite} />
+          <PillBtn to="/plan-your-gcc/strategy-session" label="Strategy Session" fill="border border-solid border-white/70" labelColor="#fff" arrow={IMG.arrowWhite} />
+        </div>
+      </A>
 
       {/* footer: site map (Figma "Group 27") */}
       {SITEMAP.map((col, ci) => (

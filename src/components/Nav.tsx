@@ -38,20 +38,17 @@ export default function Nav() {
             <li key={item.label} className="relative">
               <NavLink
                 to={item.to}
-                className={({ isActive }) => `relative flex items-center rounded-full px-4 py-2 text-sm transition-colors ${light ? 'text-[max(13px,0.78vw)] font-medium text-white hover:text-cta' : `hover:text-purple ${isActive ? 'text-purple' : 'text-ink'}`}`}
+                className={({ isActive }) => `relative flex items-center rounded-full px-4 py-2 text-sm transition-colors ${light ? 'text-white hover:text-[#9b74e3]' : `hover:text-purple ${isActive ? 'text-purple' : 'text-ink'}`}`}
               >
                 {home && <span aria-hidden className="mr-[0.45em] size-[0.36em] shrink-0 rounded-full bg-gradient-to-br from-[#a98ddd] to-[#6d3fc0]" />}
                 {item.label}
-                {(
-                  <svg aria-hidden viewBox="0 0 10 6" className="ml-[0.4em] h-[0.42em] w-[0.7em] shrink-0" fill="currentColor"><path d="M0.6 0.4h8.8L5 5.6z" /></svg>
-                )}
               </NavLink>
             </li>
           ))}
         </ul>
         <div className="flex items-center gap-2">
           <motion.div whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.97 }}>
-            <Link to={cta.to} className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-2 text-[13px] font-medium sm:gap-2 sm:px-5 sm:py-2.5 sm:text-sm ${home ? 'bg-cta font-bold text-deep' : 'bg-purple text-white'} ${light ? 'md:h-[max(44px,2.76vw)] md:w-[max(140px,8.9vw)] md:justify-center md:px-0 md:text-sm' : ''}`}>
+            <Link to={cta.to} className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-2 text-[13px] font-medium sm:gap-2 sm:px-5 sm:py-2.5 sm:text-sm ${home ? 'bg-cta font-bold text-deep' : 'bg-purple text-white'}`}>
               {cta.label} <span aria-hidden>↗</span>
             </Link>
           </motion.div>

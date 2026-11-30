@@ -39,6 +39,30 @@ const CH_IMG = [
   'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1800&q=70', // an open, empty floor
   'https://images.unsplash.com/photo-1568992687947-868a62a9f521?auto=format&fit=crop&w=1800&q=70', // a team forming
 ]
+// architect's floor plan of an office, drawn in thin cream lines (viewBox matches the 1009 x 636 panel)
+const PLAN_LINES = [
+  'M 150 150 H 455 M 515 150 H 860 V 330 M 860 390 V 560 H 610 M 550 560 H 150 V 150', // outer walls, with door openings
+  'M 150 300 H 330 V 150 M 330 240 V 300', // meeting room A
+  'M 680 150 V 300 H 860', // leadership office
+  'M 150 430 H 300 V 560', // meeting room B
+  'M 600 360 Q 660 330 720 360', // reception desk
+]
+const DESKS = [380, 450, 520].flatMap((x) => [[x, 230], [x, 262], [x, 330], [x, 362]] as [number, number][])
+  .concat([700, 770].flatMap((x) => [[x, 430], [x, 462], [x, 500]] as [number, number][]))
+function OfficePlan({ draw, labels }: { draw: MotionValue<number>; labels: MotionValue<number> }) {
+  return (
+    <svg viewBox="0 0 1009 636" className="absolute inset-0 h-full w-full" fill="none" stroke="rgba(255,241,207,.8)" strokeWidth={1.4} vectorEffect="non-scaling-stroke" aria-hidden>
+      {PLAN_LINES.map((d) => <motion.path key={d} d={d} vectorEffect="non-scaling-stroke" style={{ pathLength: draw }} />)}
+      {DESKS.map(([x, y]) => <motion.rect key={`${x}-${y}`} x={x} y={y} width={52} height={24} rx={3} vectorEffect="non-scaling-stroke" style={{ pathLength: draw }} />)}
+      {[[240, 225], [240, 495], [770, 225]].map(([x, y]) => <motion.circle key={`${x}${y}`} cx={x} cy={y} r={26} vectorEffect="non-scaling-stroke" style={{ pathLength: draw }} />)}
+      <motion.g style={{ opacity: labels }} fill="rgba(255,241,207,.85)" stroke="none" fontFamily="Inter, sans-serif" fontSize={13} letterSpacing={1.6}>
+        <text x={162} y={172}>MEETING</text><text x={692} y={172}>LEADERSHIP</text><text x={392} y={212}>TEAM</text>
+        <text x={162} y={452}>MEETING</text><text x={608} y={392}>RECEPTION</text>
+      </motion.g>
+    </svg>
+  )
+}
+
 export function JourneyScene({ P }: { P: MotionValue<number> }) {
   const J0 = holdStart(2), JL = HOLDS[2].len
   const T = (p: number) => (p - J0) / JL
@@ -57,6 +81,12 @@ export function JourneyScene({ P }: { P: MotionValue<number> }) {
   const capY = useTransform(cap, (t) => U((1 - t) * 18))
   const capBlur = useTransform(cap, (t) => `blur(${(1 - t) * 6}px)`)
   const stageOn = [s0.v, s1.v, s2.v]
+  const planDraw = useTransform(drift, (d) => Math.min(1, Math.max(0, (d * 2.2 - 0.6 + 0.3) / 0.45))) // fully drawn early in chapter 1
+  const planLabels = useTransform(planDraw, (t) => Math.max(0, (t - 0.7) / 0.3))
+  // the stage cards: the active one is full colour, the others step back (fade + desaturate) and a purple bar fills its edge
+  const cardOp = (v: MotionValue<number>) => useTransform(v, (t) => 0.42 + 0.58 * t) // eslint-disable-line react-hooks/rules-of-hooks
+  const cardSat = (v: MotionValue<number>) => useTransform(v, (t) => `saturate(${0.45 + 0.55 * t})`) // eslint-disable-line react-hooks/rules-of-hooks
+  const cardBar = (v: MotionValue<number>) => useTransform(v, (t) => `${t * 100}%`) // eslint-disable-line react-hooks/rules-of-hooks
   const STAGE = ['Exploring', 'Setting up', 'Already running']
   const prog = (i: number) => useTransform(stageOn[i], (t) => t) // eslint-disable-line react-hooks/rules-of-hooks
   const bars = [useJ(P, (p) => win(T(p), 0, 0.3), 1), useJ(P, (p) => win(T(p), 0.34, 0.62), 1), useJ(P, (p) => win(T(p), 0.66, 0.9), 1)]
@@ -64,7 +94,8 @@ export function JourneyScene({ P }: { P: MotionValue<number> }) {
   return (
     <>
       {/* Exploring */}
-      <Open x={200} y={3471} w={491} h={309} i={0} style={{ y: s0.y }} className="group overflow-hidden">
+      <Open x={200} y={3471} w={491} h={309} i={0} style={{ y: s0.y, opacity: cardOp(s0.v), filter: cardSat(s0.v) }} className="group overflow-hidden">
+        <motion.div aria-hidden className="absolute left-0 top-0 z-[2] bg-[#6d3fc0]" style={{ width: u(5), height: cardBar(s0.v) }} />
         <motion.div className="absolute inset-0" style={{ borderRadius: u(21), background: 'rgba(109,63,192,.2)', boxShadow: s0.ring }} />
         <Link to="/plan-your-gcc/readiness-check" className="absolute inset-0 z-[3]" aria-label={journeyCopy[0].link} />
         <R x={350} y={117} w={304} h={304}><img alt="" src={IMG.globeGroup} className="h-full w-full max-w-none" /></R>
@@ -77,7 +108,8 @@ export function JourneyScene({ P }: { P: MotionValue<number> }) {
       </Open>
 
       {/* Setting up */}
-      <Open x={200} y={3800} w={491} h={309} i={1} style={{ y: s1.y }} className="group overflow-hidden">
+      <Open x={200} y={3800} w={491} h={309} i={1} style={{ y: s1.y, opacity: cardOp(s1.v), filter: cardSat(s1.v) }} className="group overflow-hidden">
+        <motion.div aria-hidden className="absolute left-0 top-0 z-[2] bg-[#6d3fc0]" style={{ width: u(5), height: cardBar(s1.v) }} />
         <motion.div className="absolute inset-0" style={{ borderRadius: u(21), background: 'rgba(255,209,102,.2)', boxShadow: s1.ring }} />
         <Link to="/plan-your-gcc/business-case" className="absolute inset-0 z-[3]" aria-label={journeyCopy[1].link} />
         <R x={351} y={75} w={203.7} h={232.2} className="flex items-center justify-center"><div className="border border-solid border-[#b2c6ca] bg-[#ede1c6]" style={{ width: u(153.2), height: u(196.1), borderRadius: u(9), transform: 'rotate(-16.95deg)' }} /></R>
@@ -103,9 +135,9 @@ export function JourneyScene({ P }: { P: MotionValue<number> }) {
         {/* the drawing: a blueprint grid and the room's outline, thinning as the build happens */}
         <motion.div aria-hidden className="absolute inset-0" style={{ opacity: draw, background: 'linear-gradient(rgba(59,31,112,.55), rgba(36,22,64,.55))' }}>
           <div className="absolute inset-0" style={{ backgroundImage: 'linear-gradient(rgba(205,184,255,.22) 1px, transparent 1px), linear-gradient(90deg, rgba(205,184,255,.22) 1px, transparent 1px)', backgroundSize: `${48 * view.u}px ${48 * view.u}px` }} />
-          <svg viewBox="0 0 1009 636" className="absolute inset-0 h-full w-full" fill="none" stroke="rgba(255,241,207,.75)" strokeWidth={1.4} vectorEffect="non-scaling-stroke" aria-hidden>
-            <motion.path d="M 120 560 L 120 170 L 520 90 L 900 170 L 900 560 Z M 120 170 L 900 170 M 300 560 L 300 330 L 440 330 L 440 560 M 560 330 h 220 v 120 h -220 Z" style={{ pathLength: useTransform(drift, (d) => Math.min(1, d * 2.2)) }} />
-          </svg>
+          {/* an architect's floor plan of the centre: walls with door openings, two meeting rooms, a leadership office,
+              rows of desks (the team), a reception desk; it draws itself as you scroll, labels fade in after */}
+          <OfficePlan draw={planDraw} labels={planLabels} />
         </motion.div>
         {/* running: colour opens out from the middle */}
         <motion.img alt="An office team area" src={IMG.journeyPhoto} loading="lazy" className="absolute max-w-none object-cover" style={{ left: u(-17.5), bottom: 0, width: u(1044), height: u(696), y: phY, scale: 1.08, clipPath: colour }} />
