@@ -7,7 +7,7 @@ import { A as IMG } from './assets'
 import { A, u, fs, FIG_SHADOW, useUnit } from './u'
 import { deck, questions } from './copy'
 import { Deck, HOLD_TOTAL, CoreCircle, RowShift, Surface, useCanvasShift, useJ, useP, useScanState, useViewSync } from './Live'
-import { orbs, view } from './journey'
+import { orbs, surface, view } from './journey'
 import { FooterFx, IndiaScene, JourneyScene, LocalTime, WordmarkSheen } from './Scenes'
 
 // Desktop landing, built on the Figma's 1920 x 6230 canvas (see u.tsx). Anchors for the 3D orb:
@@ -42,8 +42,14 @@ function Chip({ cx, cy, w, rot, text, dot, depth, P, i = 0 }: { cx: number; cy: 
     const dx = cx - o.x, dy = cy - o.y, d = Math.hypot(dx, dy) || 1, f = Math.max(0, 1 - d / 240)
     return { x: (dx / d) * 9 * f * f, y: (dy / d) * 9 * f * f }
   }
-  const y = useJ(P, (p) => `${-depth * Math.min(1, Math.max(0, (p - view.vhd / 2) / 900)) * view.u + bump(p).y * view.u}px`, '0px')
-  const x = useJ(P, (p) => `${bump(p).x * view.u}px`, '0px')
+  // the tags ride the bowl: as it sinks and shrinks they keep their place on its rim (same angle, scaled radius)
+  const ride = (p: number) => {
+    const S = surface(p), S0 = surface(view.vhd / 2), k = S.R / S0.R
+    return { x: (cx - S0.cx) * k + S.cx - cx, y: (cy - S0.cy) * k + S.cy - cy }
+  }
+  const y = useJ(P, (p) => `${(ride(p).y + bump(p).y) * view.u}px`, '0px')
+  const x = useJ(P, (p) => `${(ride(p).x + bump(p).x) * view.u}px`, '0px')
+  void depth
   const o = useJ(P, (p) => 1 - Math.min(1, Math.max(0, (p - view.vhd / 2) / 700)), 1)
   const nudge = useNudge(cx, cy)
   return (
@@ -142,7 +148,7 @@ export default function Desktop() {
       <Chip P={P} cx={1632.5} cy={674.5} w={279} rot={-1.05} text="Unclear accountability" dot={IMG.chipDotB} depth={70} i={1} />
       <Chip P={P} cx={1326.5} cy={827.5} w={227} rot={7.07} text="Difficulty scaling" dot={IMG.chipDotB} depth={110} i={2} />
       <A x={528} y={977} w={865} className="text-center font-body font-medium text-muted" style={{ fontSize: fs(24), lineHeight: 'normal' }} reveal delay={0.9}>
-        Most centres launch. Few keep delivering.
+        Building new or already running a centre, we help it keep delivering.
       </A>
 
       {/* ---------- what makes Finism different ---------- */}
@@ -179,7 +185,7 @@ export default function Desktop() {
       {/* ---------- why India ---------- */}
       <IndiaScene P={P} />
       <A z={false} x={0} y={5370} w={1921} h={1} style={{ left: 'calc((100% - 100vw) / 2)', width: '100vw' }}><img alt="" src={IMG.divider} className="w-full max-w-none" /></A>
-      <A x={200} y={5465} w={1115} reveal><h2 className="!font-sans font-medium !tracking-normal" style={{ fontSize: fs(50, 30), lineHeight: 'normal' }}><span className="bg-clip-text !text-transparent" style={{ backgroundImage: 'linear-gradient(90deg, #f9f8f5 0%, #f9f8f5 45%, #cdb8ff 80%, #ffd166 100%)' }}>Ready to build a center that <br />keeps delivering?</span></h2></A>
+      <A x={200} y={5465} w={1115} reveal><h2 className="!font-sans font-medium !tracking-normal" style={{ fontSize: fs(50, 30), lineHeight: 'normal' }}><span className="bg-clip-text !text-transparent" style={{ backgroundImage: 'linear-gradient(90deg, #f9f8f5 0%, #f9f8f5 45%, #cdb8ff 80%, #ffd166 100%)' }}>Ready to build a centre that <br />keeps delivering?</span></h2></A>
       <Pill to="/plan-your-gcc/readiness-check" x={200} y={5619} w={217} label="Readiness Check" fill="bg-[#ffd166]" labelColor="#000" arrow={IMG.arrowDark} gap={12} />
       <Pill to="/plan-your-gcc/business-case" x={439} y={5619} w={217} label="Business Case" fill="border border-solid border-white" labelColor="#fff" arrow={IMG.arrowWhite} gap={12} />
       <Pill to="/plan-your-gcc/strategy-session" x={678} y={5619} w={217} label="Strategy Session" fill="border border-solid border-white" labelColor="#fff" arrow={IMG.arrowWhite} gap={12} />

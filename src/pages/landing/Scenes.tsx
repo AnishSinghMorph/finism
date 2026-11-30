@@ -18,14 +18,6 @@ const lerp = (a: number, b: number, t: number) => a + (b - a) * t
 const U = (n: number) => `${n * view.u}px` // design units -> px, for values computed per frame
 const PURPLE = '#6D3FC0'
 
-// a line of type that rises into place from behind a clip
-function Clip({ v, children, className = '', style }: { v: MotionValue<number>; children: ReactNode; className?: string; style?: CSSProperties }) {
-  const y = useTransform(v, (t) => `${(1 - t) * 120}%`)
-  const filter = useTransform(v, (t) => `blur(${(1 - t) * 4}px)`)
-  const opacity = useTransform(v, (t) => Math.min(1, t * 4))
-  return <span className={`block overflow-hidden ${className}`} style={style}><motion.span className="block" style={{ y, filter, opacity }}>{children}</motion.span></span>
-}
-
 // =====================================================================================================================
 // WHERE ARE YOU ON THE JOURNEY? (spatial wayfinder)
 // =====================================================================================================================
@@ -79,7 +71,7 @@ export function JourneyScene({ P }: { P: MotionValue<number> }) {
 
   const prog = useTransform([a2, a3], ([b, c]: number[]) => `${(1 + b + c) / 3 * 100}%`)
   const on = [e1, e2, e3]
-  const steps = ['Exploring', 'Setting Up', 'Already running']
+  const steps = ['Exploring', 'Setting up', 'Already running']
 
   return (
     <>
@@ -135,103 +127,113 @@ export function JourneyScene({ P }: { P: MotionValue<number> }) {
 
 // =====================================================================================================================
 // WHY INDIA? (the evidence cascade)
+// Nothing is ever shown empty. The moment the section enters the viewport, the evidence assembles on its own clock: the
+// heading rises letter by letter, the photo pulls focus, and the cards open upward one after another (clip-path reveal,
+// 120 ms stagger) with their content following. Then, while the section holds, scroll moves a spotlight through the
+// evidence (Talent -> Ecosystem -> Policies), one thin contour connects the three, and the closing line arrives.
 // =====================================================================================================================
 const CONTOUR = 'M 789 4547.5 L 1257 4545.5 C 1236 4600 1236 4752 1257 4806.5'
+const EASE = [0.22, 1, 0.36, 1] as const
+const VIEW = { once: true, margin: '0px 0px -12% 0px' } as const
 
-function Letters({ text, v }: { text: string; v: MotionValue<number> }) {
+function Letters({ text }: { text: string }) {
   return (
     <>
       {text.split('').map((ch, i) => (
         <span key={i} className="inline-block overflow-hidden align-bottom" style={{ paddingBottom: '0.08em' }}>
-          <motion.span className="inline-block" style={{ y: useTransform(v, (t) => `${(1 - cl(t * 1.7 - i * 0.07)) * 105}%`) }}>{ch === ' ' ? ' ' : ch}</motion.span>
+          <motion.span className="inline-block" initial={rich ? { y: '105%' } : false} whileInView={{ y: '0%' }} viewport={VIEW} transition={{ duration: 0.7, delay: i * 0.035, ease: EASE }}>{ch === ' ' ? '\u00a0' : ch}</motion.span>
         </span>
       ))}
     </>
   )
 }
-
-function EvidenceCard({ k, P, T, at, speed, lock }: { k: 0 | 1; P: MotionValue<number>; T: (p: number) => number; at: number; speed: number; lock: MotionValue<number> }) {
-  const d = (a: number, b: number) => useJ(P, (p) => win(T(p), at + a * speed, at + b * speed), 1) // eslint-disable-line react-hooks/rules-of-hooks
-  const border = useJ(P, (p) => cl((T(p) - at) / (0.14 * speed)), 1) // drawn clockwise, linear so it reads as a stroke
-  const dot = d(0.08, 0.14), head = d(0.1, 0.18), copy = d(0.13, 0.21)
-  const x = useTransform(lock, (l) => U(-3 * l))
+// a card that opens upward from its bottom edge; children follow a beat later
+function Open({ x, y, w, h, i, className = '', style, children }: { x: number; y: number; w: number; h: number; i: number; className?: string; style?: Record<string, unknown>; children: ReactNode }) {
   return (
-    <A x={1229} y={k ? 4756 : 4495} w={491} h={241} style={{ borderRadius: u(21), x }}>
-      <div className="absolute inset-0 border-2 border-solid border-[rgba(122,87,200,.16)]" style={{ borderRadius: u(21) }} />
-      <svg viewBox="0 0 491 241" className="absolute inset-0 h-full w-full overflow-visible" fill="none" aria-hidden>
-        <motion.rect x={1} y={1} width={489} height={239} rx={20} stroke="#7a57c8" strokeWidth={2} vectorEffect="non-scaling-stroke" style={{ pathLength: border, opacity: useTransform(border, (v) => (v > 0.002 ? 1 : 0)) }} />
-      </svg>
-      <R x={28} y={28} w={45} h={45}><motion.img alt="" src={IMG.dotPurple} className="h-full w-full" style={{ scale: dot, opacity: dot }} /></R>
-      <R x={28} y={k ? 108 : 114} w={398} className="font-sans font-bold text-white" style={{ fontSize: fs(36, 26), lineHeight: k ? 'normal' : 0.862 }}><Clip v={head}>{india[k + 1].t}</Clip></R>
-      <R x={28} y={167} w={k ? 304 : 398} className="font-sans font-medium text-white" style={{ fontSize: fs(20) }}><Clip v={copy}>{india[k + 1].d}</Clip></R>
+    <A x={x} y={y} w={w} h={h} style={style as never}>
+      <motion.div className={`absolute inset-0 ${className}`} style={{ borderRadius: u(21) }}
+        initial={rich ? { clipPath: `inset(100% 0% 0% 0% round ${21 * view.u}px)`, y: 40 } : false}
+        whileInView={{ clipPath: `inset(0% 0% 0% 0% round ${21 * view.u}px)`, y: 0 }} viewport={VIEW}
+        transition={{ duration: 1, delay: 0.15 + i * 0.12, ease: EASE }}>
+        {children}
+      </motion.div>
     </A>
   )
+}
+function Follow({ i, d = 0, children }: { i: number; d?: number; children: ReactNode }) {
+  return (
+    <motion.div className="absolute inset-0" initial={rich ? { opacity: 0, y: 18, filter: 'blur(6px)' } : false} whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }} viewport={VIEW}
+      transition={{ duration: 0.8, delay: 0.55 + i * 0.12 + d, ease: EASE }}>{children}</motion.div>
+  )
+}
+// the scroll spotlight: a soft ring + lift on the card being "read"; the others stay fully visible
+function useSpot(P: MotionValue<number>, T: (p: number) => number, a: number, b: number) {
+  const v = useJ(P, (p) => win(T(p), a, a + 0.08) * (1 - win(T(p), b - 0.08, b)), 0)
+  return {
+    v,
+    ring: useTransform(v, (t) => `0 0 0 ${2 * t}px rgba(169,141,221,${0.85 * t}), 0 ${24 * t}px ${60 * t}px rgba(109,63,192,${0.35 * t})`),
+    y: useTransform(v, (t) => U(-8 * t)),
+  }
 }
 
 export function IndiaScene({ P }: { P: MotionValue<number> }) {
   const I0 = holdStart(3), IL = HOLDS[3].len
   const T = (p: number) => (p - I0) / IL
-  const head = useJ(P, (p) => win(p, I0 - 320, I0 - 20), 1)
-  const sweep = useTransform(head, (t) => `${lerp(-40, 140, t)}% 0`)
-  const sweepOp = useTransform(head, (t) => Math.sin(Math.PI * t) * 0.9)
-
-  // the photograph: a camera choosing its point of focus (the hands on the laptop), then a little life
-  const focus = useJ(P, (p) => win(T(p), 0, 0.22), 1)
-  const drift = useJ(P, (p) => cl(T(p)), 1)
-  const lock = useJ(P, (p) => win(T(p), 0.78, 0.86), 1)
-  const phScale = useTransform(focus, (f) => 1.16 - 0.12 * f)
-  const phBlur = useTransform(focus, (f) => `blur(${(1 - f) * 6}px)`)
-  const phX = useTransform([focus, drift], ([f, d]: number[]) => U((1 - f) * 30 - 6 * d))
-  const phY = useTransform([focus, drift], ([f, d]: number[]) => U(-(1 - f) * 22 + 4 * d))
-  const cardY = useTransform(lock, (l) => U(3 * l))
-
-  // Talent availability: the gradient itself animates, a light sweep passes, then the words arrive
-  const talent = useJ(P, (p) => win(T(p), 0.18, 0.34), 1)
-  const tDot = useJ(P, (p) => win(T(p), 0.24, 0.36), 1)
-  const tHead = useJ(P, (p) => win(T(p), 0.3, 0.4), 1)
-  const tCopy = useJ(P, (p) => win(T(p), 0.34, 0.44), 1)
-  const bgPos = useTransform(talent, (t) => `${100 - 100 * t}% ${100 - 100 * t}%`)
-  const dim = useTransform(talent, (t) => 0.55 * (1 - t))
-  const lightX = useTransform(talent, (t) => `${lerp(-120, 120, t)}%`)
-  const lightOp = useTransform(talent, (t) => Math.sin(Math.PI * t))
-  const dotX = useTransform(tDot, (e) => U(70 * (1 - e)))
-  const dotY = useTransform(tDot, (e) => U(40 * (1 - e) - 30 * Math.sin(Math.PI * e)))
-  const tY = useTransform(lock, (l) => U(-2 * l))
-
-  // composition lock: one thin contour connects the three pieces of evidence, then dissolves
-  const line = useJ(P, (p) => win(T(p), 0.8, 0.9), 0)
-  const lineOp = useJ(P, (p) => (T(p) < 0.8 ? 0 : 1 - win(T(p), 0.92, 0.99)), 0)
-  // only then: read
-  const read = useJ(P, (p) => win(T(p), 0.92, 1), 1)
-  const readP = useJ(P, (p) => win(T(p), 0.96, 1.06), 1)
-  const readPY = useTransform(readP, (t) => U((1 - t) * 14))
+  const s0 = useSpot(P, T, 0.05, 0.32), s1 = useSpot(P, T, 0.3, 0.57), s2 = useSpot(P, T, 0.55, 0.8)
+  const line = useJ(P, (p) => win(T(p), 0.78, 0.9), 0)
+  const lineOp = useJ(P, (p) => (T(p) < 0.78 ? 0 : 1 - win(T(p), 0.93, 1)), 0)
+  const drift = useJ(P, (p) => cl((T(p) + 0.5) / 2), 0.5)
+  const phY = useTransform(drift, (d) => U(lerp(10, -10, d)))
 
   return (
     <>
       <A x={200} y={4368}>
         <h2 className="relative whitespace-nowrap !font-sans font-medium !tracking-normal !text-white" style={{ fontSize: fs(50, 32), lineHeight: 'normal' }}>
-          <Letters text="Why India?" v={head} />
-          <motion.span aria-hidden className="pointer-events-none absolute inset-x-0" style={{ bottom: '0.12em', height: u(2), backgroundImage: 'linear-gradient(90deg, transparent, rgba(255,255,255,.85), transparent)', backgroundSize: '35% 100%', backgroundRepeat: 'no-repeat', backgroundPosition: sweep, opacity: sweepOp }} />
+          <Letters text="Why India" />
+          <motion.span aria-hidden className="pointer-events-none absolute inset-x-0" style={{ bottom: '0.12em', height: u(2), backgroundImage: 'linear-gradient(90deg, transparent, rgba(255,255,255,.85), transparent)', backgroundSize: '35% 100%', backgroundRepeat: 'no-repeat' }}
+            initial={rich ? { backgroundPosition: '-40% 0', opacity: 0 } : false} whileInView={{ backgroundPosition: ['-40% 0', '140% 0'], opacity: [0, 0.9, 0] }} viewport={VIEW} transition={{ duration: 1.4, delay: 0.35, ease: 'easeInOut' }} />
         </h2>
       </A>
 
-      {/* image card: focus pull */}
-      <A x={200} y={4495} w={495} h={502} className="overflow-hidden bg-[#d9d9d9]" style={{ borderRadius: u(21), y: cardY }}>
-        <motion.img alt="A person typing on a laptop" src={IMG.indiaPhoto} loading="lazy" className="absolute max-w-none object-cover" style={{ left: u(-225), top: 0, width: u(756), height: u(503), scale: phScale, filter: phBlur, x: phX, y: phY, transformOrigin: '52% 74%' }} />
-      </A>
+      {/* photo: opens, then the camera pulls focus onto the hands */}
+      <Open x={200} y={4495} w={495} h={502} i={0} className="overflow-hidden bg-[#d9d9d9]">
+        <motion.img alt="A person typing on a laptop" src={IMG.indiaPhoto} loading="lazy" className="absolute max-w-none object-cover"
+          style={{ left: u(-225), top: 0, width: u(756), height: u(503), y: phY, transformOrigin: '52% 74%' }}
+          initial={rich ? { scale: 1.22, filter: 'blur(8px)', x: 24 } : false} whileInView={{ scale: 1.04, filter: 'blur(0px)', x: 0 }} viewport={VIEW} transition={{ duration: 1.8, delay: 0.3, ease: EASE }} />
+      </Open>
 
-      {/* Talent availability: primary evidence */}
-      <A x={714} y={4495} w={495} h={502} className="overflow-hidden" style={{ borderRadius: u(21), y: tY, backgroundImage: 'linear-gradient(134.3deg, rgb(59,31,112) 7.22%, rgb(109,63,192) 70.66%, rgb(169,141,221) 98.12%)', backgroundSize: '200% 200%', backgroundPosition: bgPos }}>
-        <motion.div aria-hidden className="pointer-events-none absolute inset-0 bg-[#241640]" style={{ opacity: dim }} />
-        <motion.div aria-hidden className="pointer-events-none absolute inset-y-0 w-full" style={{ x: lightX, opacity: lightOp, backgroundImage: 'linear-gradient(115deg, transparent 35%, rgba(255,255,255,.22) 50%, transparent 65%)' }} />
-        <R x={30} y={30} w={45} h={45}><motion.img alt="" src={IMG.dotWhite} className="h-full w-full" style={{ x: dotX, y: dotY, opacity: useTransform(tDot, (e) => Math.min(1, e * 3)) }} /></R>
-        <R x={30} y={269} className="whitespace-nowrap font-sans font-bold text-white" style={{ fontSize: fs(36, 26) }}><Clip v={tHead}>{india[0].t}</Clip></R>
-        <R x={30} y={341} w={320} className="font-sans font-medium text-white" style={{ fontSize: fs(20) }}><Clip v={tCopy}>{india[0].d}</Clip></R>
-      </A>
+      {/* Talent availability: gradient opens, a light passes, the words follow */}
+      <motion.div className="contents"><Open x={714} y={4495} w={495} h={502} i={1} style={{ y: s0.y }} className="overflow-hidden">
+        <motion.div className="absolute inset-0" style={{ borderRadius: u(21), boxShadow: s0.ring, backgroundImage: 'linear-gradient(134.3deg, rgb(59,31,112) 7.22%, rgb(109,63,192) 70.66%, rgb(169,141,221) 98.12%)', backgroundSize: '200% 200%' }}
+          initial={rich ? { backgroundPosition: '100% 100%' } : false} whileInView={{ backgroundPosition: '0% 0%' }} viewport={VIEW} transition={{ duration: 1.6, delay: 0.3, ease: EASE }} />
+        <motion.div aria-hidden className="pointer-events-none absolute inset-y-0 w-full" style={{ backgroundImage: 'linear-gradient(115deg, transparent 35%, rgba(255,255,255,.22) 50%, transparent 65%)' }}
+          initial={rich ? { x: '-120%' } : false} whileInView={{ x: '120%' }} viewport={VIEW} transition={{ duration: 1.3, delay: 0.7, ease: 'easeInOut' }} />
+        <Follow i={1}>
+          <R x={30} y={30} w={45} h={45}><img alt="" src={IMG.dotWhite} className="h-full w-full" /></R>
+          <R x={30} y={269} className="whitespace-nowrap font-sans font-bold text-white" style={{ fontSize: fs(36, 26) }}>{india[0].t}</R>
+          <R x={30} y={341} w={320} className="font-sans font-medium text-white" style={{ fontSize: fs(20) }}>{india[0].d}</R>
+        </Follow>
+      </Open></motion.div>
 
-      {/* secondary and third evidence: validated by a border drawn clockwise; the third a little faster */}
-      <EvidenceCard k={0} P={P} T={T} at={0.42} speed={1} lock={lock} />
-      <EvidenceCard k={1} P={P} T={T} at={0.6} speed={0.75} lock={lock} />
+      {/* ecosystem + policies: the border is drawn clockwise as each one opens */}
+      {[0, 1].map((k) => {
+        const sp = k ? s2 : s1
+        return (
+          <Open key={k} x={1229} y={k ? 4756 : 4495} w={491} h={241} i={2 + k} style={{ y: sp.y }}>
+            <motion.div className="absolute inset-0" style={{ borderRadius: u(21), boxShadow: sp.ring }} />
+            <div className="absolute inset-0 border-2 border-solid border-[rgba(122,87,200,.18)]" style={{ borderRadius: u(21) }} />
+            <svg viewBox="0 0 491 241" className="absolute inset-0 h-full w-full overflow-visible" fill="none" aria-hidden>
+              <motion.rect x={1} y={1} width={489} height={239} rx={20} stroke="#7a57c8" strokeWidth={2} vectorEffect="non-scaling-stroke"
+                initial={rich ? { pathLength: 0 } : false} whileInView={{ pathLength: 1 }} viewport={VIEW} transition={{ duration: 1.2, delay: 0.45 + k * 0.15, ease: 'easeInOut' }} />
+            </svg>
+            <Follow i={2 + k}>
+              <R x={28} y={28} w={45} h={45}><img alt="" src={IMG.dotPurple} className="h-full w-full" /></R>
+              <R x={28} y={k ? 88 : 114} w={430} className="font-sans font-bold text-white" style={{ fontSize: fs(k ? 32 : 36, 24), lineHeight: k ? 1.05 : 0.862 }}>{india[k + 1].t}</R>
+              <R x={28} y={167} w={k ? 304 : 398} className="font-sans font-medium text-white" style={{ fontSize: fs(20) }}>{india[k + 1].d}</R>
+            </Follow>
+          </Open>
+        )
+      })}
 
       <A x={0} y={4440} w={1920} h={420} className="pointer-events-none">
         <svg viewBox="0 4440 1920 420" className="absolute inset-0 h-full w-full overflow-visible" fill="none" aria-hidden>
@@ -239,13 +241,13 @@ export function IndiaScene({ P }: { P: MotionValue<number> }) {
         </svg>
       </A>
 
-      <A x={200} y={5097} w={1115}>
+      <A x={200} y={5097} w={1115} reveal>
         <h2 className="!font-sans font-medium !tracking-normal" style={{ fontSize: fs(50, 30), lineHeight: 'normal' }}>
-          <Clip v={read}><span className="!text-white">Same senior attention, </span><span className="!text-purple">at every scale.</span></Clip>
+          <span className="!text-white">Enterprise-grade delivery, sized </span><span className="!text-purple">to your scale</span>
         </h2>
       </A>
-      <A x={200} y={5184} w={1236} className="font-body font-medium text-muted" style={{ fontSize: fs(24), lineHeight: 'normal', opacity: readP, y: readPY }}>
-        Enterprise, mid-market or PE-backed. One senior team, built to flex as you grow.
+      <A x={200} y={5184} w={1236} reveal delay={0.12} className="font-body font-medium text-muted" style={{ fontSize: fs(24), lineHeight: 'normal' }}>
+        Enterprises, mid and small-scale companies and PE-backed portfolios get the same senior attention, and the flexibility to adapt as they grow. Start from your situation, not your label.
       </A>
     </>
   )

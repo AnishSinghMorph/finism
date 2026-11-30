@@ -37,7 +37,7 @@ export default function Mobile() {
             <span key={t as string} style={{ rotate: `${r}deg` }} className={`${glass} inline-flex items-center gap-2.5 rounded-full px-5 py-3 font-body text-[15px] text-white`}><img alt="" src={IMG.chipDotB} className="h-2 w-2" />{t}</span>
           ))}
         </div>
-        <p className="relative z-[47] mx-auto mt-28 max-w-md font-body text-[15px] font-medium leading-snug text-muted">Most centres launch. Few keep delivering.</p>
+        <p className="relative z-[47] mx-auto mt-28 max-w-md font-body text-[15px] font-medium leading-snug text-muted">Building new or already running a centre, we help it keep delivering.</p>
       </section>
 
       {/* what makes Finism different */}
@@ -114,7 +114,7 @@ export default function Mobile() {
 
       {/* why India + closing */}
       <section className="relative bg-ink px-6 pb-12 pt-14" style={{ borderTopLeftRadius: 28, borderTopRightRadius: 28 }}>
-        <motion.h2 {...rise} className="!font-sans text-[34px] font-medium !tracking-normal !text-white">Why India?</motion.h2>
+        <motion.h2 {...rise} className="!font-sans text-[34px] font-medium !tracking-normal !text-white">Why India</motion.h2>
         <div className="mx-auto mt-8 grid max-w-xl gap-4">
           <motion.div {...rise} className="aspect-[495/400] overflow-hidden rounded-[21px] bg-[#d9d9d9]"><img alt="A person typing on a laptop" src={IMG.indiaPhoto} loading="lazy" className="h-full w-full object-cover" style={{ objectPosition: '70% 50%' }} /></motion.div>
           <Scaled w={495} h={300}><motion.div {...rise} className="absolute inset-0" style={{ borderRadius: u(21), backgroundImage: 'linear-gradient(134.3deg, rgb(59,31,112) 7.22%, rgb(109,63,192) 70.66%, rgb(169,141,221) 98.12%)' }}>
@@ -133,7 +133,7 @@ export default function Mobile() {
         <motion.h2 {...rise} className="mt-14 !font-sans text-[30px] font-medium !tracking-normal leading-[1.2]"><span className="!text-white">Enterprise-grade delivery, sized </span><span className="!text-purple">to your scale</span></motion.h2>
         <p className="mt-4 font-body text-base font-medium leading-snug text-muted">Enterprises, mid and small-scale companies and PE-backed portfolios get the same senior attention, and the flexibility to adapt as they grow. Start from your situation, not your label.</p>
         <div className="mt-12 border-t border-white/15 pt-12">
-          <motion.h2 {...rise} className="!font-sans text-[32px] font-medium !tracking-normal leading-[1.2] !text-[#f9f8f5]">Ready to build a center that keeps delivering?</motion.h2>
+          <motion.h2 {...rise} className="!font-sans text-[32px] font-medium !tracking-normal leading-[1.2] !text-[#f9f8f5]">Ready to build a centre that keeps delivering?</motion.h2>
           <div className="mt-7 flex flex-wrap gap-3">
             <Pill to="/plan-your-gcc/readiness-check" label="Readiness Check" fill="bg-[#ffd166]" color="#000" arrow={IMG.arrowDark} />
             <Pill to="/plan-your-gcc/business-case" label="Business Case" fill="border border-solid border-white" color="#fff" arrow={IMG.arrowWhite} />
