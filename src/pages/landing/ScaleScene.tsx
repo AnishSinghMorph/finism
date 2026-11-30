@@ -31,11 +31,16 @@ const PALETTE: [number, number, number, number][] = [
   [0.36, 0.2, 0.66, 0.42], [0.55, 0.38, 0.85, 0.3], [0.78, 0.69, 0.97, 0.18], [0.0, 0.0, 0.0, 0.0], [1.0, 0.78, 0.33, 0.1], [1.0, 0.9, 0.7, 0.0],
 ]
 function gauss() { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v) }
-function unit(scale: number, r: number, tilt: number): [number, number, number] {
-  // a centre: a few particles close to the lead, the rest a thick torus around it (the team)
-  if (r < 0.03) return [gauss() * 26 * scale, gauss() * 16 * scale, gauss() * 16 * scale]
-  const a = Math.random() * Math.PI * 2, ring = 96 * scale, tube = Math.abs(gauss()) * 15 * scale, tp = Math.random() * Math.PI * 2
-  const rad = ring + Math.cos(tp) * tube
+// a centre: a torus of spheres whose thickness swells and thins around the ring (a sweeping, living band, like
+// fluid), with a few spheres trailing off the thin side. lastW carries that "fullness" out to the sizing below.
+let lastW = 1
+function unit(scale: number, _r: number, tilt: number): [number, number, number] {
+  const a = Math.random() * Math.PI * 2
+  const w = 0.5 + 0.5 * Math.sin(a + 0.6) // 0 thin .. 1 full
+  lastW = w
+  const ring = 100 * scale, tube = Math.abs(gauss()) * (5 + 21 * w) * scale, tp = Math.random() * Math.PI * 2
+  const trail = w < 0.3 && Math.random() < 0.35 ? (1 + Math.random() * 0.35) : 1 // spray off the thin side
+  const rad = (ring + Math.cos(tp) * tube) * trail
   const x = Math.cos(a) * rad, z = Math.sin(a) * rad, y = Math.sin(tp) * tube
   return [x, y * Math.cos(tilt) - z * Math.sin(tilt), y * Math.sin(tilt) + z * Math.cos(tilt)]
 }
@@ -53,10 +58,11 @@ function buildData() {
     // sizes: mostly small, some medium, a few large (a power curve), gold threads stay fine
     size[i] = gold ? 1.8 + Math.random() * 1.6 : 2.2 + Math.pow(Math.random(), 2.6) * 9
     S.set([(Math.random() - 0.5) * 1800, (Math.random() - 0.5) * 820, (Math.random() - 0.5) * 600], i * 3)
-    Ac.set(unit(1.5, gold ? 0.9 : Math.random(), 1.2), i * 3)
+    Ac.set(unit(1.5, gold ? 0.9 : Math.random(), 0.95), i * 3)
+    if (!gold) size[i] = 1.2 + Math.pow(Math.random(), 2.2) * (3 + 9 * lastW)
     const h = hubs[i % 5]
     if (gold) { const t = Math.random(); B.set([h[0] * t + gauss() * 2, h[1] * t + gauss() * 2, h[2] * t + gauss() * 2], i * 3) }
-    else { const p = unit(0.8, Math.random(), 1.2); B.set([h[0] + p[0], h[1] + p[1], h[2] + p[2]], i * 3) }
+    else { const p = unit(0.8, Math.random(), 0.95); B.set([h[0] + p[0], h[1] + p[1], h[2] + p[2]], i * 3) }
     let x: number, y: number, z: number
     if (gold) { const a = Math.random() * Math.PI * 2; x = Math.cos(a) * 278; y = gauss() * 3; z = Math.sin(a) * 278 }
     else if (r < 0.45) { const lat = (Math.floor(Math.random() * 9) - 4) / 5 * (Math.PI / 2), a = Math.random() * Math.PI * 2; x = Math.cos(lat) * Math.cos(a) * 262; y = Math.sin(lat) * 262; z = Math.cos(lat) * Math.sin(a) * 262 }
@@ -83,7 +89,7 @@ function Field({ P }: { P: MotionValue<number> }) {
   useFrame(({ clock }, dt) => {
     const m = mesh.current; if (!m) return
     const p = P.get(), K0 = holdStart(K), T = (p - K0) / HOLDS[K].len, time = clock.elapsedTime
-    const target = rich ? { t0: win(p, K0 - 700, K0 - 60), t1: win(T, 0.26, 0.48), t2: win(T, 0.58, 0.82), rot: T * 1.1 } : { t0: 1, t1: 1, t2: 1, rot: 0 }
+    const target = rich ? { t0: win(p, K0 - 1100, K0 - 380), t1: win(T, 0.26, 0.48), t2: win(T, 0.58, 0.82), rot: T * 1.1 } : { t0: 1, t1: 1, t2: 1, rot: 0 }
     const k = 1 - Math.exp(-dt * 5), c = cur.current
     c.t0 += (target.t0 - c.t0) * k; c.t1 += (target.t1 - c.t1) * k; c.t2 += (target.t2 - c.t2) * k; c.rot += (target.rot - c.rot) * k
     const e = m.instanceMatrix.array as Float32Array
@@ -106,7 +112,7 @@ function Field({ P }: { P: MotionValue<number> }) {
     }
     m.instanceMatrix.needsUpdate = true
     // rings always face the viewer (a gentle sway only); only the globe turns all the way round, where it reads well
-    if (group.current) { group.current.rotation.y = Math.sin(time * 0.18) * 0.22 * (1 - c.t2) + c.t2 * (time * 0.07); group.current.rotation.x = 0.12 }
+    if (group.current) { group.current.rotation.y = Math.sin(time * 0.18) * 0.22 * (1 - c.t2) + c.t2 * (time * 0.07); group.current.rotation.x = 0.18 }
   })
   return (
     <>
@@ -144,13 +150,19 @@ export default function ScaleScene({ P }: { P: MotionValue<number> }) {
   const closingY = useTransform(closing, (v) => `${(1 - v) * 18 * view.u}px`)
   const closingBlur = useTransform(closing, (v) => `blur(${(1 - v) * 6}px)`)
 
-  // only render the field while the section is near the screen
+  // the field is built once, early (after the page has loaded and gone idle), so it is ready long before the section
+  // arrives; it only draws frames while the section is near the screen
   const box = useRef<HTMLDivElement>(null)
+  const [ready, setReady] = useState(false)
   const [near, setNear] = useState(false)
   useEffect(() => {
-    const el = box.current; if (!el) return
-    const io = new IntersectionObserver(([en]) => setNear(en.isIntersecting), { rootMargin: '400px 0px' })
-    io.observe(el); return () => io.disconnect()
+    const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number }
+    const go = () => setReady(true)
+    const id = w.requestIdleCallback ? w.requestIdleCallback(go, { timeout: 2500 }) : window.setTimeout(go, 1200)
+    const el = box.current
+    const io = el ? new IntersectionObserver(([en]) => setNear(en.isIntersecting), { rootMargin: '1600px 0px' }) : null
+    if (el && io) io.observe(el)
+    return () => { io?.disconnect(); clearTimeout(id) }
   }, [])
 
   return (
@@ -164,8 +176,8 @@ export default function ScaleScene({ P }: { P: MotionValue<number> }) {
       {/* the field */}
       <A x={700} y={5180} w={1220} h={780} className="pointer-events-none">
         <div ref={box} className="absolute inset-0" style={{ WebkitMaskImage: 'radial-gradient(ellipse 60% 62% at 50% 50%, #000 55%, transparent 100%)', maskImage: 'radial-gradient(ellipse 60% 62% at 50% 50%, #000 55%, transparent 100%)' }}>
-          {near && (
-            <Canvas dpr={[1, 2]} gl={{ alpha: true, antialias: true, powerPreference: 'high-performance' }} camera={{ position: [0, 0, 1400], fov: 30, near: 10, far: 4000 }} style={{ position: 'absolute', inset: 0 }}>
+          {ready && (
+            <Canvas frameloop={near ? 'always' : 'never'} dpr={[1, 2]} gl={{ alpha: true, antialias: true, powerPreference: 'high-performance' }} camera={{ position: [0, 0, 1400], fov: 30, near: 10, far: 4000 }} style={{ position: 'absolute', inset: 0 }}>
               <Field P={P} />
             </Canvas>
           )}
