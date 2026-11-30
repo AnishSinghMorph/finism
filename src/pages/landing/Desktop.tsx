@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { motion, useMotionValue, useSpring, type MotionValue } from 'motion/react'
+import { motion, useMotionValue, useSpring, useTransform, type MotionStyle, type MotionValue } from 'motion/react'
 import Magnetic from '../../components/Magnetic'
 import { rich } from '../../components/rich'
 import { A as IMG } from './assets'
@@ -8,7 +8,7 @@ import { A, u, fs, FIG_SHADOW, useUnit } from './u'
 import { deck, questions } from './copy'
 import { Deck, HOLD_TOTAL, CoreCircle, RowShift, Surface, useCanvasShift, useJ, useP, useScanState, useViewSync } from './Live'
 import { orbs, view } from './journey'
-import { IndiaScene, JourneyScene } from './Scenes'
+import { FooterFx, IndiaScene, JourneyScene, LocalTime, WordmarkSheen } from './Scenes'
 
 // Desktop landing, built on the Figma's 1920 x 6230 canvas (see u.tsx). Anchors for the 3D orb:
 //   #orb-hero  the giant sphere (its lower arc glows in the hero)    #orb-core  the finism circle in "What makes Finism different"
@@ -44,13 +44,15 @@ function Chip({ cx, cy, w, rot, text, dot, depth, P, i = 0 }: { cx: number; cy: 
   }
   const y = useJ(P, (p) => `${-depth * Math.min(1, Math.max(0, (p - view.vhd / 2) / 900)) * view.u + bump(p).y * view.u}px`, '0px')
   const x = useJ(P, (p) => `${bump(p).x * view.u}px`, '0px')
-  const o = useJ(P, (p) => 1 - Math.min(1, Math.max(0, (p - view.vhd / 2) / 700)), 1)
+  const o = useJ(P, (p) => 1 - Math.min(1, Math.max(0, (p - view.vhd / 2 - 520) / 420)), 1)
   const nudge = useNudge(cx, cy)
+  const enter = useJ(P, (p) => { const v = Math.min(1, Math.max(0, (p - view.vhd / 2 - 150 - i * 45) / 170)); return v * v * (3 - 2 * v) }, 1)
+  const enterScale = useTransform(enter, (v) => 0.8 + 0.2 * v)
   return (
     <A x={cx - w / 2} y={cy - 27.5} w={w} h={55} style={nudge}>
-      <motion.div className="h-full w-full" initial={rich ? { opacity: 0, scale: 0.8 } : false}
-        animate={rich ? { opacity: 1, scale: 1, y: [0, -10, 0], x: [0, i % 2 ? 5 : -5, 0] } : undefined}
-        transition={{ opacity: { delay: 0.7 + i * 0.18, duration: 0.9 }, scale: { delay: 0.7 + i * 0.18, duration: 0.9, ease: [0.22, 1, 0.36, 1] }, y: { duration: 4.2 + i * 0.7, repeat: Infinity, ease: 'easeInOut', delay: 1.4 + i * 0.3 }, x: { duration: 5.6 + i * 0.5, repeat: Infinity, ease: 'easeInOut', delay: 1.4 + i * 0.3 } }}>
+      <motion.div className="h-full w-full" style={{ opacity: enter, scale: enterScale }}
+        animate={rich ? { y: [0, -10, 0], x: [0, i % 2 ? 5 : -5, 0] } : undefined}
+        transition={{ y: { duration: 4.2 + i * 0.7, repeat: Infinity, ease: 'easeInOut', delay: 1.4 + i * 0.3 }, x: { duration: 5.6 + i * 0.5, repeat: Infinity, ease: 'easeInOut', delay: 1.4 + i * 0.3 } }}>
       <motion.div style={{ x, y, opacity: o, rotate: rot, boxShadow: chipShadow, borderRadius: u(34.5), paddingLeft: u(30), gap: u(12) }} className={`${glass} flex h-full w-full items-center`}>
         <img alt="" src={dot} style={{ width: u(9), height: u(9) }} />
         <span className="whitespace-nowrap font-body font-normal text-white" style={{ fontSize: fs(20) }}>{text}</span>
@@ -60,9 +62,14 @@ function Chip({ cx, cy, w, rot, text, dot, depth, P, i = 0 }: { cx: number; cy: 
   )
 }
 
-function Pill({ to, x, y, w, label, fill, labelColor, arrow, size = 14, gap = 11, glow }: { to: string; x: number; y: number; w: number; label: string; fill: string; labelColor: string; arrow: string; size?: number; gap?: number; glow?: MotionValue<string> }) {
+// hero content arrives with the first bit of scrolling (a: start, b: end, in design units scrolled), not on page load
+function useHeroIn(P: MotionValue<number>, a: number, b: number) {
+  const t = useJ(P, (p) => { const v = Math.min(1, Math.max(0, (p - view.vhd / 2 - a) / (b - a))); return v * v * (3 - 2 * v) }, 1)
+  return { opacity: t, y: useTransform(t, (v) => `${(1 - v) * 36 * view.u}px`), filter: useTransform(t, (v) => `blur(${(1 - v) * 8}px)`) }
+}
+function Pill({ to, x, y, w, label, fill, labelColor, arrow, size = 14, gap = 11, glow, enter }: { to: string; x: number; y: number; w: number; label: string; fill: string; labelColor: string; arrow: string; size?: number; gap?: number; glow?: MotionValue<string>; enter?: MotionStyle }) {
   return (
-    <A x={x} y={y} w={w} h={53} reveal>
+    <A x={x} y={y} w={w} h={53} reveal={!enter} style={enter}>
       <Magnetic className="h-full w-full">
         <motion.div className="h-full w-full rounded-full" style={{ boxShadow: glow }}>
           <Link to={to} className={`flex h-full w-full items-center justify-center rounded-full font-sans font-bold ${fill}`} style={{ color: labelColor, fontSize: fs(size), gap: u(gap) }}>
@@ -114,6 +121,7 @@ export default function Desktop() {
   const [active, setActive] = useState(0) // the active question card: the first until the scan moves on
   useScanState(P, (i) => setActive((a) => (a === i ? a : i)))
   const shift = useCanvasShift()
+  const heroH = useHeroIn(P, 0, 140), heroP = useHeroIn(P, 60, 200), heroB = useHeroIn(P, 110, 250), heroL = useHeroIn(P, 260, 400)
 
   return (
     <div className="w-full overflow-x-clip bg-pale">
@@ -121,27 +129,33 @@ export default function Desktop() {
       <motion.div className="absolute left-0 top-0 w-full" style={{ y: shift, height: u(6230) }}>
       {/* ---------- backgrounds (below the 3D orb) ---------- */}
       <A z={false} y={4260} h={1970} w={1920} className="rounded-t-[40px] bg-ink" style={{ left: 'calc((100% - 100vw) / 2)', width: '100vw', borderTopLeftRadius: u(40), borderTopRightRadius: u(40) }} />
+      <FooterFx />
       <img alt="" src={IMG.diffBg} className="absolute max-w-none" style={{ left: 'calc((100% - 100vw) / 2)', width: '100vw', top: u(499), height: u(1693) }} />
       <A z={false} y={4} w={1920} h={1791} style={{ left: 'calc((100% - 100vw) / 2)', width: '100vw', backgroundImage: 'linear-gradient(180deg, rgb(0,0,0) 57.733%, rgb(16,10,29) 66.3%, rgb(24,15,43) 76.132%, rgba(31,19,56,.84) 82.324%, rgba(36,22,64,.33) 88.16%)' }} />
       {/* the bowl: stretches downward and becomes the orbit (see Live.tsx / journey.ts) */}
       <Surface P={P} />
 
       {/* ---------- hero ---------- */}
-      <A x={684.77} y={259.3} w={551.79} h={163.95} reveal><h1 className="sr-only">Build your GCC. Right, first time.</h1><img alt="" src={IMG.headline} className="h-full w-full max-w-none" /></A>
-      <A x={632} y={470} w={656} reveal delay={0.25} className="text-center font-body font-normal text-white" style={{ fontSize: fs(24), lineHeight: 'normal' }}>
-        Finism builds and scales GCCs around your operating objectives—and stays accountable for long-term value.
+      <A x={560} y={250} w={800} className="text-center" style={heroH}>
+        <h1 className="!font-sans font-bold !tracking-[-0.01em]" style={{ fontSize: fs(72, 40), lineHeight: 1.12 }}>
+          <span className="block bg-clip-text !text-transparent" style={{ backgroundImage: 'linear-gradient(90deg, #d9cdf3 0%, #ffffff 55%, #ece6fa 100%)' }}>Build your GCC</span>
+          <span className="block bg-clip-text !text-transparent" style={{ backgroundImage: 'linear-gradient(90deg, #b7a2e0 0%, #d6caf1 60%, #c4b2ea 100%)' }}>Right, the first time.</span>
+        </h1>
       </A>
-      <Pill to="/plan-your-gcc/readiness-check" x={865} y={559} w={190} label="Plan a new GCC" fill="bg-white" labelColor="#3b1f70" arrow={IMG.arrowInk} size={16} gap={12} />
+      <A x={612} y={470} w={696} className="text-center font-body font-normal text-white" style={{ fontSize: fs(24), lineHeight: 1.3, ...heroP }}>
+        Finism builds and scales GCCs around your operating objectives, then stays accountable for the value they create.
+      </A>
+      <Pill to="/plan-your-gcc/readiness-check" x={865} y={575} w={190} label="Plan a new GCC" fill="bg-white" labelColor="#3b1f70" arrow={IMG.arrowInk} size={16} gap={12} enter={heroB} />
       <Chip P={P} cx={336.07} cy={694.68} w={268} rot={-5.7} text="Fragmented delivery" dot={IMG.chipDotA} depth={90} i={0} />
       <Chip P={P} cx={1632.5} cy={674.5} w={279} rot={-1.05} text="Unclear accountability" dot={IMG.chipDotB} depth={70} i={1} />
       <Chip P={P} cx={1326.5} cy={827.5} w={227} rot={7.07} text="Difficulty scaling" dot={IMG.chipDotB} depth={110} i={2} />
-      <A x={528} y={977} w={865} reveal delay={0.9} className="text-center font-body font-medium text-muted" style={{ fontSize: fs(24), lineHeight: 'normal' }}>
+      <A x={528} y={977} w={865} className="text-center font-body font-medium text-muted" style={{ fontSize: fs(24), lineHeight: 'normal', ...heroL }}>
         Most centres launch. Few keep delivering.
       </A>
 
       {/* ---------- what makes Finism different ---------- */}
       <A x={182} y={1542} w={276} reveal><h2 className="whitespace-nowrap !font-sans font-medium !tracking-normal !text-white" style={{ fontSize: fs(48, 30), lineHeight: 1.264 }}>What makes</h2></A>
-      <A x={1423} y={1542} w={350} reveal delay={0.1}><p className="whitespace-nowrap font-sans font-medium !text-purple" style={{ fontSize: fs(48, 30), lineHeight: 1.264 }}>Finism different.</p></A>
+      <A x={1423} y={1542} w={350} reveal delay={0.1}><p className="whitespace-nowrap font-sans font-medium !text-white" style={{ fontSize: fs(48, 30), lineHeight: 1.264 }}>Finism different.</p></A>
       <CoreCircle P={P} />
       <Deck P={P} items={deck} />
 
@@ -173,13 +187,14 @@ export default function Desktop() {
       {/* ---------- why India ---------- */}
       <IndiaScene P={P} />
       <A z={false} x={0} y={5370} w={1921} h={1} style={{ left: 'calc((100% - 100vw) / 2)', width: '100vw' }}><img alt="" src={IMG.divider} className="w-full max-w-none" /></A>
-      <A x={200} y={5465} w={1115} reveal><h2 className="!font-sans font-medium !tracking-normal !text-[#f9f8f5]" style={{ fontSize: fs(50, 30), lineHeight: 'normal' }}>Ready to build a center that <br />keeps delivering?</h2></A>
+      <A x={200} y={5465} w={1115} reveal><h2 className="!font-sans font-medium !tracking-normal" style={{ fontSize: fs(50, 30), lineHeight: 'normal' }}><span className="bg-clip-text !text-transparent" style={{ backgroundImage: 'linear-gradient(90deg, #f9f8f5 0%, #f9f8f5 45%, #cdb8ff 80%, #ffd166 100%)' }}>Ready to build a center that <br />keeps delivering?</span></h2></A>
       <Pill to="/plan-your-gcc/readiness-check" x={200} y={5619} w={217} label="Readiness Check" fill="bg-[#ffd166]" labelColor="#000" arrow={IMG.arrowDark} gap={12} />
       <Pill to="/plan-your-gcc/business-case" x={439} y={5619} w={217} label="Business Case" fill="border border-solid border-white" labelColor="#fff" arrow={IMG.arrowWhite} gap={12} />
       <Pill to="/plan-your-gcc/strategy-session" x={678} y={5619} w={217} label="Strategy Session" fill="border border-solid border-white" labelColor="#fff" arrow={IMG.arrowWhite} gap={12} />
 
       {/* footer */}
-      <A x={1337} y={5824} w={383} h={107}><img alt="Finism" src={IMG.logoBig} className="h-full w-full max-w-none" /></A>
+      <A x={1337} y={5824} w={383} h={107}><img alt="Finism" src={IMG.logoBig} className="h-full w-full max-w-none" /><WordmarkSheen src={IMG.logoBig} /></A>
+      <A x={1320} y={6143} w={400} className="whitespace-nowrap text-right font-body font-normal text-[#d4d4d4]" style={{ fontSize: fs(12, 9), lineHeight: u(40) }}><span className="float-right"><LocalTime /></span></A>
       <div id="dot-end" aria-hidden className="pointer-events-none absolute rounded-full" style={{ left: u(1337), top: u(5824 + 79.2), width: u(26.2), height: u(26.4), background: rich ? undefined : 'linear-gradient(135deg,#3b1f70,#6d3fc0 70%,#a98ddd)' }} />
       <A z={false} x={0} y={6120} w={1921} h={1} style={{ left: 'calc((100% - 100vw) / 2)', width: '100vw' }}><img alt="" src={IMG.divider} className="w-full max-w-none" /></A>
       {[['Solutions', 1189, '/solutions/services'], ['Why GCC', 1273, '/why-gcc'], ['Why Finism', 1359, '/why-finism'], ['Insights', 1455, '/insights']].map(([l, x, to]) => (

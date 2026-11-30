@@ -96,11 +96,15 @@ const edge = (P: number, f: number) => { const sy = (P - view.vhd / 2) * view.u;
 export function orbs(P: number): OrbS[] {
   // no ball in the hero or the operating core. After the core collapses the orb stays on the right-hand edge like a scroll
   // indicator, travelling down it with the page, and at the very end it lands as the dot of the footer's finism logo
-  if (P < 2380) return [{ ...none }]
+  if (P < 2385) return [{ ...none }]
   const end = 6230 + HOLD_TOTAL - view.vhd / 2 // P at the very bottom of the page; the logo comes on screen ~300 before it
   const f = sm(win(P, end - 250, end - 10))
   const E = edge(P, 0.2 + 0.6 * lin(P, 2400, end - 250))
-  return [{ ...none, x: lerp(E.x, FOOT.x, f), y: lerp(E.y, FOOT.y, f), r: lerp(10, FOOT.r, f), vis: win(P, 2380, 2460), spin: P * 0.01 }]
+  // the collapsed circle IS the orb: it leaves the centre and glides out to the right-hand edge, shrinking as it goes
+  const t = win(P, 2400, 2640)
+  const bow = Math.sin(Math.PI * t) * 90
+  const x = lerp(CORE.x, E.x, t), y = lerp(CORE.y, E.y, t) - bow
+  return [{ ...none, x: lerp(x, FOOT.x, f), y: lerp(y, FOOT.y, f), r: lerp(lerp(48, 10, t), FOOT.r, f), vis: win(P, 2385, 2405), spin: P * 0.01 }]
 }
 
 // ---- the capability deck: cards 02, 03, 04 rise from below, turn white and land on the stack, one after another ----

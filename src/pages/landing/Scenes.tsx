@@ -3,14 +3,15 @@
 //   IndiaScene:   THE EVIDENCE CASCADE. Discover -> activate -> connect -> settle -> read
 // Both run inside a scroll hold (see HOLDS in journey.ts), so every beat plays with the section fully on screen.
 // Everything is a pure function of P (scroll position, design units); under reduced motion each value is its final state.
-import type { CSSProperties, ReactNode } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { motion, useTransform, type MotionValue } from 'motion/react'
+import { motion, useMotionValue, useSpring, useTransform, type MotionValue } from 'motion/react'
 import { A as IMG } from './assets'
 import { A, R, u, fs } from './u'
 import { journeyCopy, india } from './copy'
 import { HOLDS, holdStart, view, win } from './journey'
 import { useJ } from './Live'
+import { rich } from '../../components/rich'
 
 const cl = (v: number) => Math.min(1, Math.max(0, v))
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t
@@ -28,84 +29,82 @@ function Clip({ v, children, className = '', style }: { v: MotionValue<number>; 
 // =====================================================================================================================
 // WHERE ARE YOU ON THE JOURNEY? (spatial wayfinder)
 // =====================================================================================================================
-const RAIL = 'M 701 3500 L 701 4040 Q 701 4092 744 4092'
-const FRAME = 'M 731 3463 H 1700 Q 1728 3463 1728 3491 V 4087 Q 1728 4115 1700 4115 H 731 Q 703 4115 703 4087 V 3491 Q 703 3463 731 3463'
-const SECOND = 'https://images.unsplash.com/photo-1568992687947-868a62a9f521?auto=format&fit=crop&w=1800&q=70'
-const OUTLINE = 'inset 0 0 0 2px rgba(109,63,192,.7)'
+// three chapters, one viewer: the big panel is a window that moves through the journey. Each chapter has its own scene;
+// the next one rises in behind a gold curtain edge while the camera keeps drifting. The left stages light up as the
+// panel reaches them (a purple bar fills down their edge); the others step back.
+const CH_IMG = [
+  'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1800&q=70', // exploring: an open, empty floor
+  'https://images.unsplash.com/photo-1568992687947-868a62a9f521?auto=format&fit=crop&w=1800&q=70', // setting up: a team forming
+]
+
+function Chapter({ src, reveal, out, drift, z }: { src: string; reveal: MotionValue<number> | null; out: MotionValue<number> | null; drift: MotionValue<number>; z: number }) {
+  const clip = useTransform(reveal ?? drift, (a) => (reveal ? `inset(${(1 - a) * 100}% 0 0 0 round ${20 * view.u}px)` : 'none'))
+  const scale = useTransform([reveal ?? drift, out ?? drift, drift] as MotionValue<number>[], ([a, o]: number[]) => (reveal ? 1.18 - 0.1 * a : 1.12) - (out ? 0.03 * o : 0))
+  const y = useTransform(drift, (q) => U(lerp(16, -16, q)))
+  const bright = useTransform(out ?? drift, (o) => (out ? `brightness(${1 - 0.45 * o})` : 'none'))
+  return <motion.img alt="" src={src} loading="lazy" className="absolute inset-0 h-full w-full max-w-none object-cover" style={{ zIndex: z, clipPath: clip, scale, y, filter: bright }} />
+}
+function Curtain({ a }: { a: MotionValue<number> }) {
+  const top = useTransform(a, (t) => `${(1 - t) * 100}%`)
+  const op = useTransform(a, (t) => (t > 0.01 && t < 0.99 ? 1 : 0))
+  return <motion.div aria-hidden className="absolute inset-x-0 z-[6]" style={{ top, height: u(2), opacity: op, background: 'linear-gradient(90deg, transparent, #ffd166 20%, #fff1cf 50%, #ffd166 80%, transparent)', boxShadow: '0 0 18px rgba(255,209,102,.7)' }} />
+}
+function StageBar({ e, children, style, className, href, label }: { e: MotionValue<number>; children: ReactNode; style: CSSProperties; className: string; href: string; label: string }) {
+  const opacity = useTransform(e, (v) => 0.45 + 0.55 * v)
+  const filter = useTransform(e, (v) => `saturate(${0.5 + 0.5 * v})`)
+  const boxShadow = useTransform(e, (v) => `0 ${18 * v}px ${44 * v}px rgba(59,31,112,${0.18 * v})`)
+  const bar = useTransform(e, (v) => `${v * 100}%`)
+  return (
+    <A x={200} y={href.includes('readiness') ? 3471 : 3800} w={491} h={309} className={`group overflow-hidden ${className}`} style={{ ...style, opacity, filter, boxShadow } as never}>
+      <motion.div aria-hidden className="absolute left-0 top-0 z-[2]" style={{ width: u(5), height: bar, background: PURPLE, borderTopLeftRadius: u(21), borderBottomLeftRadius: u(21) }} />
+      <Link to={href} className="absolute inset-0 z-[3]" aria-label={label} />
+      {children}
+    </A>
+  )
+}
 
 export function JourneyScene({ P }: { P: MotionValue<number> }) {
   const J0 = holdStart(2), JL = HOLDS[2].len
   const T = (p: number) => (p - J0) / JL
-  const s1 = useJ(P, (p) => win(T(p), 0, 0.08), 1) // Exploring becomes the active stage
-  const s2 = useJ(P, (p) => win(T(p), 0.3, 0.55), 1) // -> Setting Up
-  const s3 = useJ(P, (p) => win(T(p), 0.62, 0.85), 1) // -> Already running
-  const cta = useJ(P, (p) => win(T(p), 0.84, 0.95), 1) // CTA only once the image has settled
-  const route = useJ(P, (p) => cl(T(p) / 0.55), 1)
-  const frame = useJ(P, (p) => win(T(p), 0.62, 0.92), 1)
-  const par = useJ(P, (p) => cl((T(p) + 0.5) / 2), 0.5) // camera drift across the whole visit
-
-  // left stages: active one has depth; the past one compresses back; at the end both become a compact chapter index
-  const exD = useTransform([s1, s2], ([a, b]: number[]) => a * (1 - b))
-  const seD = useTransform([s2, s3], ([b, c]: number[]) => b * (1 - c))
-  const exScale = useTransform([s1, s2, s3], ([a, b, c]: number[]) => 1 + 0.02 * a - 0.05 * b - 0.02 * c)
-  const exY = useTransform(s2, (b) => U(-8 * b))
-  const exOp = useTransform([s2, s3], ([b, c]: number[]) => 1 - 0.3 * b - 0.05 * c)
-  const seScale = useTransform([s2, s3], ([b, c]: number[]) => 1 + 0.025 * b - 0.065 * c)
-  const seY = useTransform([s2, s3], ([b, c]: number[]) => U(-16 * b + 10 * c))
-  const seOp = useTransform(s3, (c) => 1 - 0.3 * c)
-  const seTitle = useTransform(s2, (b) => 1 + 0.12 * Math.sin(Math.PI * b))
-  const depth = (d: MotionValue<number>) => useTransform(d, (t) => `0 ${24 * t}px ${50 * t}px rgba(59,31,112,${0.22 * t})`) // eslint-disable-line react-hooks/rules-of-hooks
-  const exShadow = depth(exD), seShadow = depth(seD)
-
-  // the image: camera drift + tiny perspective; the next chapter is revealed through a curved aperture (masked wipe)
-  const baseX = useTransform([par, s2], ([q, b]: number[]) => U(lerp(-12, 12, q) - 26 * b))
-  const baseY = useTransform(par, (q) => U(lerp(10, -10, q)))
-  const baseScale = useTransform(s2, (b) => 1.06 + 0.07 * b)
-  const tilt = useTransform(par, (q) => lerp(1.4, -1.4, q))
-  const mask = useTransform(s2, (b) => `circle(${b * 165}% at 0% 100%)`)
-  const nextX = useTransform([s2, s3], ([b, c]: number[]) => U(30 * (1 - b) - 10 * c))
-  const nextY = useTransform(par, (q) => U(lerp(14, -14, q)))
-  const nextScale = useTransform([s2, s3], ([b, c]: number[]) => 1.16 - 0.1 * b - 0.03 * c)
-  const panelShadow = useTransform(s3, (c) => `0 ${30 * c}px ${70 * c}px rgba(36,22,64,${0.28 * c})`)
+  const a2 = useJ(P, (p) => win(T(p), 0.24, 0.42), 1) // chapter 1 -> 2
+  const a3 = useJ(P, (p) => win(T(p), 0.58, 0.76), 1) // chapter 2 -> 3
+  const cta = useJ(P, (p) => win(T(p), 0.8, 0.94), 1)
+  const drift = useJ(P, (p) => cl((T(p) + 0.6) / 2.2), 0.5)
+  const e1 = useTransform(a2, (v) => 1 - v)
+  const e2 = useTransform([a2, a3], ([b, c]: number[]) => b * (1 - c))
+  const e3 = a3
   const ctaY = useTransform(cta, (t) => U((1 - t) * 18))
   const ctaBlur = useTransform(cta, (t) => `blur(${(1 - t) * 6}px)`)
+  const panelShadow = useTransform(a3, (c) => `0 ${30 * c}px ${70 * c}px rgba(36,22,64,${0.25 * c})`)
 
-  // chapter indicator
-  const prog = useTransform([s1, s2, s3], ([a, b, c]: number[]) => `${(a * 0.2 + b * 0.4 + c * 0.4) * 100}%`)
-  const on = [exD, seD, s3]
+  const prog = useTransform([a2, a3], ([b, c]: number[]) => `${(1 + b + c) / 3 * 100}%`)
+  const on = [e1, e2, e3]
   const steps = ['Exploring', 'Setting Up', 'Already running']
 
   return (
     <>
-      {/* chapter indicator: part of the layout, top right above the image */}
       <A x={1180} y={3402} w={540} h={40}>
         <div className="flex justify-between">
           {steps.map((s, i) => (
-            <motion.span key={s} className="whitespace-nowrap font-body font-medium text-deep" style={{ fontSize: fs(14, 10), opacity: useTransform(on[i], (v) => 0.38 + 0.62 * v) }}>
+            <motion.span key={s} className="whitespace-nowrap font-body font-medium text-deep" style={{ fontSize: fs(14, 10), opacity: useTransform(on[i], (v) => 0.35 + 0.65 * v) }}>
               <span className="tabular-nums">0{i + 1}</span> <span className="opacity-60">—</span> {s}
             </motion.span>
           ))}
         </div>
-        <div className="absolute left-0 right-0 bg-[rgba(109,63,192,.18)]" style={{ top: u(30), height: u(2) }} />
+        <div className="absolute left-0 right-0 bg-[rgba(109,63,192,.16)]" style={{ top: u(30), height: u(2) }} />
         <motion.div className="absolute left-0" style={{ top: u(30), height: u(2), width: prog, background: PURPLE }} />
       </A>
 
-      {/* Exploring */}
-      <A x={200} y={3471} w={491} h={309} className="group overflow-hidden" style={{ borderRadius: u(21), background: 'rgba(109,63,192,.2)', scale: exScale, y: exY, opacity: exOp, boxShadow: exShadow, transformOrigin: '50% 0%' }}>
-        <motion.div aria-hidden className="pointer-events-none absolute inset-0" style={{ opacity: exD, borderRadius: u(21), boxShadow: OUTLINE }} />
-        <Link to="/plan-your-gcc/readiness-check" className="absolute inset-0" aria-label={journeyCopy[0].link} />
+      <StageBar e={e1} href="/plan-your-gcc/readiness-check" label={journeyCopy[0].link} className="" style={{ borderRadius: u(21), background: 'rgba(109,63,192,.2)' }}>
         <R x={46} y={50} className="font-sans font-medium text-black" style={{ fontSize: fs(36, 26) }}>{journeyCopy[0].t}</R>
         <R x={46} y={109} w={304} className="font-sans font-medium text-black" style={{ fontSize: fs(20) }}>{journeyCopy[0].d}</R>
         <R x={46} y={242} className="flex items-center whitespace-nowrap font-sans font-medium text-muted" style={{ fontSize: fs(20), gap: u(15) }}>{journeyCopy[0].link}<img alt="" src={IMG.arrowRightMuted} style={{ width: u(24), height: u(24) }} className="transition-transform duration-300 group-hover:translate-x-1.5" /></R>
         <R x={350} y={117} w={304} h={304}><img alt="" src={IMG.globeGroup} className="h-full w-full max-w-none" /></R>
         <R x={430} y={92.7} w={60.7} h={38.1} style={{ transform: 'rotate(-13.1deg)' }}><img alt="" src={IMG.globeVector} className="h-full w-full max-w-none" /></R>
-      </A>
+      </StageBar>
 
-      {/* Setting Up */}
-      <A x={200} y={3800} w={491} h={309} className="group overflow-hidden" style={{ borderRadius: u(21), background: 'rgba(255,209,102,.2)', scale: seScale, y: seY, opacity: seOp, boxShadow: seShadow, transformOrigin: '50% 100%' }}>
-        <motion.div aria-hidden className="pointer-events-none absolute inset-0" style={{ opacity: seD, borderRadius: u(21), boxShadow: OUTLINE }} />
-        <Link to="/plan-your-gcc/business-case" className="absolute inset-0" aria-label={journeyCopy[1].link} />
-        <R x={46} y={50} className="font-sans font-medium text-deep" style={{ fontSize: fs(36, 26) }}><motion.span className="inline-block" style={{ scale: seTitle, transformOrigin: '0% 70%' }}>{journeyCopy[1].t}</motion.span></R>
+      <StageBar e={e2} href="/plan-your-gcc/business-case" label={journeyCopy[1].link} className="" style={{ borderRadius: u(21), background: 'rgba(255,209,102,.2)' }}>
+        <R x={46} y={50} className="font-sans font-medium text-deep" style={{ fontSize: fs(36, 26) }}>{journeyCopy[1].t}</R>
         <R x={46} y={109} w={240} className="font-sans font-medium text-deep" style={{ fontSize: fs(20) }}>{journeyCopy[1].d}</R>
         <R x={46} y={242} className="flex items-center whitespace-nowrap font-sans font-medium text-muted" style={{ fontSize: fs(20), gap: u(18) }}>{journeyCopy[1].link}<img alt="" src={IMG.arrowRightMuted} style={{ width: u(24), height: u(24) }} className="transition-transform duration-300 group-hover:translate-x-1.5" /></R>
         <R x={351} y={75} w={203.7} h={232.2} className="flex items-center justify-center"><div className="border border-solid border-[#b2c6ca] bg-[#ede1c6]" style={{ width: u(153.2), height: u(196.1), borderRadius: u(9), transform: 'rotate(-16.95deg)' }} /></R>
@@ -113,29 +112,22 @@ export function JourneyScene({ P }: { P: MotionValue<number> }) {
         <R x={417} y={174.3} w={87.1} h={80.2} style={{ transform: 'rotate(4.77deg)' }}><img alt="" src={IMG.docOutline} className="h-full w-full max-w-none" /></R>
         <R x={414.5} y={257} w={98.4} h={21.2} style={{ transform: 'rotate(4.77deg)' }}><img alt="" src={IMG.docLines} className="h-full w-full max-w-none" /></R>
         <R x={414.5} y={275} w={98.4} h={21.2} style={{ transform: 'rotate(4.77deg)' }}><img alt="" src={IMG.docLines} className="h-full w-full max-w-none" /></R>
-      </A>
+      </StageBar>
 
-      {/* Already running a center: the scene */}
-      <A x={711} y={3471} w={1009} h={636} className="group overflow-hidden border border-solid border-[#ffd166] bg-[#fff5df]" style={{ borderRadius: u(20), boxShadow: panelShadow }}>
+      {/* the viewer */}
+      <A x={711} y={3471} w={1009} h={636} className="group overflow-hidden border border-solid border-[#ffd166] bg-[#241640]" style={{ borderRadius: u(20), boxShadow: panelShadow }}>
         <Link to="/plan-your-gcc/strategy-session" className="absolute inset-0 z-10" aria-label={journeyCopy[2].link} />
-        <div className="absolute inset-0" style={{ perspective: u(1400) }}>
-          <motion.img alt="" src={IMG.journeyPhoto} loading="lazy" className="absolute max-w-none object-cover" style={{ left: u(-17.5), bottom: 0, width: u(1044), height: u(696), x: baseX, y: baseY, scale: baseScale, rotateY: tilt }} />
-          <motion.img alt="An office team at work" src={SECOND} loading="lazy" className="absolute max-w-none object-cover" style={{ left: u(-17.5), bottom: 0, width: u(1044), height: u(696), x: nextX, y: nextY, scale: nextScale, rotateY: tilt, clipPath: mask }} />
-        </div>
-        <div className="absolute left-0" style={{ bottom: u(-25), width: u(1009), height: u(746), backgroundImage: 'linear-gradient(17.74deg, rgb(0,0,0) 8.5625%, rgba(0,0,0,0) 48.217%)' }} />
-        <motion.div className="absolute inset-0" style={{ opacity: cta, y: ctaY, filter: ctaBlur }}>
+        <Chapter src={CH_IMG[0]} reveal={null} out={a2} drift={drift} z={1} />
+        <Chapter src={CH_IMG[1]} reveal={a2} out={a3} drift={drift} z={2} />
+        <Chapter src={IMG.journeyPhoto} reveal={a3} out={null} drift={drift} z={3} />
+        <Curtain a={a2} />
+        <Curtain a={a3} />
+        <motion.div className="absolute left-0 z-[4]" style={{ bottom: u(-25), width: u(1009), height: u(746), opacity: cta, backgroundImage: 'linear-gradient(17.74deg, rgb(0,0,0) 8.5625%, rgba(0,0,0,0) 48.217%)' }} />
+        <motion.div className="absolute inset-0 z-[5]" style={{ opacity: cta, y: ctaY, filter: ctaBlur }}>
           <R x={46} y={396} w={452} className="font-sans font-medium text-white" style={{ fontSize: fs(40, 28) }}>{journeyCopy[2].t}</R>
           <R x={46} y={464} w={488} className="font-sans font-medium text-white" style={{ fontSize: fs(24) }}>{journeyCopy[2].d}</R>
           <R x={46} y={562} className="flex items-center whitespace-nowrap font-sans font-medium text-[#ffd166]" style={{ fontSize: fs(20), gap: u(17) }}>{journeyCopy[2].link}<img alt="" src={IMG.arrowRightWhite} style={{ width: u(24), height: u(24) }} className="transition-transform duration-300 group-hover:translate-x-1.5" /></R>
         </motion.div>
-      </A>
-
-      {/* the route: a thin rail between the stages that turns into the image, then traces the image frame */}
-      <A x={0} y={3440} w={1920} h={720} className="pointer-events-none">
-        <svg viewBox="0 3440 1920 720" className="absolute inset-0 h-full w-full overflow-visible" fill="none">
-          <motion.path d={RAIL} stroke={PURPLE} strokeWidth={1.5} vectorEffect="non-scaling-stroke" strokeLinecap="round" style={{ pathLength: route, opacity: useTransform(route, (v) => (v > 0.002 ? 1 : 0)) }} />
-          <motion.path d={FRAME} stroke={PURPLE} strokeWidth={1.2} vectorEffect="non-scaling-stroke" style={{ pathLength: frame, opacity: useTransform(frame, (v) => (v > 0.002 ? 0.8 : 0)) }} />
-        </svg>
       </A>
     </>
   )
@@ -249,12 +241,63 @@ export function IndiaScene({ P }: { P: MotionValue<number> }) {
 
       <A x={200} y={5097} w={1115}>
         <h2 className="!font-sans font-medium !tracking-normal" style={{ fontSize: fs(50, 30), lineHeight: 'normal' }}>
-          <Clip v={read}><span className="!text-white">Enterprise-grade delivery, sized </span><span className="!text-purple">to your scale</span></Clip>
+          <Clip v={read}><span className="!text-white">Same senior attention, </span><span className="!text-purple">at every scale.</span></Clip>
         </h2>
       </A>
       <A x={200} y={5184} w={1236} className="font-body font-medium text-muted" style={{ fontSize: fs(24), lineHeight: 'normal', opacity: readP, y: readPY }}>
-        Enterprises, mid and small-scale companies and PE-backed portfolios get the same senior attention, and the flexibility to adapt as they grow. Start from your situation, not your label.
+        Enterprise, mid-market or PE-backed. One senior team, built to flex as you grow.
       </A>
     </>
   )
+}
+
+// =====================================================================================================================
+// CLOSING + FOOTER: a slow aurora under the dark section, a soft light that follows the cursor, a sheen across the big
+// wordmark, and India's local time (where the centres are built)
+// =====================================================================================================================
+const FADE_EDGES = 'linear-gradient(180deg, transparent 0%, #000 30%, #000 100%), linear-gradient(90deg, transparent 0%, #000 12%, #000 88%, transparent 100%)'
+const BLEED: CSSProperties = { left: 'calc((100% - 100vw) / 2)', width: '100vw' }
+function Blob({ c, x, y, s, dx, dy, d }: { c: string; x: string; y: string; s: number; dx: number; dy: number; d: number }) {
+  return (
+    <motion.div aria-hidden className="absolute rounded-full" style={{ left: x, top: y, width: u(s), height: u(s), background: `radial-gradient(circle closest-side, ${c} 0%, ${c.replace(/[\d.]+\)$/, '0)')} 100%)` }}
+      animate={rich ? { x: [0, dx, 0], y: [0, dy, 0], scale: [1, 1.12, 1] } : undefined} transition={{ duration: d, repeat: Infinity, ease: 'easeInOut' }} />
+  )
+}
+function IndiaTime() {
+  const fmt = () => new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit' }).format(new Date())
+  const [t, setT] = useState(fmt)
+  useEffect(() => { const id = setInterval(() => setT(fmt()), 20000); return () => clearInterval(id) }, [])
+  return <>{t}</>
+}
+export function FooterFx() {
+  const ref = useRef<HTMLDivElement>(null)
+  const mx = useMotionValue(-999), my = useMotionValue(-999)
+  const sx = useSpring(mx, { stiffness: 80, damping: 20 }), sy = useSpring(my, { stiffness: 80, damping: 20 })
+  const spot = useTransform([sx, sy], ([x, y]: number[]) => `radial-gradient(${520 * view.u}px circle at ${x}px ${y}px, rgba(169,141,221,.16), transparent 70%)`)
+  useEffect(() => {
+    if (!rich) return
+    const move = (e: PointerEvent) => { const r = ref.current?.getBoundingClientRect(); if (!r) return; mx.set(e.clientX - r.left); my.set(e.clientY - r.top) }
+    window.addEventListener('pointermove', move)
+    return () => window.removeEventListener('pointermove', move)
+  }, [mx, my])
+  return (
+    <>
+      <div ref={ref} aria-hidden className="pointer-events-none absolute overflow-hidden" style={{ ...BLEED, top: u(5000), height: u(1230), WebkitMaskImage: FADE_EDGES, maskImage: FADE_EDGES, WebkitMaskComposite: 'source-in', maskComposite: 'intersect' }}>
+        <Blob c="rgba(109,63,192,.55)" x="58%" y="40%" s={1100} dx={-80} dy={-40} d={16} />
+        <Blob c="rgba(169,141,221,.26)" x="2%" y="30%" s={900} dx={90} dy={50} d={19} />
+        <Blob c="rgba(255,209,102,.14)" x="72%" y="62%" s={640} dx={-60} dy={30} d={13} />
+        <motion.div className="absolute inset-0" style={{ background: spot }} />
+      </div>
+    </>
+  )
+}
+export function WordmarkSheen({ src }: { src: string }) {
+  return (
+    <motion.div aria-hidden className="pointer-events-none absolute inset-0"
+      style={{ WebkitMaskImage: `url("${src}")`, maskImage: `url("${src}")`, WebkitMaskRepeat: "no-repeat", maskRepeat: "no-repeat", WebkitMaskSize: '100% 100%', maskSize: '100% 100%', backgroundImage: 'linear-gradient(105deg, transparent 35%, rgba(255,209,102,.9) 48%, rgba(255,255,255,.95) 50%, rgba(169,141,221,.9) 52%, transparent 65%)', backgroundSize: '300% 100%' }}
+      animate={rich ? { backgroundPosition: ['120% 0', '-20% 0'] } : undefined} transition={{ duration: 2.6, repeat: Infinity, repeatDelay: 4.5, ease: [0.45, 0, 0.2, 1] }} />
+  )
+}
+export function LocalTime() {
+  return <span className="inline-flex items-center" style={{ gap: u(8) }}><span className="size-[0.5em] animate-pulse rounded-full bg-[#ffd166]" />India <span className="tabular-nums"><IndiaTime /></span> IST</span>
 }

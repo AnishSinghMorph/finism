@@ -26,9 +26,11 @@ export default function Mobile() {
         <div id="orb-hero" aria-hidden className="pointer-events-none absolute" style={{ width: '230vw', height: '230vw', left: '-65vw', bottom: '26vw' }}>
           {!rich && <img alt="" src={IMG.heroSphere} className="h-full w-full" />}
         </div>
-        <h1 className="sr-only">Build your GCC. Right, first time.</h1>
-        <img alt="" src={IMG.headline} className="relative z-[47] mx-auto w-[84%] max-w-md" />
-        <p className="relative z-[47] mx-auto mt-6 max-w-md font-body text-[17px] leading-snug text-white">Finism builds and scales GCCs around your operating objectives—and stays accountable for long-term value.</p>
+        <h1 className="relative z-[47] mx-auto max-w-md font-sans text-[clamp(34px,10vw,52px)] font-bold leading-[1.12] tracking-[-0.01em]">
+          <span className="block bg-clip-text text-transparent" style={{ backgroundImage: 'linear-gradient(90deg, #d9cdf3 0%, #ffffff 55%, #ece6fa 100%)' }}>Build your GCC</span>
+          <span className="block bg-clip-text text-transparent" style={{ backgroundImage: 'linear-gradient(90deg, #b7a2e0 0%, #d6caf1 60%, #c4b2ea 100%)' }}>Right, the first time.</span>
+        </h1>
+        <p className="relative z-[47] mx-auto mt-6 max-w-md font-body text-[17px] leading-snug text-white">Finism builds and scales GCCs around your operating objectives, then stays accountable for the value they create.</p>
         <div className="relative z-[47] mt-7"><Pill to="/plan-your-gcc/readiness-check" label="Plan a new GCC" fill="bg-white" color="#3b1f70" arrow={IMG.arrowInk} /></div>
         <div className="relative z-[47] mx-auto mt-12 flex max-w-sm flex-wrap justify-center gap-3">
           {[['Fragmented delivery', -4], ['Unclear accountability', 2], ['Difficulty scaling', -2]].map(([t, r]) => (
