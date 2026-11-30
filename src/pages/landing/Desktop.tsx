@@ -8,9 +8,9 @@ import { A, u, fs, FIG_SHADOW, useUnit } from './u'
 import { deck, questions } from './copy'
 import { Deck, HOLD_TOTAL, CoreCircle, RowShift, Surface, useCanvasShift, useJ, useP, useScanState, useViewSync } from './Live'
 import { orbs, surface, view } from './journey'
-import { FooterFx, IndiaScene, JourneyScene, LocalTime, WordmarkSheen } from './Scenes'
+import { FooterFx, IndiaScene, JourneyScene, WordmarkSheen } from './Scenes'
 
-// Desktop landing, built on the Figma's 1920 x 6230 canvas (see u.tsx). Anchors for the 3D orb:
+// Desktop landing, built on the Figma's 1920 x 6090 canvas (see u.tsx). Anchors for the 3D orb:
 //   #orb-hero  the giant sphere (its lower arc glows in the hero)    #orb-core  the finism circle in "What makes Finism different"
 //   #dot-end   the dot of the big finism logo in the footer, where the orb finally docks
 
@@ -66,9 +66,15 @@ function Chip({ cx, cy, w, rot, text, dot, depth, P, i = 0 }: { cx: number; cy: 
   )
 }
 
-function Pill({ to, x, y, w, label, fill, labelColor, arrow, size = 14, gap = 11, glow }: { to: string; x: number; y: number; w: number; label: string; fill: string; labelColor: string; arrow: string; size?: number; gap?: number; glow?: MotionValue<string> }) {
+const SITEMAP = [
+  { h: 'Solutions', links: [['Services', '/solutions/services'], ['Operating Models', '/solutions/operating-models'], ['Who We Help', '/solutions/who-we-help']] },
+  { h: 'Why GCC', links: [['Why a GCC', '/why-gcc'], ['Why India', '/why-gcc/why-india']] },
+  { h: 'Why Finism', links: [['Why Finism', '/why-finism']] },
+  { h: 'Insights', links: [['Guides', '/insights'], ['FAQ', '/insights/faq'], ['Research and events', '/insights/research']] },
+] as const
+function Pill({ to, x, y, w, label, fill, labelColor, arrow, size = 14, gap = 11, glow, still = false }: { to: string; x: number; y: number; w: number; label: string; fill: string; labelColor: string; arrow: string; size?: number; gap?: number; glow?: MotionValue<string>; still?: boolean }) {
   return (
-    <A x={x} y={y} w={w} h={53} reveal>
+    <A x={x} y={y} w={w} h={53} reveal={!still}>
       <Magnetic className="h-full w-full">
         <motion.div className="h-full w-full rounded-full" style={{ boxShadow: glow }}>
           <Link to={to} className={`flex h-full w-full items-center justify-center rounded-full font-sans font-bold ${fill}`} style={{ color: labelColor, fontSize: fs(size), gap: u(gap) }}>
@@ -123,10 +129,10 @@ export default function Desktop() {
 
   return (
     <div className="w-full overflow-x-clip bg-pale">
-    <div ref={root} id="journey-root" className="landing relative mx-auto" style={{ width: 'min(100%, 213vh)', height: u(6230 + (rich ? HOLD_TOTAL : 0)), ['--u' as string]: 'calc(min(100vw, 213vh) / 1920)' }}>
-      <motion.div className="absolute left-0 top-0 w-full" style={{ y: shift, height: u(6230) }}>
+    <div ref={root} id="journey-root" className="landing relative mx-auto" style={{ width: 'min(100%, 213vh)', height: u(6090 + (rich ? HOLD_TOTAL : 0)), ['--u' as string]: 'calc(min(100vw, 213vh) / 1920)' }}>
+      <motion.div className="absolute left-0 top-0 w-full" style={{ y: shift, height: u(6090) }}>
       {/* ---------- backgrounds (below the 3D orb) ---------- */}
-      <A z={false} y={4260} h={1970} w={1920} className="rounded-t-[40px] bg-ink" style={{ left: 'calc((100% - 100vw) / 2)', width: '100vw', borderTopLeftRadius: u(40), borderTopRightRadius: u(40) }} />
+      <A z={false} y={4260} h={1830} w={1920} className="rounded-t-[40px] bg-ink" style={{ left: 'calc((100% - 100vw) / 2)', width: '100vw', borderTopLeftRadius: u(40), borderTopRightRadius: u(40) }} />
       <FooterFx />
       <img alt="" src={IMG.diffBg} className="absolute max-w-none" style={{ left: 'calc((100% - 100vw) / 2)', width: '100vw', top: u(499), height: u(1693) }} />
       <A z={false} y={4} w={1920} h={1791} style={{ left: 'calc((100% - 100vw) / 2)', width: '100vw', backgroundImage: 'linear-gradient(180deg, rgb(0,0,0) 57.733%, rgb(16,10,29) 66.3%, rgb(24,15,43) 76.132%, rgba(31,19,56,.84) 82.324%, rgba(36,22,64,.33) 88.16%)' }} />
@@ -184,24 +190,30 @@ export default function Desktop() {
 
       {/* ---------- why India ---------- */}
       <IndiaScene P={P} />
-      <A z={false} x={0} y={5370} w={1921} h={1} style={{ left: 'calc((100% - 100vw) / 2)', width: '100vw' }}><img alt="" src={IMG.divider} className="w-full max-w-none" /></A>
-      <A x={200} y={5465} w={1115} reveal><h2 className="!font-sans font-medium !tracking-normal" style={{ fontSize: fs(50, 30), lineHeight: 'normal' }}><span className="bg-clip-text !text-transparent" style={{ backgroundImage: 'linear-gradient(90deg, #f9f8f5 0%, #f9f8f5 45%, #cdb8ff 80%, #ffd166 100%)' }}>Ready to build a centre that <br />keeps delivering?</span></h2></A>
-      <Pill to="/plan-your-gcc/readiness-check" x={200} y={5619} w={217} label="Readiness Check" fill="bg-[#ffd166]" labelColor="#000" arrow={IMG.arrowDark} gap={12} />
-      <Pill to="/plan-your-gcc/business-case" x={439} y={5619} w={217} label="Business Case" fill="border border-solid border-white" labelColor="#fff" arrow={IMG.arrowWhite} gap={12} />
-      <Pill to="/plan-your-gcc/strategy-session" x={678} y={5619} w={217} label="Strategy Session" fill="border border-solid border-white" labelColor="#fff" arrow={IMG.arrowWhite} gap={12} />
+      <A z={false} x={0} y={5340} w={1921} h={1} style={{ left: 'calc((100% - 100vw) / 2)', width: '100vw' }}><img alt="" src={IMG.divider} className="w-full max-w-none" /></A>
+      <A x={200} y={5438} w={1115} reveal><h2 className="!font-sans font-medium !tracking-normal" style={{ fontSize: fs(50, 30), lineHeight: 'normal' }}><span className="bg-clip-text !text-transparent" style={{ backgroundImage: 'linear-gradient(90deg, #f9f8f5 0%, #f9f8f5 45%, #cdb8ff 80%, #ffd166 100%)' }}>Ready to build a centre that <br />keeps delivering?</span></h2></A>
+      <Pill to="/plan-your-gcc/readiness-check" x={200} y={5592} w={217} label="Readiness Check" fill="bg-[#ffd166]" labelColor="#000" arrow={IMG.arrowDark} gap={12} />
+      <Pill to="/plan-your-gcc/business-case" x={439} y={5592} w={217} label="Business Case" fill="border border-solid border-white" labelColor="#fff" arrow={IMG.arrowWhite} gap={12} />
+      <Pill to="/plan-your-gcc/strategy-session" x={678} y={5592} w={217} label="Strategy Session" fill="border border-solid border-white" labelColor="#fff" arrow={IMG.arrowWhite} gap={12} />
 
-      {/* footer */}
-      <A x={1337} y={5824} w={383} h={107}><img alt="Finism" src={IMG.logoBig} className="h-full w-full max-w-none" /><WordmarkSheen src={IMG.logoBig} /></A>
-      <A x={1320} y={6143} w={400} className="whitespace-nowrap text-right font-body font-normal text-[#d4d4d4]" style={{ fontSize: fs(12, 9), lineHeight: u(40) }}><span className="float-right"><LocalTime /></span></A>
-      <div id="dot-end" aria-hidden className="pointer-events-none absolute rounded-full" style={{ left: u(1337), top: u(5824 + 79.2), width: u(26.2), height: u(26.4), background: rich ? undefined : 'linear-gradient(135deg,#3b1f70,#6d3fc0 70%,#a98ddd)' }} />
-      <A z={false} x={0} y={6120} w={1921} h={1} style={{ left: 'calc((100% - 100vw) / 2)', width: '100vw' }}><img alt="" src={IMG.divider} className="w-full max-w-none" /></A>
-      {[['Solutions', 1189, '/solutions/services'], ['Why GCC', 1273, '/why-gcc'], ['Why Finism', 1359, '/why-finism'], ['Insights', 1455, '/insights']].map(([l, x, to]) => (
-        <A key={l as string} x={x as number} y={6026}><Link to={to as string} className="font-body font-medium text-[#f9f8f5] hover:text-white" style={{ fontSize: fs(12, 9) }}>{l}</Link></A>
+      {/* footer: site map (Figma "Group 27") */}
+      {SITEMAP.map((col, ci) => (
+        <A key={col.h} x={200 + ci * 270} y={5749} reveal delay={ci * 0.06}>
+          <p className="whitespace-nowrap font-sans font-medium uppercase text-muted" style={{ fontSize: fs(24, 14), lineHeight: 'normal' }}>{col.h}</p>
+          {col.links.map(([l, to], li) => (
+            <Link key={l} to={to} className="absolute whitespace-nowrap font-body font-medium text-white transition-colors hover:text-[#ffd166]" style={{ top: u(61 + li * 42), fontSize: fs(16, 11), lineHeight: 'normal' }}>{l}</Link>
+          ))}
+        </A>
       ))}
-      <Pill to="/plan-your-gcc" x={1531} y={6007} w={189} label="Plan Your GCC" fill="bg-[#ffd166]" labelColor="#000" arrow={IMG.arrowDark} gap={10} />
-      <A x={199} y={6143} className="whitespace-nowrap font-body font-normal text-[#d4d4d4]" style={{ fontSize: fs(12, 9), lineHeight: u(40) }}>
-        Made to build. Made to last. • Finism Solutions Pvt Ltd • Contact: contact@finismsolutions.com© 2026
+      {/* wordmark + line (Figma "Group 28") */}
+      <A x={1503} y={5783} w={217} h={60}><img alt="Finism" src={IMG.logoBig} className="h-full w-full max-w-none" /><WordmarkSheen src={IMG.logoBig} /></A>
+      <div id="dot-end" aria-hidden className="pointer-events-none absolute rounded-full" style={{ left: u(1503), top: u(5783 + 44.4), width: u(14.85), height: u(14.95), background: rich ? undefined : 'linear-gradient(135deg,#3b1f70,#6d3fc0 70%,#a98ddd)' }} />
+      <A x={1404} y={5873} w={316} reveal className="whitespace-nowrap text-right font-body font-normal text-[#d4d4d4]" style={{ fontSize: fs(24, 14), lineHeight: u(40) }}>Made to build. Made to last.</A>
+      <A z={false} x={0} y={6011} w={1921} h={1} style={{ left: 'calc((100% - 100vw) / 2)', width: '100vw' }}><img alt="" src={IMG.divider} className="w-full max-w-none" /></A>
+      <A x={200} y={6031} className="whitespace-nowrap font-body font-normal text-[#d4d4d4]" style={{ fontSize: fs(12, 9), lineHeight: u(40) }}>
+        Finism Solutions Pvt Ltd • Contact: contact@finismsolutions.com © 2026
       </A>
+      <Pill to="/plan-your-gcc" x={1531} y={6024} w={189} label="Plan Your GCC" fill="bg-[#ffd166]" labelColor="#000" arrow={IMG.arrowDark} gap={10} still />
       </motion.div>
     </div>
     </div>

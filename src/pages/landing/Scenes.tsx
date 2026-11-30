@@ -3,7 +3,7 @@
 //   IndiaScene:   THE EVIDENCE CASCADE. Discover -> activate -> connect -> settle -> read
 // Both run inside a scroll hold (see HOLDS in journey.ts), so every beat plays with the section fully on screen.
 // Everything is a pure function of P (scroll position, design units); under reduced motion each value is its final state.
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { motion, useMotionValue, useSpring, useTransform, type MotionValue } from 'motion/react'
 import { A as IMG } from './assets'
@@ -265,12 +265,6 @@ function Blob({ c, x, y, s, dx, dy, d }: { c: string; x: string; y: string; s: n
       animate={rich ? { x: [0, dx, 0], y: [0, dy, 0], scale: [1, 1.12, 1] } : undefined} transition={{ duration: d, repeat: Infinity, ease: 'easeInOut' }} />
   )
 }
-function IndiaTime() {
-  const fmt = () => new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit' }).format(new Date())
-  const [t, setT] = useState(fmt)
-  useEffect(() => { const id = setInterval(() => setT(fmt()), 20000); return () => clearInterval(id) }, [])
-  return <>{t}</>
-}
 export function FooterFx() {
   const ref = useRef<HTMLDivElement>(null)
   const mx = useMotionValue(-999), my = useMotionValue(-999)
@@ -284,7 +278,7 @@ export function FooterFx() {
   }, [mx, my])
   return (
     <>
-      <div ref={ref} aria-hidden className="pointer-events-none absolute overflow-hidden" style={{ ...BLEED, top: u(5000), height: u(1230), WebkitMaskImage: FADE_EDGES, maskImage: FADE_EDGES, WebkitMaskComposite: 'source-in', maskComposite: 'intersect' }}>
+      <div ref={ref} aria-hidden className="pointer-events-none absolute overflow-hidden" style={{ ...BLEED, top: u(5000), height: u(1090), WebkitMaskImage: FADE_EDGES, maskImage: FADE_EDGES, WebkitMaskComposite: 'source-in', maskComposite: 'intersect' }}>
         <Blob c="rgba(109,63,192,.55)" x="58%" y="40%" s={1100} dx={-80} dy={-40} d={16} />
         <Blob c="rgba(169,141,221,.26)" x="2%" y="30%" s={900} dx={90} dy={50} d={19} />
         <Blob c="rgba(255,209,102,.14)" x="72%" y="62%" s={640} dx={-60} dy={30} d={13} />
@@ -299,7 +293,4 @@ export function WordmarkSheen({ src }: { src: string }) {
       style={{ WebkitMaskImage: `url("${src}")`, maskImage: `url("${src}")`, WebkitMaskRepeat: "no-repeat", maskRepeat: "no-repeat", WebkitMaskSize: '100% 100%', maskSize: '100% 100%', backgroundImage: 'linear-gradient(105deg, transparent 35%, rgba(255,209,102,.9) 48%, rgba(255,255,255,.95) 50%, rgba(169,141,221,.9) 52%, transparent 65%)', backgroundSize: '300% 100%' }}
       animate={rich ? { backgroundPosition: ['120% 0', '-20% 0'] } : undefined} transition={{ duration: 2.6, repeat: Infinity, repeatDelay: 4.5, ease: [0.45, 0, 0.2, 1] }} />
   )
-}
-export function LocalTime() {
-  return <span className="inline-flex items-center" style={{ gap: u(8) }}><span className="size-[0.5em] animate-pulse rounded-full bg-[#ffd166]" />India <span className="tabular-nums"><IndiaTime /></span> IST</span>
 }

@@ -83,7 +83,7 @@ export const jPhoto = (P: number) => ({ a: win(P, 4900, 4980) * (1 - win(P, 5200
 
 // ---- India: one orb becomes three nodes, then they reunite ----
 export const NODE = [{ x: 766.5, y: 4547.5 }, { x: 1279.5, y: 4545.5 }, { x: 1279.5, y: 4806.5 }]
-const FOOT = { x: 1350.1, y: 5916.4, r: 13.1 }
+const FOOT = { x: 1510.4, y: 5834.9, r: 7.4 } // the dot of the footer wordmark
 export { win }
 
 export type OrbS = { x: number; y: number; r: number; sx: number; sy: number; spin: number; vis: number; glow: number; glass?: number }
@@ -97,7 +97,7 @@ export function orbs(P: number): OrbS[] {
   // no ball in the hero or the operating core. After the core collapses the orb stays on the right-hand edge like a scroll
   // indicator, travelling down it with the page, and at the very end it lands as the dot of the footer's finism logo
   if (P < 2385) return [{ ...none }]
-  const end = 6230 + HOLD_TOTAL - view.vhd / 2 // P at the very bottom of the page; the logo comes on screen ~300 before it
+  const end = 6090 + HOLD_TOTAL - view.vhd / 2 // P at the very bottom of the page; the logo comes on screen ~300 before it
   const f = sm(win(P, end - 250, end - 10))
   const E = edge(P, 0.2 + 0.6 * lin(P, 2400, end - 250))
   // the collapsed circle IS the orb: it leaves the centre and glides out to the right-hand edge, shrinking as it goes
