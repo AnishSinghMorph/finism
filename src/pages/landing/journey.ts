@@ -2,7 +2,7 @@
 // `P`, the page y (in design units, the Figma's 1920 canvas) at the middle of the viewport. The DOM (surface, rings, cards,
 // pulses) and the 3D orbs read the same functions, so they can never disagree.
 
-export const view = { u: 1, vhd: 1080, holds: true } // pixels per design unit, viewport height in design units, whether holds are active
+export const view = { u: 1, vhd: 1080, holds: true, left: 0 } // pixels per design unit, viewport height in design units, whether holds are active
 // HOLDS: stretches of scroll during which the page stays put while the story keeps moving, so each scene plays out with its
 // section fully on screen. A hold of `len` design units adds exactly `len` to the page and to the timeline, so P (real scroll
 // position) is the timeline everywhere; `at` is where in the design (page y at the viewport centre) the section is centred.
@@ -101,7 +101,7 @@ function arc(a: { x: number; y: number }, b: { x: number; y: number }, t: number
 
 
 // a point fixed on the screen's right edge (f = fraction of the viewport height), in design units
-const edge = (P: number, f: number) => { const sy = (P - view.vhd / 2) * view.u; return { x: 1920 - 18, y: (sy - holdPx(sy)) / view.u + f * view.vhd } }
+const edge = (P: number, f: number) => { const sy = (P - view.vhd / 2) * view.u; return { x: 1920 + view.left / view.u - 18, y: (sy - holdPx(sy)) / view.u + f * view.vhd } }
 export function orbs(P: number): OrbS[] {
   const time = performance.now() / 1000
   const base = { ...none }

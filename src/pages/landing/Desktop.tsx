@@ -131,12 +131,13 @@ export default function Desktop() {
   const sort0 = useSort(P, 0), sort1 = useSort(P, 1)
 
   return (
-    <div ref={root} id="journey-root" className="landing relative w-full overflow-x-clip bg-pale" style={{ height: u(6230 + (rich ? HOLD_TOTAL : 0)), ['--u' as string]: 'calc(100vw / 1920)' }}>
+    <div className="w-full overflow-x-clip bg-pale">
+    <div ref={root} id="journey-root" className="landing relative mx-auto" style={{ width: 'min(100%, 213vh)', height: u(6230 + (rich ? HOLD_TOTAL : 0)), ['--u' as string]: 'calc(min(100vw, 213vh) / 1920)' }}>
       <motion.div className="absolute left-0 top-0 w-full" style={{ y: shift, height: u(6230) }}>
       {/* ---------- backgrounds (below the 3D orb) ---------- */}
-      <A z={false} y={4260} h={1970} w={1920} className="rounded-t-[40px] bg-ink" style={{ borderTopLeftRadius: u(40), borderTopRightRadius: u(40) }} />
-      <img alt="" src={IMG.diffBg} className="absolute left-0 w-full max-w-none" style={{ top: u(499), height: u(1693) }} />
-      <A z={false} y={4} w={1920} h={1791} style={{ backgroundImage: 'linear-gradient(180deg, rgb(0,0,0) 57.733%, rgb(16,10,29) 66.3%, rgb(24,15,43) 76.132%, rgba(31,19,56,.84) 82.324%, rgba(36,22,64,.33) 88.16%)' }} />
+      <A z={false} y={4260} h={1970} w={1920} className="rounded-t-[40px] bg-ink" style={{ left: 'calc((100% - 100vw) / 2)', width: '100vw', borderTopLeftRadius: u(40), borderTopRightRadius: u(40) }} />
+      <img alt="" src={IMG.diffBg} className="absolute max-w-none" style={{ left: 'calc((100% - 100vw) / 2)', width: '100vw', top: u(499), height: u(1693) }} />
+      <A z={false} y={4} w={1920} h={1791} style={{ left: 'calc((100% - 100vw) / 2)', width: '100vw', backgroundImage: 'linear-gradient(180deg, rgb(0,0,0) 57.733%, rgb(16,10,29) 66.3%, rgb(24,15,43) 76.132%, rgba(31,19,56,.84) 82.324%, rgba(36,22,64,.33) 88.16%)' }} />
       {/* the bowl: stretches downward and becomes the orbit (see Live.tsx / journey.ts) */}
       <Surface P={P} />
 
@@ -178,9 +179,9 @@ export default function Desktop() {
       <A x={511} y={2426} w={898} reveal className="text-center font-body font-normal text-muted" style={{ fontSize: fs(20), lineHeight: 'normal' }}>
         Five questions every leadership team asks. We connect each to what happens at setup, stabilisation and scale.
       </A>
-      <A x={0} y={2414.5} w={1920} h={820} className="overflow-hidden">
+      <A x={0} y={2414.5} w={1920} h={820} className="overflow-hidden" style={{ left: 'calc((100% - 100vw) / 2)', width: '100vw' }}>
         <RowShift P={P}>
-          <div className="flex h-full w-max items-center" style={{ paddingLeft: u(200), paddingRight: u(200), gap: u(20) }}>
+          <div className="flex h-full w-max items-center" style={{ paddingLeft: `calc(${u(200)} + (100vw - min(100vw, 213vh)) / 2)`, paddingRight: u(200), gap: u(20) }}>
             {questions.map((q, i) => <QCard key={q.label} q={q} index={i} active={active === i} />)}
           </div>
         </RowShift>
@@ -247,7 +248,7 @@ export default function Desktop() {
       <A x={200} y={5184} w={1236} className="font-body font-medium text-muted" style={{ fontSize: fs(24), lineHeight: 'normal' }}>
         Enterprises, mid and small-scale companies and PE-backed portfolios get the same senior attention, and the flexibility to adapt as they grow. Start from your situation, not your label.
       </A>
-      <A z={false} x={0} y={5370} w={1921} h={1}><img alt="" src={IMG.divider} className="w-full max-w-none" /></A>
+      <A z={false} x={0} y={5370} w={1921} h={1} style={{ left: 'calc((100% - 100vw) / 2)', width: '100vw' }}><img alt="" src={IMG.divider} className="w-full max-w-none" /></A>
       <A x={200} y={5465} w={1115} reveal><h2 className="!font-sans font-medium !tracking-normal !text-[#f9f8f5]" style={{ fontSize: fs(50, 30), lineHeight: 'normal' }}>Ready to build a center that <br />keeps delivering?</h2></A>
       <Pill to="/plan-your-gcc/readiness-check" x={200} y={5619} w={217} label="Readiness Check" fill="bg-[#ffd166]" labelColor="#000" arrow={IMG.arrowDark} gap={12} glow={glow} />
       <Pill to="/plan-your-gcc/business-case" x={439} y={5619} w={217} label="Business Case" fill="border border-solid border-white" labelColor="#fff" arrow={IMG.arrowWhite} gap={12} />
@@ -256,7 +257,7 @@ export default function Desktop() {
       {/* footer */}
       <A x={1337} y={5824} w={383} h={107}><img alt="Finism" src={IMG.logoBig} className="h-full w-full max-w-none" /></A>
       <div id="dot-end" aria-hidden className="pointer-events-none absolute rounded-full" style={{ left: u(1337), top: u(5824 + 79.2), width: u(26.2), height: u(26.4), background: rich ? undefined : 'linear-gradient(135deg,#3b1f70,#6d3fc0 70%,#a98ddd)' }} />
-      <A z={false} x={0} y={6120} w={1921} h={1}><img alt="" src={IMG.divider} className="w-full max-w-none" /></A>
+      <A z={false} x={0} y={6120} w={1921} h={1} style={{ left: 'calc((100% - 100vw) / 2)', width: '100vw' }}><img alt="" src={IMG.divider} className="w-full max-w-none" /></A>
       {[['Solutions', 1189, '/solutions/services'], ['Why GCC', 1273, '/why-gcc'], ['Why Finism', 1359, '/why-finism'], ['Insights', 1455, '/insights']].map(([l, x, to]) => (
         <A key={l as string} x={x as number} y={6026}><Link to={to as string} className="font-body font-medium text-[#f9f8f5] hover:text-white" style={{ fontSize: fs(12, 9) }}>{l}</Link></A>
       ))}
@@ -265,6 +266,7 @@ export default function Desktop() {
         Made to build. Made to last. • Finism Solutions Pvt Ltd • Contact: contact@finismsolutions.com© 2026
       </A>
       </motion.div>
+    </div>
     </div>
   )
 }

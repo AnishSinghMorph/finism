@@ -19,7 +19,7 @@ export function useJ<T>(P: MotionValue<number>, fn: (p: number) => T, still: T):
 export function useViewSync(root: React.RefObject<HTMLDivElement | null>) {
   useEffect(() => {
     const el = root.current!
-    const set = () => { view.u = el.clientWidth / 1920; view.vhd = window.innerHeight / view.u; view.holds = rich }
+    const set = () => { view.u = el.clientWidth / 1920; view.left = el.getBoundingClientRect().left; view.vhd = window.innerHeight / view.u; view.holds = rich }
     set(); const ro = new ResizeObserver(set); ro.observe(el); window.addEventListener('resize', set)
     return () => { ro.disconnect(); window.removeEventListener('resize', set) }
   }, [root])

@@ -46,13 +46,13 @@ function Ball({ i }: { i: number }) {
     if (!root) { m.visible = false; return }
     if (i === 0) landing.on = true
     view.holds = true
-    view.u = root.clientWidth / 1920; view.vhd = size.height / view.u
+    view.u = root.clientWidth / 1920; view.vhd = size.height / view.u; view.left = root.getBoundingClientRect().left
     const sy = window.scrollY, P = sy / view.u + view.vhd / 2
     const o = orbs(P)[i]
     if (!o || o.vis < 0.01 || o.r < 0.5) { m.visible = false; return }
     const u = view.u, r = o.r * u
     m.visible = true
-    m.position.set(o.x * u - size.width / 2, -(o.y * u + holdPx(sy) - sy - size.height / 2), 0)
+    m.position.set(o.x * u + view.left - size.width / 2, -(o.y * u + holdPx(sy) - sy - size.height / 2), 0)
     m.scale.set(r * 1.12 * o.sx, r * 1.12 * o.sy, 1)
     sm.uniforms.uPx.value = r; sm.uniforms.uSpin.value = o.spin; sm.uniforms.uGlow.value = o.glow
     sm.uniforms.uAlpha.value = o.vis; sm.uniforms.uGlass.value = o.glass ?? 0; sm.uniforms.uTime.value = clock.elapsedTime
