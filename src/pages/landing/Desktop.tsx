@@ -4,10 +4,11 @@ import { motion, useMotionValue, useSpring, type MotionValue } from 'motion/reac
 import Magnetic from '../../components/Magnetic'
 import { rich } from '../../components/rich'
 import { A as IMG } from './assets'
-import { A, R, u, fs, FIG_SHADOW, useUnit } from './u'
-import { deck, questions, journeyCopy, india } from './copy'
-import { Deck, HOLD_TOTAL, ctaGlow, CoreCircle, JourneyPhotos, RowShift, Surface, tabActive, useCanvasShift, useSort, useJ, useP, useScanState, useViewSync } from './Live'
+import { A, u, fs, FIG_SHADOW, useUnit } from './u'
+import { deck, questions } from './copy'
+import { Deck, HOLD_TOTAL, CoreCircle, RowShift, Surface, useCanvasShift, useJ, useP, useScanState, useViewSync } from './Live'
 import { orbs, view } from './journey'
+import { IndiaScene, JourneyScene } from './Scenes'
 
 // Desktop landing, built on the Figma's 1920 x 6230 canvas (see u.tsx). Anchors for the 3D orb:
 //   #orb-hero  the giant sphere (its lower arc glows in the hero)    #orb-core  the finism circle in "What makes Finism different"
@@ -112,10 +113,7 @@ export default function Desktop() {
   const P = useP()
   const [active, setActive] = useState(0) // the active question card: the first until the scan moves on
   useScanState(P, (i) => setActive((a) => (a === i ? a : i)))
-  const tabE = tabActive(P, 0), tabS = tabActive(P, 1)
-  const glow = ctaGlow(P)
   const shift = useCanvasShift()
-  const sort0 = useSort(P, 0), sort1 = useSort(P, 1)
 
   return (
     <div className="w-full overflow-x-clip bg-pale">
@@ -170,63 +168,13 @@ export default function Desktop() {
           <span className="!text-black">Where are you on </span><br /><span className="!text-deep">the journey?</span>
         </h2>
       </A>
-      <A x={200} y={3471} w={491} h={309} className="group overflow-hidden" style={{ borderRadius: u(21), background: 'rgba(109,63,192,.2)', ...sort0 }}>
-        <motion.div aria-hidden className="pointer-events-none absolute inset-0" style={{ opacity: tabE, borderRadius: u(21), boxShadow: 'inset 0 0 0 2px rgba(109,63,192,.7), 0 14px 34px rgba(109,63,192,.3)' }} />
-        <Link to="/plan-your-gcc/readiness-check" className="absolute inset-0" aria-label={journeyCopy[0].link} />
-        <R x={46} y={50} className="font-sans font-medium text-black" style={{ fontSize: fs(36, 26) }}>{journeyCopy[0].t}</R>
-        <R x={46} y={109} w={304} className="font-sans font-medium text-black" style={{ fontSize: fs(20) }}>{journeyCopy[0].d}</R>
-        <R x={46} y={242} className="flex items-center whitespace-nowrap font-sans font-medium text-muted" style={{ fontSize: fs(20), gap: u(15) }}>{journeyCopy[0].link}<img alt="" src={IMG.arrowRightMuted} style={{ width: u(24), height: u(24) }} className="transition-transform duration-300 group-hover:translate-x-1.5" /></R>
-        <R x={350} y={117} w={304} h={304} className="transition-transform duration-700 group-hover:-translate-y-2"><img alt="" src={IMG.globeGroup} className="h-full w-full max-w-none" /></R>
-        <R x={430} y={92.7} w={60.7} h={38.1} style={{ transform: 'rotate(-13.1deg)' }}><img alt="" src={IMG.globeVector} className="h-full w-full max-w-none" /></R>
-      </A>
-      <A x={200} y={3800} w={491} h={309} className="group overflow-hidden" style={{ borderRadius: u(21), background: 'rgba(255,209,102,.2)', ...sort1 }}>
-        <motion.div aria-hidden className="pointer-events-none absolute inset-0" style={{ opacity: tabS, borderRadius: u(21), boxShadow: 'inset 0 0 0 2px rgba(109,63,192,.7), 0 14px 34px rgba(109,63,192,.3)' }} />
-        <Link to="/plan-your-gcc/business-case" className="absolute inset-0" aria-label={journeyCopy[1].link} />
-        <R x={46} y={50} className="font-sans font-medium text-deep" style={{ fontSize: fs(36, 26) }}>{journeyCopy[1].t}</R>
-        <R x={46} y={109} w={240} className="font-sans font-medium text-deep" style={{ fontSize: fs(20) }}>{journeyCopy[1].d}</R>
-        <R x={46} y={242} className="flex items-center whitespace-nowrap font-sans font-medium text-muted" style={{ fontSize: fs(20), gap: u(18) }}>{journeyCopy[1].link}<img alt="" src={IMG.arrowRightMuted} style={{ width: u(24), height: u(24) }} className="transition-transform duration-300 group-hover:translate-x-1.5" /></R>
-        <div className="transition-transform duration-700 group-hover:-translate-y-2">
-          <R x={351} y={75} w={203.7} h={232.2} className="flex items-center justify-center"><div className="border border-solid border-[#b2c6ca] bg-[#ede1c6]" style={{ width: u(153.2), height: u(196.1), borderRadius: u(9), transform: 'rotate(-16.95deg)' }} /></R>
-          <R x={386.6} y={119.1} w={148.4} h={206.5} className="flex items-center justify-center"><div className="border border-solid border-[#b2c6ca] bg-[#fff1cf]" style={{ width: u(132.6), height: u(196.1), borderRadius: u(9), transform: 'rotate(4.77deg)' }} /></R>
-          <R x={417} y={174.3} w={87.1} h={80.2} style={{ transform: 'rotate(4.77deg)' }}><img alt="" src={IMG.docOutline} className="h-full w-full max-w-none" /></R>
-          <R x={414.5} y={257} w={98.4} h={21.2} style={{ transform: 'rotate(4.77deg)' }}><img alt="" src={IMG.docLines} className="h-full w-full max-w-none" /></R>
-          <R x={414.5} y={275} w={98.4} h={21.2} style={{ transform: 'rotate(4.77deg)' }}><img alt="" src={IMG.docLines} className="h-full w-full max-w-none" /></R>
-        </div>
-      </A>
-      <A x={711} y={3471} w={1009} h={636} reveal delay={0.05} className="group overflow-hidden border border-solid border-[#ffd166] bg-[#fff5df]" style={{ borderRadius: u(20) }}>
-        <Link to="/plan-your-gcc/strategy-session" className="absolute inset-0 z-10" aria-label={journeyCopy[2].link} />
-        <JourneyPhotos P={P} base={IMG.journeyPhoto} />
-        <div className="absolute left-0" style={{ bottom: u(-25), width: u(1009), height: u(746), backgroundImage: 'linear-gradient(17.74deg, rgb(0,0,0) 8.5625%, rgba(0,0,0,0) 48.217%)' }} />
-        <R x={46} y={396} w={452} className="font-sans font-medium text-white" style={{ fontSize: fs(40, 28) }}>{journeyCopy[2].t}</R>
-        <R x={46} y={464} w={488} className="font-sans font-medium text-white" style={{ fontSize: fs(24) }}>{journeyCopy[2].d}</R>
-        <R x={46} y={562} className="flex items-center whitespace-nowrap font-sans font-medium text-[#ffd166]" style={{ fontSize: fs(20), gap: u(17) }}>{journeyCopy[2].link}<img alt="" src={IMG.arrowRightWhite} style={{ width: u(24), height: u(24) }} className="transition-transform duration-300 group-hover:translate-x-1.5" /></R>
-      </A>
-
+      <JourneyScene P={P} />
 
       {/* ---------- why India ---------- */}
-      <A x={200} y={4368} reveal><h2 className="!font-sans font-medium !tracking-normal !text-white" style={{ fontSize: fs(50, 32), lineHeight: 'normal' }}>Why India?</h2></A>
-      <A x={200} y={4495} w={495} h={502} reveal className="overflow-hidden bg-[#d9d9d9]" style={{ borderRadius: u(21) }}>
-        <motion.img alt="A person typing on a laptop" src={IMG.indiaPhoto} loading="lazy" className="absolute max-w-none object-cover" initial={{ scale: 1.35 }} whileInView={{ scale: 1 }} viewport={{ once: true, margin: '0px 0px -10% 0px' }} transition={{ duration: 1.6, ease: [0.22, 1, 0.36, 1] }} style={{ transformOrigin: '50% 50%',  left: u(-225), top: 0, width: u(756), height: u(503) }} />
-      </A>
-      <A x={714} y={4495} w={495} h={502} reveal delay={0.08} style={{ borderRadius: u(21), backgroundImage: 'linear-gradient(134.3deg, rgb(59,31,112) 7.22%, rgb(109,63,192) 70.66%, rgb(169,141,221) 98.12%)' }}>
-        <R x={30} y={30} w={45} h={45}><img alt="" src={IMG.dotWhite} className="h-full w-full" /></R>
-        <R x={30} y={269} className="whitespace-nowrap font-sans font-bold text-white" style={{ fontSize: fs(36, 26) }}>{india[0].t}</R>
-        <R x={30} y={341} w={320} className="font-sans font-medium text-white" style={{ fontSize: fs(20) }}>{india[0].d}</R>
-      </A>
-      {[0, 1].map((k) => (
-        <A key={k} x={1229} y={k ? 4756 : 4495} w={491} h={241} reveal delay={0.16 + k * 0.08} className="border-2 border-solid border-[#7a57c8]" style={{ borderRadius: u(21) }}>
-          <R x={28} y={28} w={45} h={45}><img alt="" src={IMG.dotPurple} className="h-full w-full" /></R>
-          <R x={28} y={k ? 108 : 114} w={398} className="font-sans font-bold text-white" style={{ fontSize: fs(36, 26), lineHeight: k ? 'normal' : 0.862 }}>{india[k + 1].t}</R>
-          <R x={28} y={k ? 167 : 167} w={k ? 304 : 398} className="font-sans font-medium text-white" style={{ fontSize: fs(20) }}>{india[k + 1].d}</R>
-        </A>
-      ))}
-      <A x={200} y={5097} w={1115} reveal><h2 className="!font-sans font-medium !tracking-normal" style={{ fontSize: fs(50, 30), lineHeight: 'normal' }}><span className="!text-white">Enterprise-grade delivery, sized </span><span className="!text-purple">to your scale</span></h2></A>
-      <A x={200} y={5184} w={1236} className="font-body font-medium text-muted" style={{ fontSize: fs(24), lineHeight: 'normal' }}>
-        Enterprises, mid and small-scale companies and PE-backed portfolios get the same senior attention, and the flexibility to adapt as they grow. Start from your situation, not your label.
-      </A>
+      <IndiaScene P={P} />
       <A z={false} x={0} y={5370} w={1921} h={1} style={{ left: 'calc((100% - 100vw) / 2)', width: '100vw' }}><img alt="" src={IMG.divider} className="w-full max-w-none" /></A>
       <A x={200} y={5465} w={1115} reveal><h2 className="!font-sans font-medium !tracking-normal !text-[#f9f8f5]" style={{ fontSize: fs(50, 30), lineHeight: 'normal' }}>Ready to build a center that <br />keeps delivering?</h2></A>
-      <Pill to="/plan-your-gcc/readiness-check" x={200} y={5619} w={217} label="Readiness Check" fill="bg-[#ffd166]" labelColor="#000" arrow={IMG.arrowDark} gap={12} glow={glow} />
+      <Pill to="/plan-your-gcc/readiness-check" x={200} y={5619} w={217} label="Readiness Check" fill="bg-[#ffd166]" labelColor="#000" arrow={IMG.arrowDark} gap={12} />
       <Pill to="/plan-your-gcc/business-case" x={439} y={5619} w={217} label="Business Case" fill="border border-solid border-white" labelColor="#fff" arrow={IMG.arrowWhite} gap={12} />
       <Pill to="/plan-your-gcc/strategy-session" x={678} y={5619} w={217} label="Strategy Session" fill="border border-solid border-white" labelColor="#fff" arrow={IMG.arrowWhite} gap={12} />
 
