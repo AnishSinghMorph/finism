@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { motion, useMotionValue, useSpring, useTransform, type MotionStyle, type MotionValue } from 'motion/react'
+import { motion, useMotionValue, useSpring, type MotionValue } from 'motion/react'
 import Magnetic from '../../components/Magnetic'
 import { rich } from '../../components/rich'
 import { A as IMG } from './assets'
@@ -44,15 +44,13 @@ function Chip({ cx, cy, w, rot, text, dot, depth, P, i = 0 }: { cx: number; cy: 
   }
   const y = useJ(P, (p) => `${-depth * Math.min(1, Math.max(0, (p - view.vhd / 2) / 900)) * view.u + bump(p).y * view.u}px`, '0px')
   const x = useJ(P, (p) => `${bump(p).x * view.u}px`, '0px')
-  const o = useJ(P, (p) => 1 - Math.min(1, Math.max(0, (p - view.vhd / 2 - 520) / 420)), 1)
+  const o = useJ(P, (p) => 1 - Math.min(1, Math.max(0, (p - view.vhd / 2) / 700)), 1)
   const nudge = useNudge(cx, cy)
-  const enter = useJ(P, (p) => { const v = Math.min(1, Math.max(0, (p - view.vhd / 2 - 150 - i * 45) / 170)); return v * v * (3 - 2 * v) }, 1)
-  const enterScale = useTransform(enter, (v) => 0.8 + 0.2 * v)
   return (
     <A x={cx - w / 2} y={cy - 27.5} w={w} h={55} style={nudge}>
-      <motion.div className="h-full w-full" style={{ opacity: enter, scale: enterScale }}
-        animate={rich ? { y: [0, -10, 0], x: [0, i % 2 ? 5 : -5, 0] } : undefined}
-        transition={{ y: { duration: 4.2 + i * 0.7, repeat: Infinity, ease: 'easeInOut', delay: 1.4 + i * 0.3 }, x: { duration: 5.6 + i * 0.5, repeat: Infinity, ease: 'easeInOut', delay: 1.4 + i * 0.3 } }}>
+      <motion.div className="h-full w-full" initial={rich ? { opacity: 0, scale: 0.8 } : false}
+        animate={rich ? { opacity: 1, scale: 1, y: [0, -10, 0], x: [0, i % 2 ? 5 : -5, 0] } : undefined}
+        transition={{ opacity: { delay: 0.7 + i * 0.18, duration: 0.9 }, scale: { delay: 0.7 + i * 0.18, duration: 0.9, ease: [0.22, 1, 0.36, 1] }, y: { duration: 4.2 + i * 0.7, repeat: Infinity, ease: 'easeInOut', delay: 1.4 + i * 0.3 }, x: { duration: 5.6 + i * 0.5, repeat: Infinity, ease: 'easeInOut', delay: 1.4 + i * 0.3 } }}>
       <motion.div style={{ x, y, opacity: o, rotate: rot, boxShadow: chipShadow, borderRadius: u(34.5), paddingLeft: u(30), gap: u(12) }} className={`${glass} flex h-full w-full items-center`}>
         <img alt="" src={dot} style={{ width: u(9), height: u(9) }} />
         <span className="whitespace-nowrap font-body font-normal text-white" style={{ fontSize: fs(20) }}>{text}</span>
@@ -62,14 +60,9 @@ function Chip({ cx, cy, w, rot, text, dot, depth, P, i = 0 }: { cx: number; cy: 
   )
 }
 
-// hero content arrives with the first bit of scrolling (a: start, b: end, in design units scrolled), not on page load
-function useHeroIn(P: MotionValue<number>, a: number, b: number) {
-  const t = useJ(P, (p) => { const v = Math.min(1, Math.max(0, (p - view.vhd / 2 - a) / (b - a))); return v * v * (3 - 2 * v) }, 1)
-  return { opacity: t, y: useTransform(t, (v) => `${(1 - v) * 36 * view.u}px`), filter: useTransform(t, (v) => `blur(${(1 - v) * 8}px)`) }
-}
-function Pill({ to, x, y, w, label, fill, labelColor, arrow, size = 14, gap = 11, glow, enter }: { to: string; x: number; y: number; w: number; label: string; fill: string; labelColor: string; arrow: string; size?: number; gap?: number; glow?: MotionValue<string>; enter?: MotionStyle }) {
+function Pill({ to, x, y, w, label, fill, labelColor, arrow, size = 14, gap = 11, glow }: { to: string; x: number; y: number; w: number; label: string; fill: string; labelColor: string; arrow: string; size?: number; gap?: number; glow?: MotionValue<string> }) {
   return (
-    <A x={x} y={y} w={w} h={53} reveal={!enter} style={enter}>
+    <A x={x} y={y} w={w} h={53} reveal>
       <Magnetic className="h-full w-full">
         <motion.div className="h-full w-full rounded-full" style={{ boxShadow: glow }}>
           <Link to={to} className={`flex h-full w-full items-center justify-center rounded-full font-sans font-bold ${fill}`} style={{ color: labelColor, fontSize: fs(size), gap: u(gap) }}>
@@ -121,7 +114,6 @@ export default function Desktop() {
   const [active, setActive] = useState(0) // the active question card: the first until the scan moves on
   useScanState(P, (i) => setActive((a) => (a === i ? a : i)))
   const shift = useCanvasShift()
-  const heroH = useHeroIn(P, 0, 140), heroP = useHeroIn(P, 60, 200), heroB = useHeroIn(P, 110, 250), heroL = useHeroIn(P, 260, 400)
 
   return (
     <div className="w-full overflow-x-clip bg-pale">
@@ -136,20 +128,20 @@ export default function Desktop() {
       <Surface P={P} />
 
       {/* ---------- hero ---------- */}
-      <A x={560} y={250} w={800} className="text-center" style={heroH}>
+      <A x={560} y={250} w={800} reveal className="text-center">
         <h1 className="!font-sans font-bold !tracking-[-0.01em]" style={{ fontSize: fs(72, 40), lineHeight: 1.12 }}>
           <span className="block bg-clip-text !text-transparent" style={{ backgroundImage: 'linear-gradient(90deg, #d9cdf3 0%, #ffffff 55%, #ece6fa 100%)' }}>Build your GCC</span>
           <span className="block bg-clip-text !text-transparent" style={{ backgroundImage: 'linear-gradient(90deg, #b7a2e0 0%, #d6caf1 60%, #c4b2ea 100%)' }}>Right, the first time.</span>
         </h1>
       </A>
-      <A x={612} y={470} w={696} className="text-center font-body font-normal text-white" style={{ fontSize: fs(24), lineHeight: 1.3, ...heroP }}>
+      <A x={612} y={470} w={696} className="text-center font-body font-normal text-white" style={{ fontSize: fs(24), lineHeight: 1.3 }} reveal delay={0.25}>
         Finism builds and scales GCCs around your operating objectives, then stays accountable for the value they create.
       </A>
-      <Pill to="/plan-your-gcc/readiness-check" x={865} y={575} w={190} label="Plan a new GCC" fill="bg-white" labelColor="#3b1f70" arrow={IMG.arrowInk} size={16} gap={12} enter={heroB} />
+      <Pill to="/plan-your-gcc/readiness-check" x={865} y={575} w={190} label="Plan a new GCC" fill="bg-white" labelColor="#3b1f70" arrow={IMG.arrowInk} size={16} gap={12} />
       <Chip P={P} cx={336.07} cy={694.68} w={268} rot={-5.7} text="Fragmented delivery" dot={IMG.chipDotA} depth={90} i={0} />
       <Chip P={P} cx={1632.5} cy={674.5} w={279} rot={-1.05} text="Unclear accountability" dot={IMG.chipDotB} depth={70} i={1} />
       <Chip P={P} cx={1326.5} cy={827.5} w={227} rot={7.07} text="Difficulty scaling" dot={IMG.chipDotB} depth={110} i={2} />
-      <A x={528} y={977} w={865} className="text-center font-body font-medium text-muted" style={{ fontSize: fs(24), lineHeight: 'normal', ...heroL }}>
+      <A x={528} y={977} w={865} className="text-center font-body font-medium text-muted" style={{ fontSize: fs(24), lineHeight: 'normal' }} reveal delay={0.9}>
         Most centres launch. Few keep delivering.
       </A>
 
