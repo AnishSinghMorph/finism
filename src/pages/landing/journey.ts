@@ -45,7 +45,7 @@ export function surface(P: number) {
   const s = win(P, STRETCH[0], STRETCH[1]) // ring -> horizontal line
   const R = lerp(lerp(H.R, 277, m), 100, c)
   const cy = lerp(lerp(H.cy, CORE.y, m), SEAM, sm(lin(P, TRAV[0], TRAV[1])))
-  const stretchY = 1 + 0.32 * Math.sin(Math.PI * m) // the bowl stretches downward on its way
+  const stretchY = 1 // stays a true circle while it shrinks into the ring
   const sx = lerp(1, 4.6, s), sy = lerp(1, 0.07, s)
   return {
     cx: H.cx, cy, R, sx, sy, stretchY,
