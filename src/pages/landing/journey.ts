@@ -103,5 +103,9 @@ export function orbs(P: number): OrbS[] {
 }
 
 // ---- the capability deck: cards 02, 03, 04 rise from below, turn white and land on the stack, one after another ----
-export const deckD = (P: number) => sm(win(P, 1520, 1700)) + sm(win(P, 1760, 1940)) + sm(win(P, 2000, 2180))
+// each card's bar fills with gold as you scroll; when it is full the next card rises onto the stack
+export const DECK_FILL = [[1440, 1600], [1680, 1840], [1920, 2080], [2160, 2240]] as const
+const DECK_ARRIVE = [[1600, 1680], [1840, 1920], [2080, 2160]] as const
+export const deckD = (P: number) => DECK_ARRIVE.reduce((a, [s, e]) => a + sm(win(P, s, e)), 0)
+export const deckFill = (P: number, i: number) => sm(win(P, DECK_FILL[i][0], DECK_FILL[i][1]))
 export const deckC = (P: number) => win(P, 2250, 2380) // the deck is pulled into the core as it collapses

@@ -3,7 +3,7 @@ import { motion, useMotionValueEvent, useScroll, useTransform, type MotionValue 
 import { rich } from '../../components/rich'
 import { A as IMG } from './assets'
 import { A, R, u, fs, FIG_SHADOW } from './u'
-import { deckC, deckD, CORE, CARD_P, CARD_ORDER, CORE_OUT, LAND, MARK, SCANNER_FADE, SCAN, jPhoto, jState, orbs, qLayout, scanA, sm, surface, view, win, holdPx, HOLD_TOTAL } from './journey'
+import { deckC, deckD, deckFill, CORE, CARD_P, CARD_ORDER, CORE_OUT, LAND, MARK, SCANNER_FADE, SCAN, jPhoto, jState, orbs, qLayout, scanA, sm, surface, view, win, holdPx, HOLD_TOTAL } from './journey'
 
 // DOM that moves with the orb journey. Everything is a pure function of P (journey.ts); nothing here re-renders on scroll.
 // With reduced motion (`rich` false) the functions are not evaluated and the static design shows.
@@ -193,11 +193,30 @@ const STACK_ROT = [0, -4, 2.5, -3], QUEUE_ROT = [4, 4, -4, 4]
 const GLASS_PILL = 'backdrop-blur-[8.7px] bg-[rgba(109,63,192,0.4)] border border-solid border-[rgba(255,255,255,0.38)]'
 const WHITE_SHADOW = '-3px 12px 27px rgba(0,0,0,.1), -11px 48px 49px rgba(0,0,0,.09), -26px 108px 67px rgba(0,0,0,.05), -46px 192px 79px rgba(0,0,0,.01)'
 export type DeckItem = { n: string; t: string; d: string }
-function DeckFace({ item, white }: { item: DeckItem; white: boolean }) {
+// the bar fills with gold liquid as you scroll: a rising level with a moving wave on top, and a soft glow once it is full
+const WAVE = 'M0 10 Q 10 0 20 10 T 40 10 T 60 10 T 80 10 V 20 H 0 Z'
+function LiquidBar({ fill }: { fill: MotionValue<number> }) {
+  const h = useTransform(fill, (f) => `${f * 100}%`)
+  const glow = useTransform(fill, (f) => (f > 0.98 ? '0 0 18px rgba(255,209,102,.75), inset 0 0 8px rgba(255,255,255,.4)' : '0 0 0 rgba(0,0,0,0)'))
+  const waveOn = useTransform(fill, (f) => (f > 0.01 && f < 0.99 ? 1 : 0))
+  return (
+    <motion.div className={`absolute overflow-hidden ${GLASS_PILL}`} style={{ left: px(8), top: px(7), width: px(40), height: px(290), borderRadius: px(34.5), boxShadow: glow }}>
+      <motion.div className="absolute inset-x-0 bottom-0 overflow-visible" style={{ height: h, background: 'linear-gradient(180deg, #ffe39a 0%, #ffd166 45%, #f4b73f 100%)' }}>
+        <motion.svg aria-hidden viewBox="0 0 80 20" preserveAspectRatio="none" className="absolute left-0 max-w-none" style={{ top: px(-11), width: '200%', height: px(12), opacity: waveOn }}
+          animate={rich ? { x: ['0%', '-50%'] } : undefined} transition={{ duration: 1.4, repeat: Infinity, ease: 'linear' }}>
+          <path d={WAVE} fill="#ffe39a" />
+        </motion.svg>
+        <motion.span aria-hidden className="absolute rounded-full bg-white/60" style={{ left: '30%', width: px(5), height: px(5), opacity: waveOn }} animate={rich ? { bottom: ['5%', '85%'], opacity: [0, 0.9, 0] } : undefined} transition={{ duration: 1.8, repeat: Infinity, ease: 'easeOut' }} />
+        <motion.span aria-hidden className="absolute rounded-full bg-white/50" style={{ left: '58%', width: px(3.5), height: px(3.5), opacity: waveOn }} animate={rich ? { bottom: ['0%', '70%'], opacity: [0, 0.8, 0] } : undefined} transition={{ duration: 1.3, repeat: Infinity, ease: 'easeOut', delay: 0.6 }} />
+      </motion.div>
+    </motion.div>
+  )
+}
+function DeckFace({ item, white, fill }: { item: DeckItem; white: boolean; fill: MotionValue<number> }) {
   const ink = white ? 'text-deep' : 'text-white'
   return (
     <>
-      <div className={`absolute ${GLASS_PILL}`} style={{ left: px(8), top: px(7), width: px(40), height: px(290), borderRadius: px(34.5) }} />
+      <LiquidBar fill={fill} />
       <img alt="" src={IMG.deckGrip} className="absolute max-w-none" style={{ left: px(18.25), top: px(268), width: px(19.5), height: px(14) }} />
       <p className={`absolute right-0 font-body font-semibold opacity-[.22] ${ink}`} style={{ right: px(30), top: px(8), fontSize: fs(96, 40), lineHeight: 'normal' }}>{item.n}</p>
       <p className={`absolute whitespace-nowrap font-sans font-bold uppercase ${ink}`} style={{ left: px(104), top: px(176), fontSize: fs(28, 16), lineHeight: 'normal' }}>{item.t}</p>
@@ -205,7 +224,8 @@ function DeckFace({ item, white }: { item: DeckItem; white: boolean }) {
     </>
   )
 }
-function DeckCard({ item, i, d, c }: { item: DeckItem; i: number; d: MotionValue<number>; c: MotionValue<number> }) {
+function DeckCard({ item, i, d, c, P }: { item: DeckItem; i: number; d: MotionValue<number>; c: MotionValue<number>; P: MotionValue<number> }) {
+  const fill = useJ(P, (p) => deckFill(p, i), 0)
   // j > 0: still in the queue below the stack (j = 1 is the next one up); j <= 0: on the stack, -j cards deep
   const j = useTransform(d, (v) => i - v)
   const arrive = useTransform(j, (v) => Math.min(1, Math.max(0, 1 - v)))
@@ -220,15 +240,15 @@ function DeckCard({ item, i, d, c }: { item: DeckItem; i: number; d: MotionValue
   return (
     <motion.div className="absolute z-[45]" style={{ left: px(CORE.x - DECK_CARD.w / 2), top: px(CORE.y - DECK_CARD.h / 2), width: px(DECK_CARD.w), height: px(DECK_CARD.h), zIndex: 45 + i, y, rotate, scale, opacity }}>
       <div className="absolute inset-0 border border-solid border-[rgba(255,255,255,0.1)] bg-[rgba(255,255,255,0.05)] backdrop-blur-[2.4px]" style={{ borderRadius: px(20) }}>
-        <DeckFace item={item} white={false} />
+        <DeckFace item={item} white={false} fill={fill} />
       </div>
       <motion.div className="absolute inset-0 bg-white" style={{ borderRadius: px(20), boxShadow: WHITE_SHADOW, opacity: arrive }}>
-        <DeckFace item={item} white />
+        <DeckFace item={item} white fill={fill} />
       </motion.div>
     </motion.div>
   )
 }
 export function Deck({ P, items }: { P: MotionValue<number>; items: DeckItem[] }) {
   const d = useJ(P, deckD, 3), c = useJ(P, deckC, 0)
-  return <>{items.map((it, i) => <DeckCard key={it.n} item={it} i={i} d={d} c={c} />)}</>
+  return <>{items.map((it, i) => <DeckCard key={it.n} item={it} i={i} d={d} c={c} P={P} />)}</>
 }
