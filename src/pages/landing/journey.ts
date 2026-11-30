@@ -68,8 +68,7 @@ export const qAct = (P: number, i: number) => (P < SCAN[0] - 60 || P > SCAN[1] +
 export function qLayout(P: number) {
   const a = scanA(P)
   const shift = lerp(0, 540, sm(cl(a / 4)))
-  const scanning = P > SCAN[0] - 60 && P < SCANNER_FADE + 200
-  const ws = [0, 1, 2, 3, 4].map((i) => (i === (scanning ? Math.round(a) : 1) ? Q.wActive : Q.w))
+  const ws = [0, 1, 2, 3, 4].map((i) => (i === Math.round(a) ? Q.wActive : Q.w))
   let x = Q.x0 - shift
   const centres = ws.map((w) => { const c = x + w / 2; x += w + Q.gap; return c })
   return { shift, ws, centres, a }

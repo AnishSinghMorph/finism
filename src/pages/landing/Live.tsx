@@ -123,7 +123,7 @@ export function useScanState(P: MotionValue<number>, set: (i: number) => void) {
   useMotionValueEvent(P, 'change', (p) => {
     if (!rich) return
     const a = scanA(p)
-    set(p > SCAN[0] - 60 && p < SCANNER_FADE + 100 ? Math.round(a) : 1)
+    set(Math.round(a)) // first card before the scan, last card after it
   })
 }
 export function RowShift({ P, children }: { P: MotionValue<number>; children: ReactNode }) {

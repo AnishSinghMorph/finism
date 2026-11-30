@@ -110,7 +110,7 @@ export default function Desktop() {
   const root = useUnit()
   useViewSync(root)
   const P = useP()
-  const [active, setActive] = useState(1) // the question card the orb is scanning (card 2 at rest, as in the design)
+  const [active, setActive] = useState(0) // the active question card: the first until the scan moves on
   useScanState(P, (i) => setActive((a) => (a === i ? a : i)))
   const tabE = tabActive(P, 0), tabS = tabActive(P, 1)
   const glow = ctaGlow(P)
