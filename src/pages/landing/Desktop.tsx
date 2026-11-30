@@ -72,6 +72,25 @@ const SITEMAP = [
   { h: 'Why Finism', links: [['Why Finism', '/why-finism']] },
   { h: 'Insights', links: [['Guides', '/insights'], ['FAQ', '/insights/faq'], ['Research and events', '/insights/research']] },
 ] as const
+// the closing call to action as a seal: a gold core with an arrow, ringed by slowly turning type; speeds up on hover
+const RING_TEXT = 'PLAN YOUR GCC • RIGHT, THE FIRST TIME • '
+function PlanBadge() {
+  return (
+    <Magnetic className="h-full w-full">
+      <Link to="/plan-your-gcc" aria-label="Plan Your GCC" className="group relative block h-full w-full">
+        <motion.svg viewBox="0 0 140 140" className="absolute inset-0 h-full w-full overflow-visible" animate={rich ? { rotate: 360 } : undefined} transition={{ duration: 18, repeat: Infinity, ease: 'linear' }}>
+          <defs><path id="plan-ring" d="M70,70 m-56,0 a56,56 0 1,1 112,0 a56,56 0 1,1 -112,0" /></defs>
+          <text className="fill-white/80 font-sans font-bold uppercase transition-[fill] duration-300 group-hover:fill-[#ffd166]" style={{ fontSize: 10.2, letterSpacing: 2.6 }}>
+            <textPath href="#plan-ring">{RING_TEXT}</textPath>
+          </text>
+        </motion.svg>
+        <span className="absolute left-1/2 top-1/2 grid -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-[#ffd166] shadow-[0_0_0_0_rgba(255,209,102,.5)] transition-[transform,box-shadow] duration-500 ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-110 group-hover:shadow-[0_0_0_10px_rgba(255,209,102,.12),0_12px_40px_rgba(255,209,102,.45)]" style={{ width: u(112), height: u(112) }}>
+          <img alt="" src={IMG.arrowDark} className="transition-transform duration-500 group-hover:rotate-45" style={{ width: u(38), height: u(38) }} />
+        </span>
+      </Link>
+    </Magnetic>
+  )
+}
 function Pill({ to, x, y, w, label, fill, labelColor, arrow, size = 14, gap = 11, glow, still = false }: { to: string; x: number; y: number; w: number; label: string; fill: string; labelColor: string; arrow: string; size?: number; gap?: number; glow?: MotionValue<string>; still?: boolean }) {
   return (
     <A x={x} y={y} w={w} h={53} reveal={!still}>
@@ -213,7 +232,7 @@ export default function Desktop() {
       <A x={200} y={6031} className="whitespace-nowrap font-body font-normal text-[#d4d4d4]" style={{ fontSize: fs(12, 9), lineHeight: u(40) }}>
         Finism Solutions Pvt Ltd • Contact: contact@finismsolutions.com © 2026
       </A>
-      <Pill to="/plan-your-gcc" x={1531} y={6024} w={189} label="Plan Your GCC" fill="bg-[#ffd166]" labelColor="#000" arrow={IMG.arrowDark} gap={10} still />
+      <A x={1490} y={5410} w={230} h={230} reveal><PlanBadge /></A>
       </motion.div>
     </div>
     </div>
