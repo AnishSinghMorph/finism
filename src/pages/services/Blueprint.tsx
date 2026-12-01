@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { Link } from 'react-router-dom'
-import { motion, useReducedMotion, useScroll, useTransform, type MotionValue } from 'motion/react'
+import { motion, useMotionValueEvent, useReducedMotion, useScroll, useTransform, type MotionValue } from 'motion/react'
 import Photo, { photos } from '../../components/Photo'
+import consultingImg from '../../assets/landing/journey-photo.jpg'
 import Magnetic from '../../components/Magnetic'
 import { matrix, stages } from '../../content'
 
@@ -18,27 +19,29 @@ const CX = 50, CY = 31.25
 // Desktop is a 100 x 62.5 stage. Phones get a tall stage (y stretched by sy) with larger modules (k) so it stays legible.
 // (Set once per render by <Blueprint>; only one exists at a time.)
 const DESK = { sy: 1, k: 1, H: 62.5, big: 3.2 }
-const PHONE = { sy: 1.9, k: 2, H: 118.75, big: 2.6 }
+const PHONE = { sy: 1.55, k: 2, H: 96.875, big: 2.6 } // shorter stage + smaller modules: no overlaps, fits one screen
 let G = DESK
 const Y = (v: number) => v * G.sy
 const cyv = () => CY * G.sy
 
 type Key = 'talent' | 'workspace' | 'infrastructure' | 'operations' | 'consulting' | 'governance'
-type Mod = { k: Key; row: number; x: number; y: number; from: [number, number, number]; w: [number, number]; show: [number, number]; photo?: keyof typeof photos; big?: boolean; up?: boolean }
+type Mod = { k: Key; n: number; row: number; x: number; y: number; from: [number, number, number]; w: [number, number]; show: [number, number]; photo?: keyof typeof photos; img?: string; big?: boolean; up?: boolean }
+// Built clockwise from the top, one module at a time; its number, its arrival and its details card in the story column
+// always go together (each card shows from the moment its module starts arriving until the next one starts).
 const mods: Mod[] = [
-  { k: 'consulting', row: 4, x: 50, y: 54.5, from: [0, 16, 0.9], w: [0.1, 0.2], show: [0.2, 0.3], up: true },
-  { k: 'talent', row: 0, x: 50, y: 8, from: [0, -16, 0.9], w: [0.42, 0.5], show: [0.45, 0.515], photo: 'team' },
-  { k: 'workspace', row: 1, x: 22, y: 18, from: [0, 0, 1], w: [0.38, 0.52], show: [0.52, 0.585], photo: 'workspace', big: true },
-  { k: 'infrastructure', row: 2, x: 22, y: 45, from: [-26, 10, 0.9], w: [0.52, 0.6], show: [0.59, 0.655], photo: 'servers', up: true },
-  { k: 'operations', row: 3, x: 78, y: 18, from: [26, -8, 0.9], w: [0.6, 0.68], show: [0.66, 0.725], photo: 'operations' },
-  { k: 'governance', row: 5, x: 78, y: 45, from: [26, 12, 0.9], w: [0.68, 0.76], show: [0.73, 0.8], up: true },
+  { k: 'talent', n: 1, row: 0, x: 50, y: 8, from: [0, -16, 0.9], w: [0.12, 0.2], show: [0.16, 0.28], photo: 'team' },
+  { k: 'operations', n: 2, row: 3, x: 78, y: 18, from: [26, -8, 0.9], w: [0.24, 0.32], show: [0.28, 0.38], photo: 'operations' },
+  { k: 'governance', n: 3, row: 5, x: 78, y: 45, from: [26, 12, 0.9], w: [0.34, 0.42], show: [0.38, 0.48], photo: 'towers', up: true },
+  { k: 'consulting', n: 4, row: 4, x: 50, y: 54.5, from: [0, 16, 0.9], w: [0.44, 0.52], show: [0.48, 0.58], img: consultingImg, up: true },
+  { k: 'infrastructure', n: 5, row: 2, x: 22, y: 45, from: [-26, 10, 0.9], w: [0.54, 0.62], show: [0.58, 0.68], photo: 'servers', up: true },
+  { k: 'workspace', n: 6, row: 1, x: 22, y: 18, from: [0, 0, 1], w: [0.64, 0.76], show: [0.68, 0.8], photo: 'workspace', big: true },
 ]
 
 function layout(v: number, m: Mod) {
   const c = 0 // the finished system stays assembled (no collapse)
   let x: number, y: number, s: number, o: number, b: number
   if (m.big) { // the workspace image arrives huge, then becomes its module: one object changing role
-    const fade = win(v, m.w[0], m.w[0] + 0.03), travel = win(v, 0.44, m.w[1])
+    const fade = win(v, m.w[0], m.w[0] + 0.03), travel = win(v, m.w[0] + 0.04, m.w[1])
     x = (CX - m.x) * (1 - travel); y = (cyv() - Y(m.y)) * (1 - travel); s = lerp(G.big, 1, travel); o = fade; b = lerp(4, 0, fade)
   } else {
     const e = win(v, m.w[0], m.w[1])
@@ -70,14 +73,14 @@ function Glyph({ k }: { k: Key }) {
   )
 }
 
-function Module({ m, p, stage }: { m: Mod; p: MotionValue<number>; stage: RefObject<HTMLDivElement | null> }) {
+function Module({ m, p, stage, pick, sel }: { m: Mod; p: MotionValue<number>; stage: RefObject<HTMLDivElement | null>; pick: (k: Key | null) => void; sel: boolean }) {
   const L = useTransform(p, (v) => layout(v, m))
   const x = useTransform(L, (l) => `${l.x}cqw`), y = useTransform(L, (l) => `${l.y}cqw`)
   const scale = useTransform(L, (l) => l.s), opacity = useTransform(L, (l) => l.o)
   const filter = useTransform(L, (l) => (l.b < 0.1 ? 'none' : `blur(${l.b.toFixed(1)}px)`))
   const live = useTransform(p, (v) => (v > 0.76 ? 'auto' : 'none'))
-  const wipe = useTransform(p, (v) => `inset(0 ${(1 - (m.big ? win(v, 0.385, 0.44) : win(v, m.w[0] + 0.02, m.w[1] + 0.03))) * 100}% 0 0)`) // the photograph is drawn into its plane
-  const [name, strat, setup, oper] = matrix[m.row]
+  const wipe = useTransform(p, (v) => `inset(0 ${(1 - (m.big ? win(v, m.w[0], m.w[0] + 0.05) : win(v, m.w[0], m.w[0] + 0.035))) * 100}% 0 0)`) // the photograph is drawn into its plane
+  const [name] = matrix[m.row]
   const big = G.k === 1
 
   const on = (el: HTMLElement | null, yes: boolean) => {
@@ -86,33 +89,29 @@ function Module({ m, p, stage }: { m: Mod; p: MotionValue<number>; stage: RefObj
   }
   return (
     <motion.div
-      style={{ x, y, scale, opacity, filter, left: `${m.x}cqw`, top: `${Y(m.y)}cqw`, zIndex: m.big ? 30 : 10, pointerEvents: live, width: `${(G.k > 1 ? 18 : 19) * G.k}cqw` }}
+      style={{ x, y, scale, opacity, filter, left: `${m.x}cqw`, top: `${Y(m.y)}cqw`, zIndex: m.big ? 30 : 10, pointerEvents: live, width: `${(G.k > 1 ? 15 : 19) * G.k}cqw` }}
       className="absolute -translate-x-1/2 -translate-y-1/2"
     >
       <div
-        style={{ height: `${(G.k > 1 ? 9.4 : 11.5) * G.k}cqw`, borderRadius: `${G.k}cqw` }}
-        className="bp-mod relative overflow-hidden border border-white/25 bg-[#2d1a52] shadow-[0_2cqw_3cqw_-1.5cqw_rgb(0_0_0/.55)] [translate:calc(var(--px,0)*.5cqw)_calc(var(--py,0)*.4cqw)]"
-        onPointerEnter={(e) => on(e.currentTarget, true)}
-        onPointerLeave={(e) => { on(e.currentTarget, false); e.currentTarget.style.setProperty('--px', '0'); e.currentTarget.style.setProperty('--py', '0') }}
+        style={{ height: `${(G.k > 1 ? 7.6 : 11.5) * G.k}cqw`, borderRadius: `${G.k}cqw` }}
+        className={`bp-mod relative cursor-pointer select-none overflow-hidden [-webkit-touch-callout:none] border transition-[border-color,box-shadow] duration-300 ${sel ? 'border-[#ffd166] !shadow-[0_0_0_2px_rgb(255_209_102/.35),0_2cqw_3cqw_-1.5cqw_rgb(0_0_0/.55)]' : 'border-white/25'} bg-[#2d1a52] shadow-[0_2cqw_3cqw_-1.5cqw_rgb(0_0_0/.55)] [translate:calc(var(--px,0)*.5cqw)_calc(var(--py,0)*.4cqw)]`}
+        onPointerEnter={(e) => { if (e.pointerType !== 'mouse') return; on(e.currentTarget, true); pick(m.k) }}
+        onClick={() => pick(m.k)} onContextMenu={(e) => e.preventDefault()}
+        onPointerLeave={(e) => { on(e.currentTarget, false); if (e.pointerType === 'mouse') pick(null); e.currentTarget.style.setProperty('--px', '0'); e.currentTarget.style.setProperty('--py', '0') }}
         onPointerMove={(e) => { if (e.pointerType !== 'mouse') return; const r = e.currentTarget.getBoundingClientRect(); e.currentTarget.style.setProperty('--px', String((e.clientX - r.left) / r.width - 0.5)); e.currentTarget.style.setProperty('--py', String((e.clientY - r.top) / r.height - 0.5)) }}
       >
-        {m.photo ? (
+        {m.photo || m.img ? (
           <motion.div style={{ clipPath: wipe }} className="absolute inset-[-4%] [translate:calc(var(--px,0)*-.7cqw)_calc(var(--py,0)*-.5cqw)]">
-            <div className="h-full w-full"><Photo photo={m.photo} sizes="30vw" className="saturate-[.8]" /></div>
+            <div className="h-full w-full">{m.photo ? <Photo photo={m.photo} sizes="30vw" priority className="saturate-[.8]" /> : <img alt="" src={m.img} className="h-full w-full object-cover saturate-[.8]" />}</div>
           </motion.div>
         ) : <Glyph k={m.k} />}
         <div className="absolute inset-0 bg-gradient-to-t from-ink/85 via-deep/20 to-transparent" />
         <div aria-hidden className="absolute rounded-[.5cqw] border border-white/15" style={{ inset: `${0.8 * G.k}cqw` }} />
         <div className="absolute text-white" style={{ left: `${1.2 * G.k}cqw`, right: `${1.2 * G.k}cqw`, bottom: `${G.k}cqw` }}>
-          <span className="block tracking-[0.18em] text-white/60" style={{ fontSize: `max(10px, ${(big ? 1 : 0.85) * G.k}cqw)` }}>0{m.row + 1}</span>
-          <span className="block font-sans font-medium leading-tight" style={{ fontSize: `max(13px, ${(big ? 1.75 : 1.5) * G.k}cqw)` }}>{name}</span>
+          <span className="block tracking-[0.18em] text-white/60" style={{ fontSize: `max(10px, ${(big ? 1 : 0.85) * G.k}cqw)` }}>0{m.n}</span>
+          <span className="block font-sans font-medium leading-tight" style={{ fontSize: `max(${big ? 13 : 12}px, ${(big ? 1.75 : 1.5) * G.k}cqw)` }}>{name}</span>
         </div>
       </div>
-      <motion.div className={`bp-panel absolute left-0 z-40 w-full rounded-[.8cqw] border border-white/20 bg-ink/95 p-[1cqw] leading-snug text-white/90 shadow-[0_1cqw_2cqw_-1cqw_rgb(0_0_0/.6)] ${m.up ? 'bottom-full mb-[.8cqw]' : 'top-full mt-[.8cqw]'}`} style={{ fontSize: `max(12px, ${(big ? 1.2 : 1.3) * G.k}cqw)`, padding: `${G.k}cqw`}}>
-        {[['Strategy', strat], ['Setup', setup], ['Operate', oper]].map(([l, t]) => (
-          <p key={l} className="mb-[.5cqw] last:mb-0"><span className="mr-[.6cqw] uppercase tracking-[.14em] text-[#cdb8ff]" style={{ fontSize: `max(10px, ${(big ? 0.95 : 0.85) * G.k}cqw)` }}>{l}</span>{t}</p>
-        ))}
-      </motion.div>
     </motion.div>
   )
 }
@@ -135,12 +134,12 @@ const ringLinks = (): [Mod['k'], Mod['k'], string][] => [
 
 function TalentNode({ p, i }: { p: MotionValue<number>; i: number }) {
   const fx = talentPts[i][0], fy = Y(talentPts[i][1])
-  const e = useW(p, 0.3 + i * 0.006, 0.42 + i * 0.004)
+  const e = useW(p, 0.1 + i * 0.006, 0.2 + i * 0.004)
   const cx = useTransform(e, (t) => lerp(CX + (fx - CX) * 6, fx, t)), cy = useTransform(e, (t) => lerp(cyv() + (fy - cyv()) * 6, fy, t))
   return <motion.circle cx={cx} cy={cy} r={0.55} fill="#F4F1FB" style={{ opacity: e }} />
 }
 function TalentLink({ p, a, b }: { p: MotionValue<number>; a: number; b: number }) {
-  const o = useW(p, 0.42, 0.5)
+  const o = useW(p, 0.18, 0.25)
   const x1 = talentPts[a][0], y1 = Y(talentPts[a][1]), x2 = talentPts[b][0], y2 = Y(talentPts[b][1])
   return <motion.line x1={x1} y1={y1} x2={x2} y2={y2} stroke="#cdb8ff" strokeWidth=".1" style={{ opacity: useTransform(o, (v) => v * 0.55) }} />
 }
@@ -151,9 +150,9 @@ function Structure({ p }: { p: MotionValue<number> }) {
   const scale = 1, opacity = 1
   const plate = useW(p, 0.08, 0.2)
   const plateS = useTransform(plate, (v) => lerp(0.6, 1, v))
-  const planeA = useW(p, 0.38, 0.5), planeB = useW(p, 0.5, 0.62)
+  const planeA = useW(p, 0.64, 0.74), planeB = useW(p, 0.44, 0.54)
   const planeAx = useTransform(planeA, (v) => (1 - v) * -30), planeBy = useTransform(planeB, (v) => (1 - v) * 12)
-  const sig = useTransform(p, (v) => win(v, 0.6, 0.7) * (1 - 0.75 * win(v, 0.78, 0.84)))
+  const sig = useTransform(p, (v) => win(v, 0.72, 0.8) * (1 - 0.75 * win(v, 0.82, 0.88)))
   const ring = useW(p, 0.68, 0.78)
   return (
     <motion.g style={{ scale, opacity, transformBox: 'fill-box', transformOrigin: 'center' }}>
@@ -173,7 +172,7 @@ function Structure({ p }: { p: MotionValue<number> }) {
       <g data-for="talent">{talentLinks.map(([a, b]) => <TalentLink key={`${a}-${b}`} p={p} a={a} b={b} />)}{talentPts.map((_, i) => <TalentNode key={i} p={p} i={i} />)}</g>
       {/* infrastructure: routes draw themselves */}
       {mods.map((m) => <Draw key={m.k} p={p} a={m.w[1] - 0.02} b={m.w[1] + 0.06} d={routePath(m)} stroke="#cdb8ff" sw={0.16} op={0.75} className="[filter:drop-shadow(0_0_.35px_#a78bfa)]" forKey={m.k} />)}
-      {ringLinks().map(([a, b, d]) => <Draw key={d} p={p} a={0.54} b={0.64} d={d} stroke="#cdb8ff" sw={0.12} op={0.4} dash="0.8 1" forKey={`${a} ${b}`} />)}
+      {ringLinks().map(([a, b, d]) => <Draw key={d} p={p} a={0.74} b={0.8} d={d} stroke="#cdb8ff" sw={0.12} op={0.4} dash="0.8 1" forKey={`${a} ${b}`} />)}
       {/* operations: signals travel the routes */}
       <motion.g style={{ opacity: sig }}>
         {mods.map((m, i) => (
@@ -194,13 +193,13 @@ function Structure({ p }: { p: MotionValue<number> }) {
 
 // ---------- text ----------
 // as each module lands, its details stay up for a beat in the story column (hover shows them on the drawing at the end)
-function Detail({ p, m }: { p: MotionValue<number>; m: Mod }) {
+function Detail({ p, m, forced }: { p: MotionValue<number>; m: Mod; forced: boolean }) {
   const o = useTransform(p, (v) => Math.min(win(v, m.show[0] - 0.015, m.show[0] + 0.01), 1 - win(v, m.show[1] - 0.015, m.show[1])))
   const y = useTransform(o, (v) => (1 - v) * 10)
   const [name, ...rest] = matrix[m.row]
   return (
-    <motion.div style={{ opacity: o, y }} className="absolute inset-x-0 top-0 rounded-2xl border border-white/15 bg-white/[.05] p-3 backdrop-blur-sm md:p-4">
-      <p className="flex items-baseline gap-2 font-sans text-[15px] font-medium text-white md:text-[17px]"><span className="tabular-nums text-[11px] tracking-[.18em] text-[#ffd166]">0{m.row + 1}</span>{name}</p>
+    <motion.div style={forced ? { opacity: 1, y: 0 } : { opacity: o, y }} className="absolute inset-x-0 top-0 rounded-2xl border border-white/15 bg-white/[.05] p-3 backdrop-blur-sm md:p-4">
+      <p className="flex items-baseline gap-2 font-sans text-[15px] font-medium text-white md:text-[17px]"><span className="tabular-nums text-[11px] tracking-[.18em] text-[#ffd166]">0{m.n}</span>{name}</p>
       <dl className="mt-1.5 space-y-1 text-[12px] leading-snug md:mt-2 md:space-y-1.5 md:text-[13.5px]">
         {['Strategy', 'Setup', 'Operate'].map((st, i) => <div key={st} className="flex gap-2"><dt className="w-[4.6rem] shrink-0 pt-px text-[10px] uppercase tracking-[.14em] text-[#cdb8ff] md:text-[11px]">{st}</dt><dd className="text-white/80">{rest[i]}</dd></div>)}
       </dl>
@@ -300,6 +299,10 @@ export default function Blueprint(): ReactNode {
   const coreO = useTransform(p, (v) => win(v, 0.08, 0.14))
   const ctaO = useW(p, 0.8, 0.88), ctaY = useTransform(ctaO, (v) => (1 - v) * 14)
   const ctaLive = useTransform(p, (v) => (v > 0.82 ? 'auto' : 'none'))
+  // at the end the system is explorable: hover (mouse) or tap a module to read it in the story column (nothing until then)
+  const [end, setEnd] = useState(false)
+  const [picked, setPicked] = useState<Key | null>(null)
+  useMotionValueEvent(p, 'change', (v) => { const e = v > 0.81; setEnd((o) => (o === e ? o : e)) })
 
   if (still) return <BlueprintStatic />
 
@@ -309,22 +312,21 @@ export default function Blueprint(): ReactNode {
         {/* the story, told in the left column (never over the drawing) */}
         <div className="relative z-30 shrink-0">
           <p className="eyebrow mb-3 !text-white/50">The GCC blueprint</p>
-          <div className="relative h-[8.5rem] md:h-[13rem]">
-            <Caption p={p} a={-0.1} b={0.09} t="An idea." s="A faint grid and one point. This is where every GCC starts." />
+          <div className="relative h-[6.6rem] md:h-[14rem]">
+            <Caption p={p} a={-0.1} b={0.09} t="Strategy. Setup. Operate." s="" />
             <Caption p={p} a={0.09} b={0.22} t="Strategy." s={stages[0].body} />
             <Caption p={p} a={0.22} b={0.58} t="Setup." s={stages[1].body} />
             <Caption p={p} a={0.58} b={0.8} t="Operate." s={stages[2].body} />
             <motion.div style={{ opacity: ctaO, y: ctaY, pointerEvents: ctaLive }} className="absolute inset-x-0 top-0 z-10">
-              <h2 className="text-[clamp(1.6rem,3vw,2.4rem)] font-normal leading-[1.1] !text-white">One partner who owns it all.</h2>
-              <p className="mt-2 max-w-md text-sm text-white/60">Strategy, setup and operations, built in order and run as one system. Ready to build?</p>
-              <div className="mt-5"><Magnetic><Link to={cta.to} className="group inline-flex items-center gap-2 rounded-full bg-[#ffd166] px-6 py-3.5 text-[15px] font-semibold text-ink">{cta.label} <span aria-hidden className="transition-transform duration-300 group-hover:translate-x-1">→</span></Link></Magnetic></div>
+              <h2 className="text-[clamp(1.3rem,2.2vw,2rem)] font-normal leading-[1.12] !text-white">One partner who owns it all, <span className="text-[#cdb8ff]">from first decision to scale.</span></h2>
+              <div className="mt-3 md:mt-5"><Magnetic><Link to={cta.to} className="group inline-flex items-center gap-2 rounded-full bg-[#ffd166] px-5 py-3 text-[14px] font-semibold text-ink md:px-6 md:py-3.5 md:text-[15px]">{cta.label} <span aria-hidden className="transition-transform duration-300 group-hover:translate-x-1">→</span></Link></Magnetic></div>
             </motion.div>
           </div>
-          <div className="relative h-[7.2rem] md:mt-2 md:h-[10rem]">{mods.map((m) => <Detail key={m.k} p={p} m={m} />)}</div>
+          <div className="relative h-[6.6rem] md:mt-2 md:h-[10rem]">{mods.map((m) => <Detail key={m.k} p={p} m={m} forced={end && picked === m.k} />)}</div>
         </div>
 
         <div className="flex min-h-0 flex-1 items-center justify-center md:h-full">
-        <motion.div ref={stage} style={{ aspectRatio: `100 / ${G.H}` }} className={`bp relative [container-type:inline-size] ${narrow ? 'w-[min(94vw,calc((100svh-24rem)*0.84))]' : 'w-[min(100%,calc((100svh-9.5rem)*1.6))]'}`}>
+        <motion.div ref={stage} style={{ aspectRatio: `100 / ${G.H}` }} className={`bp relative [container-type:inline-size] ${narrow ? 'w-[min(94vw,calc((100svh-27rem)*1.03))]' : 'w-[min(100%,calc((100svh-9.5rem)*1.6))]'}`}>
           <motion.div aria-hidden style={{ opacity: gridO, backgroundImage: 'linear-gradient(rgb(255 255 255 / .06) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255 / .06) 1px, transparent 1px)', backgroundSize: '3.125cqw 3.125cqw', maskImage: 'radial-gradient(ellipse at center, black 40%, transparent 80%)' }} className="absolute -inset-[10%]" />
           <svg aria-hidden viewBox={`0 0 100 ${G.H}`} className="absolute inset-0 h-full w-full overflow-visible">
             <motion.path d={`M6 ${cyv()} H94`} stroke="#fff" strokeWidth=".1" strokeDasharray="1 1.2" style={{ pathLength: axes, opacity: axesO }} fill="none" />
@@ -337,7 +339,7 @@ export default function Blueprint(): ReactNode {
             <span className="text-center font-sans font-medium leading-none" style={{ fontSize: `${2.2 * k}cqw` }}>GCC<span className="block font-normal tracking-[.2em] text-white/70" style={{ fontSize: `${0.85 * k}cqw`, marginTop: `${0.5 * k}cqw` }}>CORE</span></span>
           </motion.div>
 
-          {mods.map((m) => <Module key={m.k} m={m} p={p} stage={stage} />)}
+          {mods.map((m) => <Module key={m.k} m={m} p={p} stage={stage} pick={setPicked} sel={end && picked === m.k} />)}
         </motion.div>
         </div>
         <Rail p={p} />
