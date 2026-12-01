@@ -49,6 +49,7 @@ export default function LandingOrb() {
     const m = mesh.current, sm = mat.current
     if (!m || !sm) return
     if (document.getElementById('journey-root')) { m.visible = false; return } // the desktop journey has its own orbs
+    if (document.querySelector('[data-deck]')) { landing.on = true; m.visible = false; return } // the phone landing has its own orb (OrbRider)
     const H = document.getElementById('orb-hero')?.getBoundingClientRect()
     const T = document.getElementById('orb-core')?.getBoundingClientRect()
     if (!H || !T) { landing.on = false; m.visible = false; return }

@@ -73,7 +73,7 @@ function Chip({ cx, cy, w, rot, text, dot, depth, P, i = 0 }: { cx: number; cy: 
   )
 }
 
-const SITEMAP = [
+export const SITEMAP = [
   { h: 'Solutions', links: [['Services', '/solutions/services'], ['Operating Models', '/solutions/operating-models'], ['Who We Help', '/solutions/who-we-help']] },
   { h: 'Why GCC?', links: [['Why a GCC?', '/why-gcc'], ['Why India?', '/why-gcc/why-india']] },
   { h: 'Why Finism?', links: [['Why Finism?', '/why-finism']] },
@@ -81,7 +81,7 @@ const SITEMAP = [
 ] as const
 // the closing call to action as a seal: a gold core with an arrow, ringed by slowly turning type; speeds up on hover
 const RING_TEXT = '\u00a0PLAN YOUR GCC RIGHT THE FIRST TIME\u00a0\u00a0\u2022\u00a0'
-function PlanBadge() {
+export function PlanBadge() {
   return (
     <Magnetic className="h-full w-full">
       <Link to="/plan-your-gcc" aria-label="Plan Your GCC" className="group relative block h-full w-full">

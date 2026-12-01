@@ -48,7 +48,7 @@ const Dot3D = lazy(() => import('./components/Dot3D'))
 
 // For now the site is the landing page only: links to other pages do nothing (the logo still returns home and the
 // email link still opens mail). Flip to false when the inner pages are ready.
-const LANDING_ONLY = true
+const LANDING_ONLY = false
 
 export default function App() {
   useSmoothScroll()

@@ -35,7 +35,7 @@ function StageLink({ on, text, arrow, color, gap }: { on: MotionValue<number>; t
   )
 }
 
-const CH_IMG = [
+export const CH_IMG = [
   'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1800&q=70', // an open, empty floor
   'https://images.unsplash.com/photo-1568992687947-868a62a9f521?auto=format&fit=crop&w=1800&q=70', // a team forming
 ]
@@ -49,7 +49,7 @@ const PLAN_LINES = [
 ]
 const DESKS = [380, 450, 520].flatMap((x) => [[x, 230], [x, 262], [x, 330], [x, 362]] as [number, number][])
   .concat([700, 770].flatMap((x) => [[x, 430], [x, 462], [x, 500]] as [number, number][]))
-function OfficePlan({ draw, labels }: { draw: MotionValue<number>; labels: MotionValue<number> }) {
+export function OfficePlan({ draw, labels }: { draw: MotionValue<number>; labels: MotionValue<number> }) {
   return (
     <svg viewBox="0 0 1009 636" className="absolute inset-0 h-full w-full" fill="none" stroke="rgba(255,241,207,.8)" strokeWidth={1.4} vectorEffect="non-scaling-stroke" aria-hidden>
       {PLAN_LINES.map((d) => <motion.path key={d} d={d} vectorEffect="non-scaling-stroke" style={{ pathLength: draw }} />)}

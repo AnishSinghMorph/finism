@@ -13,7 +13,7 @@ import { rich } from '../../components/rich'
 
 const K = 4 // index of this scene's hold in HOLDS
 const N = 2600
-const STAGES = [
+export const STAGES = [
   { t: 'Mid and small-scale', d: 'Finism owns the build end to end, a low-capital start, a path to full ownership.' },
   { t: 'PE-backed', d: 'A repeatable blueprint so each centre launches faster than the last.' },
   { t: 'Enterprise', d: 'Build fast at scale, or fix what is not working.' },
@@ -75,7 +75,7 @@ function buildData() {
 const sstep = (t: number) => t * t * (3 - 2 * t)
 const stag = (t: number, r: number) => { const d = r * 0.3; return sstep(Math.min(1, Math.max(0, (t - d) / 0.7))) }
 
-function Field({ P }: { P: MotionValue<number> }) {
+export function Field({ P, prog }: { P: MotionValue<number>; prog?: MotionValue<number> }) {
   const data = useMemo(buildData, [])
   const mesh = useRef<InstancedMesh>(null)
   const group = useRef<Group>(null)
@@ -89,7 +89,10 @@ function Field({ P }: { P: MotionValue<number> }) {
   useFrame(({ clock }, dt) => {
     const m = mesh.current; if (!m) return
     const p = P.get(), K0 = holdStart(K), T = (p - K0) / HOLDS[K].len, time = clock.elapsedTime
-    const target = rich ? { t0: win(p, K0 - 1100, K0 - 380), t1: win(T, 0.26, 0.48), t2: win(T, 0.58, 0.82), rot: T * 1.1 } : { t0: 1, t1: 1, t2: 1, rot: 0 }
+    const u2 = prog?.get() ?? 0 // phone: the section's own scroll progress
+    const target = !rich ? { t0: 1, t1: 1, t2: 1, rot: 0 }
+      : prog ? { t0: win(u2, -0.2, -0.02), t1: win(u2, 0.34, 0.52), t2: win(u2, 0.64, 0.82), rot: Math.max(0, u2) * 1.1 }
+      : { t0: win(p, K0 - 1100, K0 - 380), t1: win(T, 0.26, 0.48), t2: win(T, 0.58, 0.82), rot: T * 1.1 }
     const k = 1 - Math.exp(-dt * 5), c = cur.current
     c.t0 += (target.t0 - c.t0) * k; c.t1 += (target.t1 - c.t1) * k; c.t2 += (target.t2 - c.t2) * k; c.rot += (target.rot - c.rot) * k
     const e = m.instanceMatrix.array as Float32Array
