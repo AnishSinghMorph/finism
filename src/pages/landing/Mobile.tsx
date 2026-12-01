@@ -61,35 +61,33 @@ function DeckScene() {
 
   // the hero sphere travels down into this section's circle: from its place in the hero (lower half lit, top hidden)
   // it sinks and shrinks onto the circle; the moment the section pins, the circle itself takes over
-  const [geo, setGeo] = useState<{ x0: number; y0: number; r0: number; x1: number; y1: number; r1: number; top: number } | null>(null)
-  useEffect(() => {
-    const measure = () => {
-      const sec = ref.current, core = sec?.querySelector('#orb-core') as HTMLElement | null
-      if (!sec || !core || window.scrollY > sec.offsetTop) return
-      const W = Math.min(window.innerWidth, 560), mm = W / 390, left = (window.innerWidth - W) / 2
-      const r = core.getBoundingClientRect()
-      setGeo({ x0: left + 195 * mm, y0: 488 * mm, r0: 232 * mm, x1: r.left + r.width / 2, y1: r.top + window.scrollY + r.height / 2, r1: r.width / 2, top: sec.offsetTop })
-    }
-    const id = requestAnimationFrame(measure); window.addEventListener('resize', measure)
-    return () => { cancelAnimationFrame(id); window.removeEventListener('resize', measure) }
-  }, [k])
+  // measured live (not cached): a stale measurement after a resize or toolbar change left the sphere parked in the wrong place
   const { scrollY } = useScroll()
-  const tr = useTransform(scrollY, (sy) => {
-    const g = geo; if (!g) return { x: 0, y: 0, r: 0, e: 0, o: 0 }
-    const e = rich ? Math.min(1, Math.max(0, sy / g.top)) : 1, ee = e * e * (3 - 2 * e)
-    const r = g.r0 * Math.pow(g.r1 / g.r0, ee)
-    const o = sy <= g.top + 2 ? 1 : 0
-    const yEnd = g.y1 - g.top, yStart = g.y0 - Math.min(sy, g.top) * (1 - ee) * 0.35
-    return { x: g.x0 + (g.x1 - g.x0) * ee, y: yStart + (yEnd - yStart) * ee, r, e: ee, o }
-  })
-  const box = { left: useTransform(tr, (t) => t.x - t.r), top: useTransform(tr, (t) => t.y - t.r), width: useTransform(tr, (t) => 2 * t.r), height: useTransform(tr, (t) => 2 * t.r), opacity: useTransform(tr, (t) => t.o) }
+  const tr = useMotionValue({ r: 0, y: 0, e: 0, o: 0 })
+  useEffect(() => {
+    const update = () => {
+      const sec = ref.current, core = sec?.querySelector('#orb-core') as HTMLElement | null
+      if (!sec || !core) return
+      const sy = window.scrollY, top = sec.offsetTop
+      if (sy > top + 2) { if (tr.get().o) tr.set({ ...tr.get(), o: 0 }); return }
+      const mm = Math.min(window.innerWidth, 560) / 390, y0 = 488 * mm, r0 = 232 * mm
+      const c = core.getBoundingClientRect(), y1 = c.top + sy + c.height / 2, r1 = c.width / 2
+      const e = rich ? Math.min(1, Math.max(0, sy / top)) : 1, ee = e * e * (3 - 2 * e)
+      const yEnd = y1 - top, yStart = y0 - sy * (1 - ee) * 0.35
+      tr.set({ r: r0 * Math.pow(r1 / r0, ee), y: yStart + (yEnd - yStart) * ee, e: ee, o: 1 })
+    }
+    const id = requestAnimationFrame(update)
+    const off = scrollY.on('change', update)
+    window.addEventListener('resize', update)
+    return () => { cancelAnimationFrame(id); off(); window.removeEventListener('resize', update) }
+  }, [k, scrollY, tr])
+  const box = { left: useTransform(tr, (t) => `calc(50% - ${t.r}px)`), top: useTransform(tr, (t) => t.y - t.r), width: useTransform(tr, (t) => 2 * t.r), height: useTransform(tr, (t) => 2 * t.r), opacity: useTransform(tr, (t) => t.o) }
   const cut = 'linear-gradient(180deg, transparent 0%, transparent 22%, #000 60%)'
   // the glowing rim turns into the solid circle as it arrives, so the hand-over to the section's circle is exact
   const solidOp = useTransform(tr, (t) => Math.min(1, Math.max(0, (t.e - 0.62) / 0.36)))
   const rimOp = useTransform(tr, (t) => 1 - Math.min(1, Math.max(0, (t.e - 0.7) / 0.3)))
   return (
     <section ref={ref} data-deck className="relative bg-ink" style={{ height: rich ? '420vh' : 'auto' }}>
-      {geo && (
         <div aria-hidden className="pointer-events-none fixed inset-0 z-[44] overflow-hidden">
         <motion.div className="absolute" style={box}>
           <motion.div className="absolute" style={{ inset: '-9.23%', opacity: rimOp, mixBlendMode: 'screen', WebkitMaskImage: cut, maskImage: cut }}>
@@ -99,7 +97,6 @@ function DeckScene() {
           <motion.img alt="" src={IMG.circleCore} className="absolute max-w-none" style={{ opacity: solidOp, left: `${-1 / 3.74}%`, top: `${-5 / 3.74}%`, width: `${398 / 3.74}%`, height: `${388 / 3.74}%` }} />
         </motion.div>
         </div>
-      )}
       <div className="sticky top-0 z-[45] flex flex-col items-center overflow-hidden" style={{ height: '100dvh' }}>
         <div aria-hidden className="pointer-events-none absolute inset-0" style={{ backgroundImage: 'linear-gradient(rgb(255 255 255 / .07) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255 / .07) 1px, transparent 1px)', backgroundSize: '34px 34px', WebkitMaskImage: 'radial-gradient(ellipse 85% 60% at 50% 58%, #000 30%, transparent 75%)', maskImage: 'radial-gradient(ellipse 85% 60% at 50% 58%, #000 30%, transparent 75%)' }} />
         <h2 className="relative z-[47] text-center !font-sans font-medium !tracking-normal !text-white" style={{ marginTop: 'max(84px, 10dvh)', fontSize: 'clamp(30px, 8.6vw, 44px)', lineHeight: 1.18 }}>What makes<br />Finism different?</h2>
@@ -177,8 +174,21 @@ function JourneyM() {
     <section ref={ref} className="relative bg-pale" style={{ height: rich ? '420vh' : 'auto' }}>
       <div className={rich ? 'sticky top-0 flex flex-col overflow-hidden' : 'py-14'} style={{ height: rich ? '100dvh' : 'auto', paddingTop: rich ? 'max(78px, 9dvh)' : undefined }}>
         <h2 className="px-5 text-center !font-sans font-medium !tracking-normal" style={{ fontSize: 'clamp(26px, 7.4vw, 36px)', lineHeight: 1.15 }}><span className="!text-black">Where are you on </span><span className="!text-deep">the journey?</span></h2>
+        {/* stage cards */}
+        <div className="mx-4 mt-4 grid grid-cols-2 gap-3">
+          {[{ c: c1, i: 0, bg: 'rgba(109,63,192,.2)', to: '/plan-your-gcc/readiness-check', ink: 'text-black' }, { c: c2, i: 1, bg: 'rgba(255,209,102,.22)', to: '/plan-your-gcc/business-case', ink: 'text-deep' }].map(({ c, i, bg, to, ink }) => (
+            <motion.div key={i} className="relative overflow-hidden rounded-[16px]" style={{ background: bg, opacity: c.opacity, filter: c.filter, minHeight: 'min(26dvh, 220px)' }}>
+              <motion.div aria-hidden className="absolute left-0 top-0 w-[4px] bg-[#6d3fc0]" style={{ height: c.bar }} />
+              <Link to={to} className="block p-4">
+                <p className={`font-sans text-[20px] font-medium ${ink}`}>{journeyCopy[i].t}</p>
+                <p className={`mt-1.5 font-body text-[13px] leading-snug ${ink}`}>{journeyCopy[i].d}</p>
+                <p className="mt-3 inline-flex items-center gap-1.5 font-sans text-[13px] font-medium text-muted">{journeyCopy[i].link}<img alt="" src={IMG.arrowRightMuted} className="h-3.5 w-3.5" /></p>
+              </Link>
+            </motion.div>
+          ))}
+        </div>
         {/* story panel */}
-        <Link to="/plan-your-gcc/strategy-session" className="relative mx-4 mt-4 block overflow-hidden rounded-[18px] border border-solid border-[#ffd166] bg-[#241640]" style={{ height: 'min(42dvh, 360px)' }}>
+        <Link to="/plan-your-gcc/strategy-session" className="relative mx-4 mt-3 block overflow-hidden rounded-[18px] border border-solid border-[#ffd166] bg-[#241640]" style={{ height: 'min(42dvh, 360px)' }}>
           <motion.img alt="" src={CH_IMG[0]} className="absolute inset-0 h-full w-full max-w-none object-cover" style={{ filter: ghost, scale: 1.08 }} />
           <motion.div aria-hidden className="absolute inset-0" style={{ opacity: blue, background: 'linear-gradient(rgba(59,31,112,.55), rgba(36,22,64,.55))' }}>
             <div className="absolute inset-0" style={{ backgroundImage: 'linear-gradient(rgba(205,184,255,.22) 1px, transparent 1px), linear-gradient(90deg, rgba(205,184,255,.22) 1px, transparent 1px)', backgroundSize: '22px 22px' }} />
@@ -199,19 +209,6 @@ function JourneyM() {
             <p className="mt-2 inline-flex items-center gap-2 font-sans text-[14px] font-medium text-[#ffd166]">{journeyCopy[2].link}<img alt="" src={IMG.arrowRightWhite} className="h-4 w-4" /></p>
           </motion.div>
         </Link>
-        {/* stage cards */}
-        <div className="mx-4 mt-3 grid grid-cols-2 gap-3">
-          {[{ c: c1, i: 0, bg: 'rgba(109,63,192,.2)', to: '/plan-your-gcc/readiness-check', ink: 'text-black' }, { c: c2, i: 1, bg: 'rgba(255,209,102,.22)', to: '/plan-your-gcc/business-case', ink: 'text-deep' }].map(({ c, i, bg, to, ink }) => (
-            <motion.div key={i} className="relative overflow-hidden rounded-[16px]" style={{ background: bg, opacity: c.opacity, filter: c.filter, minHeight: 'min(26dvh, 220px)' }}>
-              <motion.div aria-hidden className="absolute left-0 top-0 w-[4px] bg-[#6d3fc0]" style={{ height: c.bar }} />
-              <Link to={to} className="block p-4">
-                <p className={`font-sans text-[20px] font-medium ${ink}`}>{journeyCopy[i].t}</p>
-                <p className={`mt-1.5 font-body text-[13px] leading-snug ${ink}`}>{journeyCopy[i].d}</p>
-                <p className="mt-3 inline-flex items-center gap-1.5 font-sans text-[13px] font-medium text-muted">{journeyCopy[i].link}<img alt="" src={IMG.arrowRightMuted} className="h-3.5 w-3.5" /></p>
-              </Link>
-            </motion.div>
-          ))}
-        </div>
       </div>
     </section>
   )
@@ -318,12 +315,12 @@ export default function Mobile() {
   const { scrollY } = useScroll()
   const hp = useTransform(scrollY, (y) => (rich ? Math.min(1, y / (window.innerHeight * 0.9)) : 0))
   const sphY = useTransform(hp, (p) => `${p * 26}%`)
-  const tagFade = useTransform(hp, (p) => 1 - Math.min(1, Math.max(0, (p - 0.12) * 3)))
+  const tagFade = useTransform(hp, (p) => 1 - Math.min(1, Math.max(0, (p - 0.06) * 4)))
   return (
     <div className="landing overflow-x-clip bg-pale">
       {/* hero: the desktop hero on a 390-unit portrait canvas. The same sphere art (glow + sphere) at the desktop's
           proportions, the content-doc copy, both buttons, and the four glass tags straddling the sphere's rim. */}
-      <section className="relative overflow-hidden bg-black" style={{ ['--m' as string]: 'calc(min(100vw, 560px) / 390)' }}>
+      <section className="relative overflow-x-clip bg-black" style={{ ['--m' as string]: 'calc(min(100vw, 560px) / 390)' }}>
         <div className="relative mx-auto" style={{ width: 'min(100vw, 560px)', height: m(800) }}>
           <motion.h1 className="absolute z-[47] text-center font-sans font-bold" style={{ left: m(18), right: m(18), top: m(116), fontSize: m(37), lineHeight: 1.1, letterSpacing: '-0.015em' }}
             initial={rich ? { opacity: 0, y: 22 } : false} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}>
@@ -410,19 +407,20 @@ export default function Mobile() {
             </div>
           ))}
         </div>
-        <div className="relative mt-14 flex items-end justify-between">
-          <div>
-            <div className="relative w-[190px]">
+        <div className="relative mt-14 flex items-center justify-between gap-4">
+          <div className="min-w-0">
+            <div className="relative w-[min(46vw,190px)]">
               <img alt="Finism" src={IMG.logoBig} className="w-full" />
               <WordmarkSheen src={IMG.logoBig} />
               <div id="dot-end" aria-hidden className="pointer-events-none absolute rounded-full" style={{ left: 0, top: '74%', width: '6.84%', aspectRatio: '1', background: rich ? undefined : 'linear-gradient(135deg,#3b1f70,#6d3fc0 70%,#a98ddd)' }} />
             </div>
-            <p className="mt-3 font-body text-[16px] text-[#d4d4d4]">Made to build. Made to last.</p>
+            <p className="mt-2.5 font-body text-[15px] leading-snug text-[#d4d4d4]">Made to build.<br />Made to last.</p>
           </div>
-          <div className="h-[118px] w-[118px] shrink-0"><PlanBadge /></div>
+          <div className="h-[min(27vw,112px)] w-[min(27vw,112px)] shrink-0"><PlanBadge core="40%" /></div>
         </div>
         <div className="relative mt-8 border-t border-white/15 pt-5">
-          <p className="font-body text-[12px] leading-relaxed text-[#d4d4d4]">Finism Solutions Pvt Ltd • <a href="mailto:contact@finismsolutions.com" className="underline-offset-4 hover:text-[#ffd166] hover:underline">contact@finismsolutions.com</a> © 2026</p>
+          <a href="mailto:contact@finismsolutions.com" className="font-body text-[13px] text-white/85 underline-offset-4 hover:text-[#ffd166] hover:underline">contact@finismsolutions.com</a>
+          <p className="mt-1.5 font-body text-[12px] text-[#d4d4d4]/70">© 2026 Finism Solutions Pvt Ltd</p>
         </div>
       </section>
     </div>

@@ -28,7 +28,7 @@ export default function Nav() {
         initial={{ y: -40, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-        className={`mx-auto flex ${light ? 'max-w-[79.17vw] px-0' : 'max-w-6xl px-6'} items-center justify-between rounded-full border py-3 transition-[colors,max-width,padding] duration-300 ${
+        className={`mx-auto flex ${light ? 'max-w-none px-0 md:max-w-[79.17vw]' : 'max-w-6xl px-6'} items-center justify-between rounded-full border py-3 transition-[colors,max-width,padding] duration-300 ${
           scrolled ? 'border-hairline bg-white/80 shadow-[0_8px_30px_-12px_rgba(59,31,112,.25)] backdrop-blur-xl' : 'border-transparent bg-transparent'
         }`}
         aria-label="Primary"
@@ -48,7 +48,7 @@ export default function Nav() {
           ))}
         </ul>
         <div className="flex items-center gap-2">
-          <motion.div whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.97 }}>
+          <motion.div whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.97 }} className="hidden md:block">
             <Link to={cta.to} className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-2 text-[13px] font-medium sm:gap-2 sm:px-5 sm:py-2.5 sm:text-sm ${home ? 'bg-cta font-bold text-deep' : 'bg-purple text-white'}`}>
               {cta.label} <span aria-hidden>↗</span>
             </Link>

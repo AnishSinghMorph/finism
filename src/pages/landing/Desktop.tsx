@@ -81,7 +81,8 @@ export const SITEMAP = [
 ] as const
 // the closing call to action as a seal: a gold core with an arrow, ringed by slowly turning type; speeds up on hover
 const RING_TEXT = '\u00a0PLAN YOUR GCC RIGHT THE FIRST TIME\u00a0\u00a0\u2022\u00a0'
-export function PlanBadge() {
+// core: optional size of the gold centre as a share of the badge (phones); desktop keeps its design-unit size
+export function PlanBadge({ core }: { core?: string } = {}) {
   return (
     <Magnetic className="h-full w-full">
       <Link to="/plan-your-gcc" aria-label="Plan Your GCC" className="group relative block h-full w-full">
@@ -91,8 +92,8 @@ export function PlanBadge() {
             <textPath href="#plan-ring" textLength={348} lengthAdjust="spacing">{RING_TEXT}</textPath>
           </text>
         </motion.svg>
-        <span className="absolute left-1/2 top-1/2 grid -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-[#ffd166] shadow-[0_0_0_0_rgba(255,209,102,.5)] transition-[transform,box-shadow] duration-500 ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-110 group-hover:shadow-[0_0_0_10px_rgba(255,209,102,.12),0_12px_40px_rgba(255,209,102,.45)]" style={{ width: u(112), height: u(112) }}>
-          <img alt="" src={IMG.arrowDark} className="transition-transform duration-500 group-hover:rotate-45" style={{ width: u(38), height: u(38) }} />
+        <span className="absolute left-1/2 top-1/2 grid -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-[#ffd166] shadow-[0_0_0_0_rgba(255,209,102,.5)] transition-[transform,box-shadow] duration-500 ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-110 group-hover:shadow-[0_0_0_10px_rgba(255,209,102,.12),0_12px_40px_rgba(255,209,102,.45)]" style={{ width: core ?? u(112), height: core ?? u(112) }}>
+          <img alt="" src={IMG.arrowDark} className="transition-transform duration-500 group-hover:rotate-45" style={{ width: core ? '34%' : u(38), height: core ? '34%' : u(38) }} />
         </span>
       </Link>
     </Magnetic>
