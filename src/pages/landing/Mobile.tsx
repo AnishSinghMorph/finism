@@ -90,13 +90,15 @@ function DeckScene() {
   return (
     <section ref={ref} data-deck className="relative bg-ink" style={{ height: rich ? '420vh' : 'auto' }}>
       {geo && (
-        <motion.div aria-hidden className="pointer-events-none fixed z-[44]" style={box}>
+        <div aria-hidden className="pointer-events-none fixed inset-0 z-[44] overflow-hidden">
+        <motion.div className="absolute" style={box}>
           <motion.div className="absolute" style={{ inset: '-9.23%', opacity: rimOp, mixBlendMode: 'screen', WebkitMaskImage: cut, maskImage: cut }}>
             <img alt="" src={IMG.heroGlow} className="absolute inset-0 h-full w-full max-w-none" />
             <img alt="" src={IMG.heroSphere} className="absolute max-w-none" style={{ left: '7.79%', top: '7.79%', width: '84.42%', height: '84.42%' }} />
           </motion.div>
           <motion.img alt="" src={IMG.circleCore} className="absolute max-w-none" style={{ opacity: solidOp, left: `${-1 / 3.74}%`, top: `${-5 / 3.74}%`, width: `${398 / 3.74}%`, height: `${388 / 3.74}%` }} />
         </motion.div>
+        </div>
       )}
       <div className="sticky top-0 z-[45] flex flex-col items-center overflow-hidden" style={{ height: '100dvh' }}>
         <div aria-hidden className="pointer-events-none absolute inset-0" style={{ backgroundImage: 'linear-gradient(rgb(255 255 255 / .07) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255 / .07) 1px, transparent 1px)', backgroundSize: '34px 34px', WebkitMaskImage: 'radial-gradient(ellipse 85% 60% at 50% 58%, #000 30%, transparent 75%)', maskImage: 'radial-gradient(ellipse 85% 60% at 50% 58%, #000 30%, transparent 75%)' }} />
@@ -297,9 +299,9 @@ function OrbRider() {
     } else { orbFrom.set = false; core.style.visibility = '' }
     if (sy < t0) return { x: 0, y: 0, r: 0, o: 0 }
     const cx = orbFrom.x, cy = orbFrom.y
-    const lane = { x: vw - 7, y: vh * (0.25 + 0.5 * Math.min(1, Math.max(0, (sy - t0) / Math.max(1, document.documentElement.scrollHeight - vh - t0)))) }
+    const lane = { x: vw - 12, y: vh * (0.25 + 0.5 * Math.min(1, Math.max(0, (sy - t0) / Math.max(1, document.documentElement.scrollHeight - vh - t0)))) }
     const k = Math.min(1, Math.max(0, (sy - t0) / (vh * 0.7))), e = k * k * (3 - 2 * k)
-    let x = cx + (lane.x - cx) * e, y = cy + (lane.y - cy) * e + Math.sin(Math.PI * e) * vh * 0.08, r = orbFrom.r + (5 - orbFrom.r) * e
+    let x = cx + (lane.x - cx) * e, y = cy + (lane.y - cy) * e + Math.sin(Math.PI * e) * vh * 0.08, r = orbFrom.r + (7.5 - orbFrom.r) * e
     if (end) {
       const left = document.documentElement.scrollHeight - vh - sy, d0 = Math.min(1, Math.max(0, 1 - left / (vh * 0.7))), d = d0 * d0 * (3 - 2 * d0)
       const er = end.getBoundingClientRect()

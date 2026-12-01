@@ -15,6 +15,7 @@
 }
 
 html { background: #fff; color: var(--color-ink); }
+html, body { overflow-x: clip; }
 body { font-family: var(--font-body); -webkit-font-smoothing: antialiased; }
 h1, h2, h3 { font-family: var(--font-sans); color: var(--color-deep); letter-spacing: -0.02em; }
 /* accent phrase inside headings: <em>, same brand font, italic purple */

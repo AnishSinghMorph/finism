@@ -67,21 +67,24 @@ export default function Nav() {
             key="menu"
             initial={{ clipPath: 'circle(0% at calc(100% - 36px) 36px)' }} animate={{ clipPath: 'circle(150% at calc(100% - 36px) 36px)' }} exit={{ clipPath: 'circle(0% at calc(100% - 36px) 36px)' }}
             transition={{ duration: 0.7, ease: [0.76, 0, 0.24, 1] }}
-            className="fixed inset-0 -z-10 overflow-y-auto bg-[#160d29] md:hidden"
+            className="no-scrollbar fixed inset-0 -z-10 overflow-y-auto overflow-x-hidden overscroll-contain bg-[#160d29] md:hidden"
           >
-            {/* glows */}
-            <div aria-hidden className="pointer-events-none absolute -left-1/3 top-[-10%] h-[90vw] w-[90vw] rounded-full" style={{ background: 'radial-gradient(circle closest-side, rgba(109,63,192,.55), rgba(109,63,192,0))' }} />
-            <div aria-hidden className="pointer-events-none absolute -right-1/4 bottom-[-5%] h-[80vw] w-[80vw] rounded-full" style={{ background: 'radial-gradient(circle closest-side, rgba(255,209,102,.16), rgba(255,209,102,0))' }} />
+            {/* glows: clipped in their own layer so they can never widen (and sideways-scroll) the menu */}
+            <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
+            <div aria-hidden className="pointer-events-none absolute -left-1/3 top-[-10%] h-[90vw] w-[90vw] rounded-full" style={{ background: 'radial-gradient(circle closest-side, rgba(109,63,192,.5), rgba(109,63,192,0))', filter: 'blur(30px)' }} />
+            <div aria-hidden className="pointer-events-none absolute -right-1/4 bottom-[-5%] h-[80vw] w-[80vw] rounded-full" style={{ background: 'radial-gradient(circle closest-side, rgba(255,209,102,.14), rgba(255,209,102,0))', filter: 'blur(30px)' }} />
             <div aria-hidden className="pointer-events-none absolute inset-0 opacity-[.07]" style={{ backgroundImage: 'linear-gradient(#fff 1px, transparent 1px), linear-gradient(90deg, #fff 1px, transparent 1px)', backgroundSize: '34px 34px', WebkitMaskImage: 'radial-gradient(ellipse 80% 60% at 50% 40%, #000, transparent)', maskImage: 'radial-gradient(ellipse 80% 60% at 50% 40%, #000, transparent)' }} />
-            <div className="relative flex min-h-full flex-col px-6 pb-8 pt-28">
+            </div>
+            <div aria-hidden className="pointer-events-none sticky top-0 z-10 -mb-[88px] h-[88px]" style={{ background: 'linear-gradient(#160d29 62%, rgba(22,13,41,0))' }} />
+            <div className="relative flex min-h-[100dvh] flex-col px-6 pb-[max(20px,env(safe-area-inset-bottom))] pt-[84px]">
               {nav.map((g, gi) => (
-                <motion.div key={g.label} className="border-b border-white/10 py-5"
+                <motion.div key={g.label} className="border-b border-white/10 py-2.5"
                   initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.25 + gi * 0.07, ease: [0.22, 1, 0.36, 1] }}>
-                  <p className="flex items-center gap-2 font-body text-[11px] font-medium uppercase tracking-[0.22em] text-[#a98ddd]"><span className="tabular-nums text-[#ffd166]">0{gi + 1}</span>{g.label}</p>
-                  <ul className="mt-2">
+                  <p className="flex items-center gap-2 font-body text-[10px] font-medium uppercase tracking-[0.22em] text-[#a98ddd]"><span className="tabular-nums text-[#ffd166]">0{gi + 1}</span>{g.label}</p>
+                  <ul className="mt-1">
                     {(g.children ?? [{ label: g.label, to: g.to }]).map((c) => (
                       <li key={c.to}>
-                        <Link to={c.to} className="group flex items-center justify-between py-1.5 font-sans text-[26px] font-medium leading-tight text-white">
+                        <Link to={c.to} className="group flex items-center justify-between py-[3px] font-sans text-[clamp(18px,5vw,22px)] font-medium leading-tight text-white">
                           <span className="transition-colors group-active:text-[#ffd166]">{c.label}</span>
                           <span aria-hidden className="text-lg text-white/40 transition-transform group-active:translate-x-1">→</span>
                         </Link>
@@ -90,9 +93,9 @@ export default function Nav() {
                   </ul>
                 </motion.div>
               ))}
-              <motion.div className="mt-auto pt-8" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.55, ease: [0.22, 1, 0.36, 1] }}>
-                <Link to={cta.to} className="flex h-14 items-center justify-center gap-2 rounded-full bg-[#ffd166] font-body text-[16px] font-semibold text-[#241640]">{cta.label} <span aria-hidden>↗</span></Link>
-                <div className="mt-5 flex items-center justify-between font-body text-[12px] text-white/55">
+              <motion.div className="mt-auto pt-5" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.55, ease: [0.22, 1, 0.36, 1] }}>
+                <Link to={cta.to} className="flex h-[52px] items-center justify-center gap-2 rounded-full bg-[#ffd166] font-body text-[16px] font-semibold text-[#241640]">{cta.label} <span aria-hidden>↗</span></Link>
+                <div className="mt-3 flex items-center justify-between font-body text-[11.5px] text-white/55">
                   <span>Made to build. Made to last.</span>
                   <a href="mailto:contact@finismsolutions.com" className="underline-offset-4 hover:underline">contact@finismsolutions.com</a>
                 </div>
