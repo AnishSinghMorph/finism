@@ -17,6 +17,7 @@ export default function Photo({ photo, sizes = '(min-width:1024px) 50vw, 90vw', 
   const show = () => wrap.current?.setAttribute('data-ready', '')
   useEffect(() => { if (img.current?.complete && img.current.naturalWidth) show() }, []) // already cached
   return (
+    <div className="shimmer-dark h-full w-full has-[[data-ready]]:animate-none has-[[data-ready]]:bg-none">
     <div ref={wrap} className="h-full w-full scale-[1.12] opacity-0 blur-[6px] transition-[opacity,scale,filter] duration-[1400ms] ease-[cubic-bezier(.22,1,.36,1)] data-[ready]:scale-100 data-[ready]:opacity-100 data-[ready]:blur-none motion-reduce:scale-100 motion-reduce:opacity-100 motion-reduce:blur-none motion-reduce:transition-none">
       <img
         ref={img} onLoad={show}
@@ -30,6 +31,7 @@ export default function Photo({ photo, sizes = '(min-width:1024px) 50vw, 90vw', 
         decoding="async"
         className={`h-full w-full object-cover ${className}`}
       />
+    </div>
     </div>
   )
 }

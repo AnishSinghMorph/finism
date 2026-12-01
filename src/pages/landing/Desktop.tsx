@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { animate, motion, useMotionValue, useSpring, useTransform, type MotionValue } from 'motion/react'
 import Magnetic from '../../components/Magnetic'
 import { rich } from '../../components/rich'
+import { loaded } from '../../components/shimmer'
 import { A as IMG } from './assets'
 import { A, u, fs, FIG_SHADOW, useUnit } from './u'
 import { deck, questions } from './copy'
@@ -59,15 +60,20 @@ function Chip({ cx, cy, w, rot, text, dot, depth, P, i = 0 }: { cx: number; cy: 
   const glassOp = useTransform([o, enter] as MotionValue<number>[], ([a, b]: number[]) => a * b)
   return (
     <A x={cx - w / 2} y={cy - 27.5} w={w} h={55} style={nudge}>
-      <motion.div className="h-full w-full" initial={rich ? { scale: 0.94, y: 14 } : false}
-        animate={rich ? { scale: 1, y: [14, 0, -10, 0], x: [0, i % 2 ? 5 : -5, 0] } : undefined}
-        transition={{ scale: { delay: 0.6 + i * 0.12, duration: 1.1, ease: [0.22, 1, 0.36, 1] }, y: { duration: 5.2 + i * 0.7, times: [0, 0.2, 0.6, 1], repeat: Infinity, repeatType: 'loop', ease: 'easeInOut', delay: 0.6 + i * 0.12 }, x: { duration: 5.6 + i * 0.5, repeat: Infinity, ease: 'easeInOut', delay: 1.4 + i * 0.3 } }}>
+      {/* entrance (once) and float (forever) are separate layers: a looping keyframe list that starts at the entrance
+          offset would snap back to it every cycle (the old jerk). The float starts and ends at 0, so it loops seamlessly. */}
+      <motion.div className="h-full w-full" initial={rich ? { scale: 0.94, y: 14 } : false} animate={rich ? { scale: 1, y: 0 } : undefined}
+        transition={{ delay: 0.6 + i * 0.12, duration: 1.1, ease: [0.22, 1, 0.36, 1] }}>
+      <motion.div className="h-full w-full"
+        animate={rich ? { y: [0, -10, 0], x: [0, i % 2 ? 5 : -5, 0] } : undefined}
+        transition={{ y: { duration: 5.2 + i * 0.7, repeat: Infinity, ease: 'easeInOut', delay: 1.7 + i * 0.12 }, x: { duration: 5.6 + i * 0.5, repeat: Infinity, ease: 'easeInOut', delay: 1.7 + i * 0.3 } }}>
       <div className="flex h-full w-full items-center justify-center">
       <motion.div style={{ x, y, opacity: glassOp, rotate: rot, boxShadow: chipShadow, borderRadius: u(34.5), paddingLeft: u(26), paddingRight: u(26), gap: u(12) }} className={`${glass} inline-flex h-full shrink-0 items-center`}>
         <img alt="" src={dot} style={{ width: u(9), height: u(9) }} />
         <span className="whitespace-nowrap font-body font-normal text-white" style={{ fontSize: fs(20) }}>{text}</span>
       </motion.div>
       </div>
+      </motion.div>
       </motion.div>
     </A>
   )
@@ -110,7 +116,7 @@ function QCard({ q, active, index }: { q: (typeof questions)[number]; active: bo
         )}
       </div>
       <div className="absolute inset-x-0 bottom-0 overflow-hidden transition-[height] duration-[600ms]" style={{ height: u(active ? 190 : 156), borderBottomLeftRadius: u(20), borderBottomRightRadius: u(20) }}>
-        <img alt="" src={band} loading="lazy" className="h-full w-full max-w-none object-cover transition-transform duration-[900ms] ease-out" style={{ objectPosition: pos, transform: active ? 'scale(1.08) translateY(-3%)' : 'none' }} />
+        <img alt="" src={band} loading="lazy" decoding="async" onLoad={loaded} className="shimmer h-full w-full max-w-none object-cover transition-transform duration-[900ms] ease-out" style={{ objectPosition: pos, transform: active ? 'scale(1.08) translateY(-3%)' : 'none' }} />
         <div className="absolute inset-0 bg-gradient-to-t from-[#241640]/45 to-transparent transition-opacity duration-[600ms]" style={{ opacity: active ? 1 : 0 }} />
       </div>
     </Link>

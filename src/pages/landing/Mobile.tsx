@@ -1,14 +1,14 @@
 import { Link } from 'react-router-dom'
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { motion, useAnimationFrame, useMotionValue, useMotionValueEvent, useScroll, useTransform, type MotionValue } from 'motion/react'
 import { CoreCircle, Deck } from './Live'
 import { CH_IMG, OfficePlan } from './Scenes'
-import { Field, STAGES } from './ScaleScene'
-import { PlanBadge, SITEMAP } from './Desktop'
+import { STAGES } from './copy'
+import { PlanBadge, SITEMAP } from './brand'
 import { WordmarkSheen } from './Scenes'
-import { Canvas } from '@react-three/fiber'
 import { CORE, view } from './journey'
 import { rich } from '../../components/rich'
+import { loaded } from '../../components/shimmer'
 import { A as IMG } from './assets'
 import { FIG_SHADOW } from './u'
 import { deck, questions, journeyCopy, india } from './copy'
@@ -21,6 +21,8 @@ const bandPos = ['50% 78%', '50% 60%', '50% 50%', '50% 50%', '50% 62%']
 const bands = [IMG.bandTalent, IMG.bandBusiness, IMG.bandControl, IMG.bandIntegration, IMG.bandSuccess]
 
 const m = (n: number) => `calc(var(--m) * ${n})`
+// phones fetch the remote photos at a phone-sized width
+const phoneImg = (src: string) => src.replace('w=1800', 'w=900')
 // hero canvas: phones a 390-unit portrait canvas (max 640px wide); tablets (>=768px) a wider 768-unit canvas (max 1032px)
 // with the buttons side by side and the tags spread along a bigger sphere's rim. The travelling sphere reads the same numbers.
 const PHONE = { base: 390, cap: 640, H: 800, cy: 488, r: 232, h1: [18, 116, 37], p: [24, 272, 15.5], btn: [24, 424], btnF: 15.5, tagF: 13,
@@ -148,7 +150,7 @@ function QuestionsScene() {
                   <p className="mt-3 font-body font-medium leading-[1.18] text-black" style={{ fontSize: 'clamp(22px, 6.6vw, 28px)' }}>{q.q}</p>
                   <span className="absolute bottom-5 right-5 grid h-11 w-11 place-items-center rounded-full bg-deep"><img alt="" src={IMG.arrowWhite} className="h-6 w-6" /></span>
                 </div>
-                <img alt="" src={bands[i]} loading="lazy" className="w-full object-cover" style={{ height: '28%', objectPosition: bandPos[i] }} />
+                <img alt="" src={bands[i]} loading="lazy" decoding="async" onLoad={loaded} className="shimmer w-full object-cover" style={{ height: '28%', objectPosition: bandPos[i] }} />
               </Link>
             )
           })}
@@ -198,13 +200,13 @@ function JourneyM() {
         </div>
         {/* story panel */}
         <Link to="/plan-your-gcc/strategy-session" className="relative mx-4 mt-3 block overflow-hidden rounded-[18px] border border-solid border-[#ffd166] bg-[#241640]" style={{ height: 'min(42dvh, max(360px, 60vw))' }}>
-          <motion.img alt="" src={CH_IMG[0]} className="absolute inset-0 h-full w-full max-w-none object-cover" style={{ filter: ghost, scale: 1.08 }} />
+          <motion.img alt="" src={phoneImg(CH_IMG[0])} loading="lazy" decoding="async" onLoad={loaded} className="shimmer-dark absolute inset-0 h-full w-full max-w-none object-cover" style={{ filter: ghost, scale: 1.08 }} />
           <motion.div aria-hidden className="absolute inset-0" style={{ opacity: blue, background: 'linear-gradient(rgba(59,31,112,.55), rgba(36,22,64,.55))' }}>
             <div className="absolute inset-0" style={{ backgroundImage: 'linear-gradient(rgba(205,184,255,.22) 1px, transparent 1px), linear-gradient(90deg, rgba(205,184,255,.22) 1px, transparent 1px)', backgroundSize: '22px 22px' }} />
             <OfficePlan draw={draw} labels={labels} />
           </motion.div>
-          <motion.img alt="" src={CH_IMG[1]} className="absolute inset-0 h-full w-full max-w-none object-cover" style={{ clipPath: clip2, filter: 'grayscale(1) brightness(.85)' }} />
-          <motion.img alt="An office team area" src={IMG.journeyPhoto} className="absolute inset-0 h-full w-full max-w-none object-cover" style={{ clipPath: clip3 }} />
+          <motion.img alt="" src={phoneImg(CH_IMG[1])} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full max-w-none object-cover" style={{ clipPath: clip2, filter: 'grayscale(1) brightness(.85)' }} />
+          <motion.img alt="An office team area" src={IMG.journeyPhoto} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full max-w-none object-cover" style={{ clipPath: clip3 }} />
           <motion.div className="absolute inset-0" style={{ opacity: cap, background: 'linear-gradient(20deg, #000 10%, transparent 60%)' }} />
           <div className="absolute left-3 top-3 flex items-center gap-2">
             <div className="relative h-8 w-[152px] overflow-hidden rounded-full border border-solid border-white/35 bg-white/10 backdrop-blur-md">
@@ -245,30 +247,37 @@ function IndiaOpen({ i, className = '', style, border, children }: { i: number; 
 
 // Enterprise-grade delivery, sized to your scale (phone): the same 3D sphere field as desktop, full width, the section
 // pins and scroll moves it one centre -> five centres -> one globe; the 01/02/03 list and its line follow.
+const ScaleCanvasM = lazy(() => import('./ScaleCanvasM'))
+// while the 3D field's code loads: a soft shimmering sphere where it will appear
+function FieldShimmer() {
+  return <div aria-hidden className="shimmer-dark absolute left-1/2 top-1/2 aspect-square w-[58%] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-70" />
+}
+
 function ScaleM() {
   const ref = useRef<HTMLElement>(null)
   const { scrollYProgress: t } = useScroll({ target: ref, offset: ['start end', 'end end'] })
   const u2 = useTransform(t, (v) => Math.min(1, (v - 0.22) / 0.78)) // 0 when the section reaches the top (negative while it scrolls in)
-  const [near, setNear] = useState(false)
+  // three.js loads once the section is a screen or two away and then stays (no GL context churn); it only renders
+  // frames while the section is actually on screen
+  const [near, setNear] = useState(false), [seen, setSeen] = useState(false)
   useEffect(() => {
     const el = ref.current; if (!el) return
-    const io = new IntersectionObserver(([en]) => setNear(en.isIntersecting), { rootMargin: '1200px 0px' }); io.observe(el)
-    return () => io.disconnect()
+    const pre = new IntersectionObserver(([en]) => { if (en.isIntersecting) { setNear(true); pre.disconnect() } }, { rootMargin: '1500px 0px' })
+    const vis = new IntersectionObserver(([en]) => setSeen(en.isIntersecting))
+    pre.observe(el); vis.observe(el)
+    return () => { pre.disconnect(); vis.disconnect() }
   }, [])
   const w = (a: number, b: number) => (v: number) => { const x = Math.min(1, Math.max(0, (v - a) / (b - a))); return x * x * (3 - 2 * x) }
   const e = [useTransform(u2, (v) => (rich ? 1 - w(0.34, 0.46)(v) : 1)), useTransform(u2, (v) => (rich ? w(0.34, 0.46)(v) * (1 - w(0.64, 0.76)(v)) : 0)), useTransform(u2, (v) => (rich ? w(0.64, 0.76)(v) : 0))]
   const closing = useTransform(u2, (v) => (rich ? w(0.86, 0.97)(v) : 1))
-  const dummyP = useMotionValue(0)
   return (
     <section ref={ref} className="relative bg-ink" style={{ height: rich ? '380vh' : 'auto' }}>
       <div className={rich ? 'sticky top-0 flex flex-col overflow-hidden sm:justify-center px-[max(24px,calc((100%-880px)/2))]' : 'px-[max(24px,calc((100%-880px)/2))] py-14'} style={{ height: rich ? '100dvh' : 'auto', paddingTop: rich ? 'max(84px, 10dvh)' : undefined }}>
         <h2 className="!font-sans font-medium !tracking-normal leading-[1.15]" style={{ fontSize: 'clamp(26px, 7.6vw, 34px)' }}><span className="!text-white">Enterprise-grade delivery, sized </span><span className="!text-purple">to your scale</span></h2>
         <div className="relative -mx-6 mt-2" style={{ height: 'min(46dvh, 100vw)' }}>
-          {near && (
-            <Canvas dpr={[1, 2]} gl={{ alpha: true, antialias: true, powerPreference: 'high-performance' }} camera={{ position: [0, 0, 1400], fov: 34, near: 10, far: 4000 }} style={{ position: 'absolute', inset: 0 }}>
-              <Field P={dummyP} prog={u2} />
-            </Canvas>
-          )}
+          {near ? (
+            <Suspense fallback={<FieldShimmer />}><ScaleCanvasM prog={u2} run={seen} /></Suspense>
+          ) : <FieldShimmer />}
         </div>
         <div className="mt-1">
           {STAGES.map((st, i) => (
@@ -376,7 +385,7 @@ export default function Mobile() {
         </h2>
         <div className="mt-8 grid gap-4 sm:grid-cols-2">
           <IndiaOpen i={0} className="aspect-[495/400] overflow-hidden bg-[#d9d9d9]">
-            <motion.img alt="A person typing on a laptop" src={IMG.indiaPhoto} loading="lazy" className="h-full w-full object-cover" style={{ objectPosition: '70% 50%', transformOrigin: '60% 70%' }}
+            <motion.img alt="A person typing on a laptop" src={IMG.indiaPhoto} loading="lazy" decoding="async" onLoad={loaded} className="shimmer h-full w-full object-cover" style={{ objectPosition: '70% 50%', transformOrigin: '60% 70%' }}
               initial={rich ? { scale: 1.2, filter: 'blur(8px)' } : false} whileInView={{ scale: 1.04, filter: 'blur(0px)' }} viewport={{ once: true, margin: '0px 0px -12% 0px' }} transition={{ duration: 1.6, delay: 0.25, ease: [0.22, 1, 0.36, 1] }} />
           </IndiaOpen>
           <IndiaOpen i={1} className="p-6" style={{ backgroundImage: 'linear-gradient(134.3deg, rgb(59,31,112) 7.22%, rgb(109,63,192) 70.66%, rgb(169,141,221) 98.12%)' }}>

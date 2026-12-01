@@ -13,11 +13,8 @@ import { rich } from '../../components/rich'
 
 const K = 4 // index of this scene's hold in HOLDS
 const N = 2600
-export const STAGES = [
-  { t: 'Mid and small-scale', d: 'Finism owns the build end to end, a low-capital start, a path to full ownership.' },
-  { t: 'PE-backed', d: 'A repeatable blueprint so each centre launches faster than the last.' },
-  { t: 'Enterprise', d: 'Build fast at scale, or fix what is not working.' },
-]
+import { STAGES } from './copy'
+export { STAGES }
 
 // ---------- the shapes (computed once) ----------
 // One unit = a centre: a small core (the team) inside a tilted ring (its operating model). The story:
@@ -75,7 +72,8 @@ function buildData() {
 const sstep = (t: number) => t * t * (3 - 2 * t)
 const stag = (t: number, r: number) => { const d = r * 0.3; return sstep(Math.min(1, Math.max(0, (t - d) / 0.7))) }
 
-export function Field({ P, prog }: { P: MotionValue<number>; prog?: MotionValue<number> }) {
+// lite: phones draw the same field with lower-poly spheres (same look at that size, a fraction of the triangles)
+export function Field({ P, prog, lite = false }: { P: MotionValue<number>; prog?: MotionValue<number>; lite?: boolean }) {
   const data = useMemo(buildData, [])
   const mesh = useRef<InstancedMesh>(null)
   const group = useRef<Group>(null)
@@ -128,7 +126,7 @@ export function Field({ P, prog }: { P: MotionValue<number>; prog?: MotionValue<
       <pointLight position={[0, 0, 0]} intensity={3} distance={460} decay={1.3} color="#ffd166" />
       <group ref={group}>
         <instancedMesh ref={mesh} args={[undefined, undefined, N]} frustumCulled={false}>
-          <sphereGeometry args={[1, 20, 14]} />
+          <sphereGeometry args={lite ? [1, 10, 7] : [1, 20, 14]} />
           <meshStandardMaterial roughness={0.32} metalness={0.1} />
         </instancedMesh>
         {/* the constant: one gold sphere at the centre of every shape */}

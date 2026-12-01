@@ -10,6 +10,7 @@ import { pages } from './routes'
 import { guides } from './content'
 import { rich } from './components/rich'
 import Home from './pages/Home'
+import { useWide } from './pages/landing/layout'
 import Stub from './pages/Stub'
 
 const Services = lazy(() => import('./pages/Services'))
@@ -53,6 +54,9 @@ const LANDING_ONLY = false
 export default function App() {
   useSmoothScroll()
   const location = useLocation()
+  const wide = useWide()
+  // the phone landing draws its own orb in the DOM; the global WebGL canvas would only render empty frames over it
+  const dot = rich && !(location.pathname === '/' && !wide)
 
   useEffect(() => {
     if (!LANDING_ONLY) return
@@ -96,7 +100,7 @@ export default function App() {
         </Suspense>
       </motion.main>
       {location.pathname !== '/' && <Footer />}
-      {rich && <Suspense fallback={null}><Dot3D /></Suspense>}
+      {dot && <Suspense fallback={null}><Dot3D /></Suspense>}
     </>
   )
 }

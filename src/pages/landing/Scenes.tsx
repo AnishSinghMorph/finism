@@ -12,6 +12,7 @@ import { journeyCopy, india } from './copy'
 import { HOLDS, holdStart, view, win } from './journey'
 import { useJ } from './Live'
 import { rich } from '../../components/rich'
+import { loaded } from '../../components/shimmer'
 
 const cl = (v: number) => Math.min(1, Math.max(0, v))
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t
@@ -129,7 +130,7 @@ export function JourneyScene({ P }: { P: MotionValue<number> }) {
         <motion.div className="absolute inset-0 z-[6]" style={{ borderRadius: u(20), boxShadow: s2.ring }} />
         <Link to="/plan-your-gcc/strategy-session" className="absolute inset-0 z-10" aria-label={journeyCopy[2].link} />
         {/* 01 the idea: an empty floor, grey and out of focus */}
-        <motion.img alt="" src={CH_IMG[0]} loading="lazy" className="absolute inset-0 h-full w-full max-w-none object-cover" style={{ y: phY, scale: 1.08, filter: ghost }} />
+        <motion.img alt="" src={CH_IMG[0]} loading="lazy" decoding="async" onLoad={loaded} className="shimmer-dark absolute inset-0 h-full w-full max-w-none object-cover" style={{ y: phY, scale: 1.08, filter: ghost }} />
         {/* 02 the build: the team forms; the picture opens out from the centre, still in grey */}
         <motion.img alt="" src={CH_IMG[1]} loading="lazy" className="absolute inset-0 h-full w-full max-w-none object-cover" style={{ y: phY, scale: 1.08, clipPath: buildClip, filter: 'grayscale(1) brightness(.85)' }} />
         {/* the drawing: a blueprint grid and the room's outline, thinning as the build happens */}
@@ -240,7 +241,7 @@ export function IndiaScene({ P }: { P: MotionValue<number> }) {
 
       {/* photo: opens, then the camera pulls focus onto the hands */}
       <Open x={200} y={4495} w={495} h={502} i={0} className="overflow-hidden bg-[#d9d9d9]">
-        <motion.img alt="A person typing on a laptop" src={IMG.indiaPhoto} loading="lazy" className="absolute max-w-none object-cover"
+        <motion.img alt="A person typing on a laptop" src={IMG.indiaPhoto} loading="lazy" decoding="async" onLoad={loaded} className="shimmer absolute max-w-none object-cover"
           style={{ left: u(-225), top: 0, width: u(756), height: u(503), y: phY, transformOrigin: '52% 74%' }}
           initial={rich ? { scale: 1.22, filter: 'blur(8px)', x: 24 } : false} whileInView={{ scale: 1.04, filter: 'blur(0px)', x: 0 }} viewport={VIEW} transition={{ duration: 1.8, delay: 0.3, ease: EASE }} />
       </Open>

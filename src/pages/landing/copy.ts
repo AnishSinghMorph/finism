@@ -30,3 +30,10 @@ export const deck = [
   { n: '03', t: 'Clear accountability', d: 'One senior lead and defined milestones.' },
   { n: '04', t: 'Designed around you', d: 'Your operating objectives shape the centre.' },
 ]
+
+// Enterprise-grade delivery, sized to your scale: the three scales
+export const STAGES = [
+  { t: 'Mid and small-scale', d: 'Finism owns the build end to end, a low-capital start, a path to full ownership.' },
+  { t: 'PE-backed', d: 'A repeatable blueprint so each centre launches faster than the last.' },
+  { t: 'Enterprise', d: 'Build fast at scale, or fix what is not working.' },
+]

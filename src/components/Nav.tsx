@@ -14,7 +14,9 @@ export default function Nav() {
   const closeDrop = () => { clearTimeout(closeT.current); closeT.current = window.setTimeout(() => setDrop(null), 140) }
   const { pathname } = useLocation()
   const home = pathname === '/'
-  const light = home && !scrolled // landing: transparent over the black hero, white type, gold button
+  // pages that open on a black hero: transparent nav, white type, gold button
+  const dark = home || pathname === '/solutions/services'
+  const light = dark && !scrolled
 
   useEffect(() => { setMenu(false); setDrop(null) }, [pathname])
   useEffect(() => { const k = (e: KeyboardEvent) => e.key === 'Escape' && setDrop(null); window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k) }, [])
@@ -48,13 +50,10 @@ export default function Nav() {
               onFocus={() => kids && openDrop(item.label)} onBlur={(e) => kids && !e.currentTarget.contains(e.relatedTarget as Node) && closeDrop()}>
               <NavLink
                 to={item.to} aria-haspopup={kids ? 'true' : undefined} aria-expanded={kids ? open : undefined}
-                className={({ isActive }) => `relative flex items-center rounded-full px-4 py-2 text-sm transition-colors ${light ? `${open ? 'text-[#9b74e3]' : 'text-white'} hover:text-[#9b74e3]` : `hover:text-purple ${isActive || open ? 'text-purple' : 'text-ink'}`}`}
+                className={({ isActive }) => `relative flex items-center rounded-full px-4 py-2 text-sm transition-colors ${light ? (isActive ? 'border border-solid border-white/40 bg-[rgba(109,63,192,.4)] font-semibold text-[#ffd166] backdrop-blur-[8px]' : `border border-transparent ${open ? 'text-[#9b74e3]' : 'text-white'} hover:text-[#9b74e3]`) : `hover:text-purple ${isActive || open ? 'text-purple' : 'text-ink'}`}`}
               >
-                {home && <span aria-hidden className="mr-[0.45em] size-[0.36em] shrink-0 rounded-full bg-gradient-to-br from-[#a98ddd] to-[#6d3fc0]" />}
+                {dark && <span aria-hidden className="mr-[0.45em] size-[0.36em] shrink-0 rounded-full bg-gradient-to-br from-[#a98ddd] to-[#6d3fc0]" />}
                 {item.label}
-                {kids && (
-                  <svg aria-hidden viewBox="0 0 10 6" className={`ml-1.5 h-[6px] w-[9px] transition-transform duration-300 ${open ? 'rotate-180' : ''}`}><path d="M0 0h10L5 6z" fill="currentColor" /></svg>
-                )}
               </NavLink>
               <AnimatePresence>
                 {kids && open && (
@@ -88,7 +87,7 @@ export default function Nav() {
         </ul>
         <div className="flex items-center gap-2">
           <motion.div whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.97 }} className="hidden lg:block">
-            <Link to={cta.to} className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-2 text-[13px] font-medium sm:gap-2 sm:px-5 sm:py-2.5 sm:text-sm ${home ? 'bg-cta font-bold text-deep' : 'bg-purple text-white'}`}>
+            <Link to={cta.to} className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-2 text-[13px] font-medium sm:gap-2 sm:px-5 sm:py-2.5 sm:text-sm ${dark ? 'bg-cta font-bold text-deep' : 'bg-purple text-white'}`}>
               {cta.label} <span aria-hidden>↗</span>
             </Link>
           </motion.div>

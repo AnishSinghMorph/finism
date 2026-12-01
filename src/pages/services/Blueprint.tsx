@@ -102,7 +102,7 @@ function Module({ m, p, stage, pick, sel }: { m: Mod; p: MotionValue<number>; st
       >
         {m.photo || m.img ? (
           <motion.div style={{ clipPath: wipe }} className="absolute inset-[-4%] [translate:calc(var(--px,0)*-.7cqw)_calc(var(--py,0)*-.5cqw)]">
-            <div className="h-full w-full">{m.photo ? <Photo photo={m.photo} sizes="30vw" priority className="saturate-[.8]" /> : <img alt="" src={m.img} className="h-full w-full object-cover saturate-[.8]" />}</div>
+            <div className="h-full w-full">{m.photo ? <Photo photo={m.photo} sizes="30vw" className="saturate-[.8]" /> : <img alt="" src={m.img} className="h-full w-full object-cover saturate-[.8]" />}</div>
           </motion.div>
         ) : <Glyph k={m.k} />}
         <div className="absolute inset-0 bg-gradient-to-t from-ink/85 via-deep/20 to-transparent" />
@@ -117,7 +117,7 @@ function Module({ m, p, stage, pick, sel }: { m: Mod; p: MotionValue<number>; st
 }
 
 // ---------- structure layers (SVG) ----------
-function Draw({ p, a, b, d, className = '', stroke = '#fff', sw = 0.12, op = 0.35, dash, forKey }: { p: MotionValue<number>; a: number; b: number; d: string; className?: string; stroke?: string; sw?: number; op?: number; dash?: string; forKey?: string }) {
+function Draw({ p, a, b, d, className = '', stroke = '#3b1f70', sw = 0.12, op = 0.35, dash, forKey }: { p: MotionValue<number>; a: number; b: number; d: string; className?: string; stroke?: string; sw?: number; op?: number; dash?: string; forKey?: string }) {
   const pathLength = useW(p, a, b)
   const opacity = useTransform(pathLength, (v) => (v > 0 ? op : 0))
   return <g data-for={forKey}><motion.path d={d} style={{ pathLength, opacity }} fill="none" stroke={stroke} strokeWidth={sw} strokeDasharray={dash} className={className} /></g>
@@ -136,12 +136,12 @@ function TalentNode({ p, i }: { p: MotionValue<number>; i: number }) {
   const fx = talentPts[i][0], fy = Y(talentPts[i][1])
   const e = useW(p, 0.1 + i * 0.006, 0.2 + i * 0.004)
   const cx = useTransform(e, (t) => lerp(CX + (fx - CX) * 6, fx, t)), cy = useTransform(e, (t) => lerp(cyv() + (fy - cyv()) * 6, fy, t))
-  return <motion.circle cx={cx} cy={cy} r={0.55} fill="#F4F1FB" style={{ opacity: e }} />
+  return <motion.circle cx={cx} cy={cy} r={0.55} fill="#6d3fc0" style={{ opacity: e }} />
 }
 function TalentLink({ p, a, b }: { p: MotionValue<number>; a: number; b: number }) {
   const o = useW(p, 0.18, 0.25)
   const x1 = talentPts[a][0], y1 = Y(talentPts[a][1]), x2 = talentPts[b][0], y2 = Y(talentPts[b][1])
-  return <motion.line x1={x1} y1={y1} x2={x2} y2={y2} stroke="#cdb8ff" strokeWidth=".1" style={{ opacity: useTransform(o, (v) => v * 0.55) }} />
+  return <motion.line x1={x1} y1={y1} x2={x2} y2={y2} stroke="#8b6ad0" strokeWidth=".1" style={{ opacity: useTransform(o, (v) => v * 0.55) }} />
 }
 
 function Structure({ p }: { p: MotionValue<number> }) {
@@ -158,34 +158,34 @@ function Structure({ p }: { p: MotionValue<number> }) {
     <motion.g style={{ scale, opacity, transformBox: 'fill-box', transformOrigin: 'center' }}>
       {/* strategy: a foundation plate */}
       <motion.g style={{ opacity: plate, scale: plateS, transformBox: 'fill-box', transformOrigin: 'center' }}>
-        <rect x="19" y={Y(9)} width="62" height={Y(44)} rx="1.5" fill="rgb(255 255 255 / .035)" stroke="#fff" strokeOpacity=".25" strokeWidth=".15" />
-        <rect x="23" y={Y(13)} width="54" height={Y(36)} rx="1" fill="none" stroke="#cdb8ff" strokeOpacity=".3" strokeWidth=".12" strokeDasharray="1 1.4" />
+        <rect x="19" y={Y(9)} width="62" height={Y(44)} rx="1.5" fill="rgb(255 255 255 / .6)" stroke="#3b1f70" strokeOpacity=".22" strokeWidth=".15" />
+        <rect x="23" y={Y(13)} width="54" height={Y(36)} rx="1" fill="none" stroke="#6d3fc0" strokeOpacity=".35" strokeWidth=".12" strokeDasharray="1 1.4" />
       </motion.g>
       {/* setup: a structural frame grows around it */}
       <Draw p={p} a={0.2} b={0.3} d={`M9 ${Y(9)} V${Y(3)} H17`} op={0.7} sw={0.22} /><Draw p={p} a={0.21} b={0.31} d={`M83 ${Y(3)} H91 V${Y(9)}`} op={0.7} sw={0.22} />
       <Draw p={p} a={0.22} b={0.32} d={`M91 ${Y(53)} V${Y(59)} H83`} op={0.7} sw={0.22} /><Draw p={p} a={0.23} b={0.33} d={`M17 ${Y(59)} H9 V${Y(53)}`} op={0.7} sw={0.22} />
       <Draw p={p} a={0.24} b={0.34} d={`M9 ${Y(9)} V${Y(53)}`} op={0.22} dash="1 1.2" /><Draw p={p} a={0.24} b={0.34} d={`M91 ${Y(9)} V${Y(53)}`} op={0.22} dash="1 1.2" />
       {/* workspace: architectural planes slide in and lock */}
-      <motion.polygon points={`4,${Y(22)} 34,${Y(22)} 34,${Y(42)} 4,${Y(42)}`} fill="rgb(255 255 255 / .04)" stroke="#fff" strokeOpacity=".2" strokeWidth=".12" style={{ x: planeAx, opacity: planeA }} data-for="workspace" />
-      <motion.polygon points={`28,${Y(50)} 72,${Y(50)} 72,${Y(56)} 28,${Y(56)}`} fill="rgb(255 255 255 / .04)" stroke="#fff" strokeOpacity=".2" strokeWidth=".12" style={{ y: planeBy, opacity: planeB }} />
+      <motion.polygon points={`4,${Y(22)} 34,${Y(22)} 34,${Y(42)} 4,${Y(42)}`} fill="rgb(109 63 192 / .05)" stroke="#3b1f70" strokeOpacity=".2" strokeWidth=".12" style={{ x: planeAx, opacity: planeA }} data-for="workspace" />
+      <motion.polygon points={`28,${Y(50)} 72,${Y(50)} 72,${Y(56)} 28,${Y(56)}`} fill="rgb(109 63 192 / .05)" stroke="#3b1f70" strokeOpacity=".2" strokeWidth=".12" style={{ y: planeBy, opacity: planeB }} />
       {/* talent: nodes arrive from beyond the edges and assemble */}
       <g data-for="talent">{talentLinks.map(([a, b]) => <TalentLink key={`${a}-${b}`} p={p} a={a} b={b} />)}{talentPts.map((_, i) => <TalentNode key={i} p={p} i={i} />)}</g>
       {/* infrastructure: routes draw themselves */}
-      {mods.map((m) => <Draw key={m.k} p={p} a={m.w[1] - 0.02} b={m.w[1] + 0.06} d={routePath(m)} stroke="#cdb8ff" sw={0.16} op={0.75} className="[filter:drop-shadow(0_0_.35px_#a78bfa)]" forKey={m.k} />)}
-      {ringLinks().map(([a, b, d]) => <Draw key={d} p={p} a={0.74} b={0.8} d={d} stroke="#cdb8ff" sw={0.12} op={0.4} dash="0.8 1" forKey={`${a} ${b}`} />)}
+      {mods.map((m) => <Draw key={m.k} p={p} a={m.w[1] - 0.02} b={m.w[1] + 0.06} d={routePath(m)} stroke="#6d3fc0" sw={0.16} op={0.7} className="[filter:drop-shadow(0_0_.35px_#a78bfa)]" forKey={m.k} />)}
+      {ringLinks().map(([a, b, d]) => <Draw key={d} p={p} a={0.74} b={0.8} d={d} stroke="#6d3fc0" sw={0.12} op={0.35} dash="0.8 1" forKey={`${a} ${b}`} />)}
       {/* operations: signals travel the routes */}
       <motion.g style={{ opacity: sig }}>
         {mods.map((m, i) => (
-          <g key={m.k} data-for={m.k}><circle r=".5" fill="#fff"><animateMotion dur={`${3 + (i % 3) * 0.7}s`} begin={`${i * 0.5}s`} repeatCount="indefinite" path={routePath(m)} keyPoints="1;0" keyTimes="0;1" calcMode="linear" /></circle></g>
+          <g key={m.k} data-for={m.k}><circle r=".5" fill="#6d3fc0"><animateMotion dur={`${3 + (i % 3) * 0.7}s`} begin={`${i * 0.5}s`} repeatCount="indefinite" path={routePath(m)} keyPoints="1;0" keyTimes="0;1" calcMode="linear" /></circle></g>
         ))}
       </motion.g>
       {/* governance: a control ring closes around everything */}
       <motion.circle cx={CX} cy={cyv()} r={G.k > 1 ? 47 : 38} fill="none" stroke="#a78bfa" strokeWidth=".22" style={{ pathLength: ring, opacity: useTransform(ring, (v) => (v > 0 ? 0.8 : 0)) }} data-for="governance" />
       <motion.circle cx={CX} cy={cyv()} r={9.5 * G.k * 0.8} fill="none" stroke="#a78bfa" strokeWidth=".15" strokeDasharray="1 1" style={{ pathLength: ring, opacity: useTransform(ring, (v) => (v > 0 ? 0.7 : 0)) }} data-for="governance" />
       {/* complete: one wave runs out from the core across the whole system, and the routes glow gold */}
-      <motion.circle cx={CX} cy={cyv()} fill="none" stroke="#ffd166" strokeWidth=".18" style={{ r: useTransform(done, (v) => 6 + ((G.k > 1 ? 47 : 38) - 6) * v), opacity: useTransform(done, (v) => (v > 0 && v < 1 ? 0.7 * (1 - v) : 0)) }} />
+      <motion.circle cx={CX} cy={cyv()} fill="none" stroke="#e0a92e" strokeWidth=".22" style={{ r: useTransform(done, (v) => 6 + ((G.k > 1 ? 47 : 38) - 6) * v), opacity: useTransform(done, (v) => (v > 0 && v < 1 ? 0.7 * (1 - v) : 0)) }} />
       <motion.g style={{ opacity: useTransform(done, (v) => 0.9 * v) }}>
-        {mods.map((m) => <path key={m.k} d={routePath(m)} fill="none" stroke="#ffd166" strokeWidth=".2" className="[filter:drop-shadow(0_0_.5px_#ffd166)]" />)}
+        {mods.map((m) => <path key={m.k} d={routePath(m)} fill="none" stroke="#e0a92e" strokeWidth=".22" className="[filter:drop-shadow(0_0_.5px_#ffd166)]" />)}
       </motion.g>
     </motion.g>
   )
@@ -198,10 +198,10 @@ function Detail({ p, m, forced }: { p: MotionValue<number>; m: Mod; forced: bool
   const y = useTransform(o, (v) => (1 - v) * 10)
   const [name, ...rest] = matrix[m.row]
   return (
-    <motion.div style={forced ? { opacity: 1, y: 0 } : { opacity: o, y }} className="absolute inset-x-0 top-0 rounded-2xl border border-white/15 bg-white/[.05] p-3 backdrop-blur-sm md:p-4">
-      <p className="flex items-baseline gap-2 font-sans text-[15px] font-medium text-white md:text-[17px]"><span className="tabular-nums text-[11px] tracking-[.18em] text-[#ffd166]">0{m.n}</span>{name}</p>
+    <motion.div style={forced ? { opacity: 1, y: 0 } : { opacity: o, y }} className="absolute inset-x-0 top-0 rounded-2xl border border-[#3b1f70]/10 bg-white p-3 shadow-[0_18px_40px_-22px_rgba(59,31,112,.45)] md:p-4">
+      <p className="flex items-baseline gap-2 font-sans text-[15px] font-medium text-ink md:text-[17px]"><span className="tabular-nums text-[11px] tracking-[.18em] text-[#c99317]">0{m.n}</span>{name}</p>
       <dl className="mt-1.5 space-y-1 text-[12px] leading-snug md:mt-2 md:space-y-1.5 md:text-[13.5px]">
-        {['Strategy', 'Setup', 'Operate'].map((st, i) => <div key={st} className="flex gap-2"><dt className="w-[4.6rem] shrink-0 pt-px text-[10px] uppercase tracking-[.14em] text-[#cdb8ff] md:text-[11px]">{st}</dt><dd className="text-white/80">{rest[i]}</dd></div>)}
+        {['Strategy', 'Setup', 'Operate'].map((st, i) => <div key={st} className="flex gap-2"><dt className="w-[4.6rem] shrink-0 pt-px text-[10px] uppercase tracking-[.14em] text-purple md:text-[11px]">{st}</dt><dd className="text-ink/80">{rest[i]}</dd></div>)}
       </dl>
     </motion.div>
   )
@@ -212,32 +212,29 @@ function Caption({ p, a, b, t, s }: { p: MotionValue<number>; a: number; b: numb
   const y = useTransform(p, (v) => (1 - win(v, a, a + 0.05)) * 12 - win(v, b - 0.04, b) * 8)
   return (
     <motion.div style={{ opacity: o, y }} className="absolute inset-x-0 top-0">
-      <h2 className="text-[clamp(1.6rem,3vw,2.4rem)] font-normal leading-[1.1] !text-white">{t}</h2>
-      <p className="mt-2 max-w-md text-sm text-white/60">{s}</p>
+      <h2 className="text-[clamp(1.6rem,3vw,2.4rem)] font-normal leading-[1.1] !text-deep">{t}</h2>
+      {s && <p className="mt-2 max-w-md text-sm text-muted">{s}</p>}
     </motion.div>
   )
 }
 
 function Rail({ p }: { p: MotionValue<number> }) {
-  const prog = useW(p, 0.08, 0.76)
-  const bar = useTransform(prog, (v) => v), dot = useTransform(prog, (v) => `${v * 100}cqw`)
-  const opacity = 1
-  const marks = [['Strategy', 0.08, 0.22], ['Setup', 0.22, 0.58], ['Operate', 0.58, 1.2]] as const
+  const order = [...mods].sort((x, y) => x.n - y.n)
   return (
-    <motion.div style={{ opacity }} aria-hidden className="absolute bottom-6 left-1/2 w-[min(80vw,40rem)] -translate-x-1/2 [container-type:inline-size]">
-      <div className="relative h-px bg-white/20">
-        <motion.div style={{ scaleX: bar }} className="absolute inset-0 origin-left bg-[#a78bfa]" />
-        <motion.i style={{ x: dot }} className="absolute -top-[3px] left-0 h-[7px] w-[7px] -translate-x-1/2 rounded-full bg-white" />
-      </div>
-      <div className="mt-3 flex justify-between text-[11px] uppercase tracking-[0.18em]">
-        {marks.map(([l, a, b]) => <RailLabel key={l} p={p} l={l} a={a} b={b} />)}
-      </div>
-    </motion.div>
+    <div aria-hidden className="absolute bottom-6 left-1/2 flex w-[min(86vw,40rem)] -translate-x-1/2 gap-1.5">
+      {order.map((m) => <RailStep key={m.k} p={p} m={m} />)}
+    </div>
   )
 }
-function RailLabel({ p, l, a, b }: { p: MotionValue<number>; l: string; a: number; b: number }) {
-  const opacity = useTransform(p, (v) => 0.3 + 0.7 * Math.min(win(v, a - 0.02, a + 0.02), 1 - win(v, b - 0.02, b + 0.02)))
-  return <motion.span style={{ opacity }} className="text-white">{l}</motion.span>
+function RailStep({ p, m }: { p: MotionValue<number>; m: Mod }) {
+  const fill = useTransform(p, (v) => win(v, m.w[0], m.w[1]))
+  const on = useTransform(p, (v) => (v >= m.show[0] - 0.015 && v < m.show[1] ? 1 : 0.45))
+  return (
+    <motion.div className="flex-1" style={{ opacity: on }}>
+      <div className="h-[3px] overflow-hidden rounded-full bg-[#3b1f70]/12"><motion.div className="h-full origin-left bg-purple" style={{ scaleX: fill }} /></div>
+      <p className="mt-2 truncate text-[10px] uppercase tracking-[0.14em] text-deep md:text-[11px]"><span className="tabular-nums text-[#c99317]">0{m.n}</span><span className="ml-1.5 hidden sm:inline">{matrix[m.row][0]}</span></p>
+    </motion.div>
+  )
 }
 
 function useNarrow() {
@@ -254,19 +251,19 @@ const cta = { label: 'Take the Readiness Check', to: '/plan-your-gcc/readiness-c
 // phones / reduced motion: the finished blueprint as a vertical build, no pinning
 function BlueprintStatic() {
   return (
-    <section data-no-dot className="bg-ink px-6 py-20 text-white">
-      <p className="eyebrow !text-white/50">The GCC blueprint</p>
-      <h2 className="mt-4 max-w-xl text-[clamp(2rem,6vw,3rem)] font-normal leading-[1.1] !text-white">Strategy, setup, operate: <em>one system, built in order.</em></h2>
-      <ol className="relative mx-auto mt-12 max-w-2xl space-y-8 border-l border-white/20 pl-8">
+    <section data-no-dot className="bg-pale px-6 py-20 text-ink">
+      <p className="eyebrow">The GCC blueprint</p>
+      <h2 className="mt-4 max-w-xl text-[clamp(2rem,6vw,3rem)] font-normal leading-[1.1]">Strategy, setup, operate: <em>one system, built in order.</em></h2>
+      <ol className="relative mx-auto mt-12 max-w-2xl space-y-8 border-l border-[#3b1f70]/20 pl-8">
         {[...mods].sort((a, b) => a.w[0] - b.w[0]).map((m) => (
           <li key={m.k} className="relative">
-            <span aria-hidden className="absolute -left-[2.45rem] top-2 h-3 w-3 rounded-full bg-[#a78bfa]" />
-            <div className="overflow-hidden rounded-2xl border border-white/15 bg-white/[.05]">
+            <span aria-hidden className="absolute -left-[2.45rem] top-2 h-3 w-3 rounded-full bg-purple" />
+            <div className="overflow-hidden rounded-2xl border border-[#3b1f70]/10 bg-white">
               {m.photo && <div className="aspect-[16/8]"><Photo photo={m.photo} sizes="90vw" className="saturate-[.8]" /></div>}
               <div className="p-5">
-                <h3 className="font-sans text-2xl font-medium !text-white">{matrix[m.row][0]}</h3>
+                <h3 className="font-sans text-2xl font-medium">{matrix[m.row][0]}</h3>
                 <dl className="mt-3 space-y-2 text-sm">
-                  {stages.map((st, i) => <div key={st.n}><dt className="text-xs uppercase tracking-[0.14em] text-[#cdb8ff]">{st.title}</dt><dd className="text-white/80">{matrix[m.row][i + 1]}</dd></div>)}
+                  {stages.map((st, i) => <div key={st.n}><dt className="text-xs uppercase tracking-[0.14em] text-purple">{st.title}</dt><dd className="text-ink/80">{matrix[m.row][i + 1]}</dd></div>)}
                 </dl>
               </div>
             </div>
@@ -274,7 +271,7 @@ function BlueprintStatic() {
         ))}
       </ol>
       <div className="mt-14 text-center">
-        <p className="font-sans text-2xl text-white">One partner who owns it all.</p>
+        <p className="font-sans text-2xl text-deep">One partner who owns it all, from first decision to scale.</p>
         <Link to={cta.to} className="mt-6 inline-flex rounded-full bg-purple px-6 py-3.5 text-[15px] font-medium text-white">{cta.label} →</Link>
       </div>
     </section>
@@ -284,7 +281,7 @@ function BlueprintStatic() {
 export default function Blueprint(): ReactNode {
   const root = useRef<HTMLDivElement>(null)
   const stage = useRef<HTMLDivElement>(null)
-  const { scrollYProgress: p } = useScroll({ target: root, offset: ['start start', 'end end'] })
+  const { scrollYProgress: p } = useScroll({ target: root, offset: ['start start', 'end end'] }) // the hand-off dot lands as it pins; the build starts from it
   const still = !!useReducedMotion()
   const narrow = useNarrow()
   G = narrow ? PHONE : DESK
@@ -292,9 +289,12 @@ export default function Blueprint(): ReactNode {
 
   // perspective: the blueprint starts laid back and settles flat as it completes
   const gridO = useTransform(p, (v) => lerp(0.35, 0.7, win(v, 0, 0.3)))
-  const axes = useW(p, 0, 0.07)
+  // the pen: the bead that fell in from the stage path draws the axis down to the centre, then the cross opens outward
+  const down = useW(p, 0, 0.05), open = useW(p, 0.045, 0.1)
+  const vLen = useTransform([down, open] as MotionValue<number>[], ([a, b]: number[]) => 0.5 * a + 0.5 * b)
   const axesO = useTransform(p, (v) => 0.5 - 0.3 * win(v, 0.1, 0.3))
-  const dotO = useTransform(p, (v) => 1 - win(v, 0.08, 0.16))
+  const beadY = useTransform(down, (v) => lerp(Y(3), cyv(), v))
+  const dotO = useTransform(p, (v) => 1 - win(v, 0.07, 0.11))
   const coreS = useTransform(p, (v) => lerp(0.05, 1, win(v, 0.08, 0.22)) * (1 + 0.06 * Math.sin(Math.PI * win(v, 0.8, 0.9))))
   const coreO = useTransform(p, (v) => win(v, 0.08, 0.14))
   const ctaO = useW(p, 0.8, 0.88), ctaY = useTransform(ctaO, (v) => (1 - v) * 14)
@@ -308,17 +308,14 @@ export default function Blueprint(): ReactNode {
 
   return (
     <div ref={root} style={{ height: narrow ? '640vh' : '860vh' }} data-no-dot>
-      <div className="sticky top-0 flex h-[100svh] flex-col overflow-hidden bg-ink px-6 pb-20 pt-24 md:grid md:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] md:items-center md:gap-8 md:px-[max(2rem,calc(50%-40rem))] md:pt-20">
+      <div className="sticky top-0 flex h-[100svh] flex-col overflow-hidden bg-pale px-6 pb-20 pt-24 md:grid md:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] md:items-center md:gap-8 md:px-[max(2rem,calc(50%-40rem))] md:pt-20">
         {/* the story, told in the left column (never over the drawing) */}
         <div className="relative z-30 shrink-0">
-          <p className="eyebrow mb-3 !text-white/50">The GCC blueprint</p>
+          <p className="eyebrow mb-3">Six capabilities</p>
           <div className="relative h-[6.6rem] md:h-[14rem]">
-            <Caption p={p} a={-0.1} b={0.09} t="Strategy. Setup. Operate." s="" />
-            <Caption p={p} a={0.09} b={0.22} t="Strategy." s={stages[0].body} />
-            <Caption p={p} a={0.22} b={0.58} t="Setup." s={stages[1].body} />
-            <Caption p={p} a={0.58} b={0.8} t="Operate." s={stages[2].body} />
+            <Caption p={p} a={-0.1} b={0.8} t="Six capabilities run across all three stages." s="" />
             <motion.div style={{ opacity: ctaO, y: ctaY, pointerEvents: ctaLive }} className="absolute inset-x-0 top-0 z-10">
-              <h2 className="text-[clamp(1.3rem,2.2vw,2rem)] font-normal leading-[1.12] !text-white">One partner who owns it all, <span className="text-[#cdb8ff]">from first decision to scale.</span></h2>
+              <h2 className="text-[clamp(1.3rem,2.2vw,2rem)] font-normal leading-[1.12] !text-deep">One partner who owns it all, <span className="text-purple">from first decision to scale.</span></h2>
               <div className="mt-3 md:mt-5"><Magnetic><Link to={cta.to} className="group inline-flex items-center gap-2 rounded-full bg-[#ffd166] px-5 py-3 text-[14px] font-semibold text-ink md:px-6 md:py-3.5 md:text-[15px]">{cta.label} <span aria-hidden className="transition-transform duration-300 group-hover:translate-x-1">→</span></Link></Magnetic></div>
             </motion.div>
           </div>
@@ -326,12 +323,14 @@ export default function Blueprint(): ReactNode {
         </div>
 
         <div className="flex min-h-0 flex-1 items-center justify-center md:h-full">
-        <motion.div ref={stage} style={{ aspectRatio: `100 / ${G.H}` }} className={`bp relative [container-type:inline-size] ${narrow ? 'w-[min(94vw,calc((100svh-27rem)*1.03))]' : 'w-[min(100%,calc((100svh-9.5rem)*1.6))]'}`}>
-          <motion.div aria-hidden style={{ opacity: gridO, backgroundImage: 'linear-gradient(rgb(255 255 255 / .06) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255 / .06) 1px, transparent 1px)', backgroundSize: '3.125cqw 3.125cqw', maskImage: 'radial-gradient(ellipse at center, black 40%, transparent 80%)' }} className="absolute -inset-[10%]" />
+        <motion.div ref={stage} data-bp-stage style={{ aspectRatio: `100 / ${G.H}` }} className={`bp relative [container-type:inline-size] ${narrow ? 'w-[min(94vw,calc((100svh-27rem)*1.03))]' : 'w-[min(100%,calc((100svh-9.5rem)*1.6))]'}`}>
+          <motion.div aria-hidden style={{ opacity: gridO, backgroundImage: 'linear-gradient(rgb(59 31 112 / .07) 1px, transparent 1px), linear-gradient(90deg, rgb(59 31 112 / .07) 1px, transparent 1px)', backgroundSize: '3.125cqw 3.125cqw', maskImage: 'radial-gradient(ellipse at center, black 40%, transparent 80%)' }} className="absolute -inset-[10%]" />
           <svg aria-hidden viewBox={`0 0 100 ${G.H}`} className="absolute inset-0 h-full w-full overflow-visible">
-            <motion.path d={`M6 ${cyv()} H94`} stroke="#fff" strokeWidth=".1" strokeDasharray="1 1.2" style={{ pathLength: axes, opacity: axesO }} fill="none" />
-            <motion.path d={`M50 ${Y(3)} V${Y(59)}`} stroke="#fff" strokeWidth=".1" strokeDasharray="1 1.2" style={{ pathLength: axes, opacity: axesO }} fill="none" />
-            <motion.circle cx={CX} cy={cyv()} r={0.8 * k} fill="#fff" style={{ opacity: dotO }} className="pulse" />
+            <defs><radialGradient id="bp-bead" cx=".5" cy=".5" r=".5" fx=".34" fy=".3"><stop offset="0" stopColor="#fffaf0" /><stop offset=".16" stopColor="#ffe9ad" /><stop offset=".45" stopColor="#ffd166" /><stop offset=".82" stopColor="#e3a52b" /><stop offset="1" stopColor="#b9801a" /></radialGradient></defs>
+            <motion.path d={`M${CX} ${cyv()} H6`} stroke="#3b1f70" strokeWidth=".1" strokeDasharray="1 1.2" style={{ pathLength: open, opacity: axesO }} fill="none" />
+            <motion.path d={`M${CX} ${cyv()} H94`} stroke="#3b1f70" strokeWidth=".1" strokeDasharray="1 1.2" style={{ pathLength: open, opacity: axesO }} fill="none" />
+            <motion.path d={`M50 ${Y(3)} V${Y(59)}`} stroke="#3b1f70" strokeWidth=".14" strokeDasharray="1 1.2" style={{ pathLength: vLen, opacity: axesO }} fill="none" />
+            <g style={{ opacity: 'var(--bp-dot, 1)' }}><motion.circle cx={CX} cy={beadY} r={0.55 * k} fill="url(#bp-bead)" style={{ opacity: dotO }} /></g>
             <Structure p={p} />
           </svg>
 

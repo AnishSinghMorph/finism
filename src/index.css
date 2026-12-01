@@ -74,3 +74,14 @@ html.lenis, html.lenis body { height: auto; }
 /* The site's own cursor (see CustomCursor): hide the system one, but keep it over text fields. */
 html.custom-cursor, html.custom-cursor * { cursor: none !important; }
 html.custom-cursor input, html.custom-cursor textarea, html.custom-cursor select { cursor: auto !important; }
+
+/* loading placeholders: a soft sweep shown behind an image (or where a 3D scene will appear) until it is ready.
+   Images carry the class and drop it on load (see components/shimmer.ts), so the animation never runs after load. */
+.shimmer, .shimmer-dark { background-size: 220% 100%; animation: shimmer 1.5s linear infinite; }
+.shimmer { background-image: linear-gradient(100deg, #e9e2f7 30%, #f7f4fd 50%, #e9e2f7 70%); }
+.shimmer-dark { background-image: linear-gradient(100deg, rgb(255 255 255 / .05) 30%, rgb(255 255 255 / .14) 50%, rgb(255 255 255 / .05) 70%); }
+@keyframes shimmer { from { background-position: 120% 0; } to { background-position: -120% 0; } }
+@media (prefers-reduced-motion: reduce) { .shimmer, .shimmer-dark { animation: none; } }
+
+/* the gold bead that carries the Solutions story (path -> hand-off -> blueprint): small, glossy, lit from top-left */
+.bead { border-radius: 9999px; background: radial-gradient(circle at 34% 30%, #fffaf0 0, #ffe9ad 16%, #ffd166 45%, #e3a52b 82%, #b9801a 100%); box-shadow: 0 3px 8px rgba(120, 76, 0, .35), 0 0 0 4px rgba(255, 209, 102, .14); }
