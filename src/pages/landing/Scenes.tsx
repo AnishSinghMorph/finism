@@ -317,10 +317,5 @@ export function FooterFx() {
     </>
   )
 }
-export function WordmarkSheen({ src }: { src: string }) {
-  return (
-    <motion.div aria-hidden className="pointer-events-none absolute inset-0"
-      style={{ WebkitMaskImage: `url("${src}")`, maskImage: `url("${src}")`, WebkitMaskRepeat: "no-repeat", maskRepeat: "no-repeat", WebkitMaskSize: '100% 100%', maskSize: '100% 100%', backgroundImage: 'linear-gradient(105deg, transparent 35%, rgba(255,209,102,.9) 48%, rgba(255,255,255,.95) 50%, rgba(169,141,221,.9) 52%, transparent 65%)', backgroundSize: '300% 100%' }}
-      animate={rich ? { backgroundPosition: ['120% 0', '-20% 0'] } : undefined} transition={{ duration: 2.6, repeat: Infinity, repeatDelay: 4.5, ease: [0.45, 0, 0.2, 1] }} />
-  )
-}
+import { WordmarkSheen } from './brand'
+export { WordmarkSheen }

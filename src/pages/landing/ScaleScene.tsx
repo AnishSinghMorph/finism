@@ -150,6 +150,9 @@ export default function ScaleScene({ P }: { P: MotionValue<number> }) {
     useJ(P, (p) => win(T(p), 0.62, 0.74), 0),
   ]
   const closing = useJ(P, (p) => win(T(p), 0.84, 0.96), 1)
+  // stays hidden while Why India is held on screen (it would peek in below it), then fades up as it scrolls in
+  const indiaEnd = holdStart(K - 1) + HOLDS[K - 1].len
+  const show = useJ(P, (p) => win(p, indiaEnd - 40, indiaEnd + 220), 1)
   const closingY = useTransform(closing, (v) => `${(1 - v) * 18 * view.u}px`)
   const closingBlur = useTransform(closing, (v) => `blur(${(1 - v) * 6}px)`)
 
@@ -169,7 +172,7 @@ export default function ScaleScene({ P }: { P: MotionValue<number> }) {
   }, [])
 
   return (
-    <>
+    <motion.div className="pointer-events-none absolute inset-0 z-[45]" style={{ opacity: show }}>
       <A x={200} y={5100} w={1115} reveal>
         <h2 className="!font-sans font-medium !tracking-normal" style={{ fontSize: fs(50, 30), lineHeight: 'normal' }}>
           <span className="!text-white">Enterprise-grade delivery, sized </span><span className="!text-purple">to your scale</span>
@@ -213,6 +216,6 @@ export default function ScaleScene({ P }: { P: MotionValue<number> }) {
           <span className="rounded-full bg-[#ffd166]" style={{ width: u(9), height: u(9) }} />Start from your situation, not your label.
         </p>
       </A>
-    </>
+    </motion.div>
   )
 }

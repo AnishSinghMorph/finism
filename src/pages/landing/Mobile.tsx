@@ -21,9 +21,16 @@ const bandPos = ['50% 78%', '50% 60%', '50% 50%', '50% 50%', '50% 62%']
 const bands = [IMG.bandTalent, IMG.bandBusiness, IMG.bandControl, IMG.bandIntegration, IMG.bandSuccess]
 
 const m = (n: number) => `calc(var(--m) * ${n})`
+// hero canvas: phones a 390-unit portrait canvas (max 640px wide); tablets (>=768px) a wider 768-unit canvas (max 1032px)
+// with the buttons side by side and the tags spread along a bigger sphere's rim. The travelling sphere reads the same numbers.
+const PHONE = { base: 390, cap: 640, H: 800, cy: 488, r: 232, h1: [18, 116, 37], p: [24, 272, 15.5], btn: [24, 424], btnF: 15.5, tagF: 13,
+  tags: [[100, 612, -6], [286, 628, -2], [140, 694, 5], [300, 752, 7]] }
+const TABLET = { base: 768, cap: 1032, H: 1040, cy: 700, r: 340, h1: [90, 140, 56], p: [140, 372, 19], btn: [0, 526], btnF: 17, tagF: 15,
+  tags: [[205, 858, -6], [565, 846, -3], [300, 948, 5], [585, 975, 7]] }
+const heroGeo = () => (window.innerWidth >= 768 ? TABLET : PHONE)
 function HeroBtn({ to, label, cls, arrow }: { to: string; label: string; cls: string; arrow: string }) {
   return (
-    <Link to={to} className={`flex items-center justify-center rounded-full font-body font-semibold ${cls}`} style={{ height: 'max(48px, calc(var(--m) * 50))', fontSize: m(15.5), gap: m(9) }}>
+    <Link to={to} className={`flex items-center justify-center rounded-full font-body font-semibold ${cls}`} style={{ height: 'max(48px, calc(var(--m) * 50))', fontSize: m(heroGeo().btnF), gap: m(9), paddingLeft: m(30), paddingRight: m(30) }}>
       {label}<img alt="" src={arrow} style={{ width: m(16), height: m(16) }} />
     </Link>
   )
@@ -36,7 +43,7 @@ function Tag({ i, x, y, rot, text, dot, fade }: { i: number; x: number; y: numbe
       initial={rich ? { scale: 0.94 } : false} animate={rich ? { scale: 1, y: [0, -6, 0] } : undefined}
       transition={{ scale: { delay: 0.6 + i * 0.12, duration: 1.1, ease: [0.22, 1, 0.36, 1] }, y: { duration: 4.6 + i * 0.6, repeat: Infinity, ease: 'easeInOut', delay: 1.4 + i * 0.3 } }}>
       <motion.span className={`${glass} inline-flex items-center whitespace-nowrap rounded-full font-body text-white`}
-        style={{ rotate: rot, fontSize: m(13), gap: m(7), paddingLeft: m(13), paddingRight: m(13), height: m(34), boxShadow: '0 7px 16px rgba(0,0,0,.1)' }}
+        style={{ rotate: rot, fontSize: m(heroGeo().tagF), gap: m(7), paddingLeft: m(13), paddingRight: m(13), height: m(34), boxShadow: '0 7px 16px rgba(0,0,0,.1)' }}
         initial={rich ? { opacity: 0 } : false} animate={{ opacity: 1 }} transition={{ delay: 0.6 + i * 0.12, duration: 1.1, ease: [0.22, 1, 0.36, 1] }}>
         <img alt="" src={dot} style={{ width: m(6), height: m(6) }} />{text}
       </motion.span>
@@ -53,7 +60,7 @@ function DeckScene() {
   const P = useTransform(scrollYProgress, (t) => (rich ? 1450 + t * 990 : 2240)) // desktop P: before card 1 fills -> stack collapsed
   const [k, setK] = useState(0.5)
   useEffect(() => {
-    const set = () => { const v = Math.min(window.innerWidth, 560) * 0.9 / 687; setK(v); view.u = v }
+    const set = () => { const v = Math.min(window.innerWidth, 760) * 0.9 / 687; setK(v); view.u = v }
     set(); window.addEventListener('resize', set); return () => window.removeEventListener('resize', set)
   }, [])
   const pinned = useTransform(scrollYProgress, (t) => (!rich || t > 0.002 ? 1 : 0))
@@ -70,7 +77,7 @@ function DeckScene() {
       if (!sec || !core) return
       const sy = window.scrollY, top = sec.offsetTop
       if (sy > top + 2) { if (tr.get().o) tr.set({ ...tr.get(), o: 0 }); return }
-      const mm = Math.min(window.innerWidth, 560) / 390, y0 = 488 * mm, r0 = 232 * mm
+      const G = heroGeo(), mm = Math.min(window.innerWidth, G.cap) / G.base, y0 = G.cy * mm, r0 = G.r * mm
       const c = core.getBoundingClientRect(), y1 = c.top + sy + c.height / 2, r1 = c.width / 2
       const e = rich ? Math.min(1, Math.max(0, sy / top)) : 1, ee = e * e * (3 - 2 * e)
       const yEnd = y1 - top, yStart = y0 - sy * (1 - ee) * 0.35
@@ -118,8 +125,8 @@ function QuestionsScene() {
   const ref = useRef<HTMLElement>(null)
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] })
   const [vw, setVw] = useState(390)
-  useEffect(() => { const f = () => setVw(Math.min(window.innerWidth, 560)); f(); window.addEventListener('resize', f); return () => window.removeEventListener('resize', f) }, [])
-  const cw = vw * 0.74, gap = 14
+  useEffect(() => { const f = () => setVw(Math.min(window.innerWidth, 880)); f(); window.addEventListener('resize', f); return () => window.removeEventListener('resize', f) }, [])
+  const cw = vw * 0.74, gap = 14 // vw is the column width (capped on tablets)
   const a = useTransform(scrollYProgress, (t) => { const v = Math.min(1, Math.max(0, (t - 0.06) / 0.88)) * 4; const k = Math.floor(Math.min(v, 3.999)), f = v - k; return k + (f < 0.25 ? 0 : f > 0.75 ? 1 : (f - 0.25) / 0.5) })
   const x = useTransform(a, (v) => (vw - cw) / 2 - v * (cw + gap))
   const [active, setActive] = useState(0)
@@ -129,12 +136,13 @@ function QuestionsScene() {
       <div className={rich ? 'sticky top-0 flex flex-col justify-center overflow-hidden' : 'py-16'} style={{ height: rich ? '100dvh' : 'auto', paddingTop: rich ? 72 : undefined }}>
         <h2 className="mx-auto max-w-md px-6 text-center !font-sans font-medium !tracking-normal" style={{ fontSize: 'clamp(26px, 7.4vw, 36px)', lineHeight: 1.18 }}><span className="!text-black">Why companies build a GCC, </span><span className="!text-deep">and what they must get right</span></h2>
         <p className="mx-auto mt-3 max-w-sm px-6 text-center font-body text-[15px] text-muted">Five questions every leadership team asks. We connect each to what happens at setup, stabilisation and scale.</p>
+        <div className="mx-auto w-full max-w-[880px]">
         <motion.div className="mt-7 flex items-center" style={{ x: rich ? x : 0, gap }}>
           {questions.map((q, i) => {
             const on = active === i
             return (
               <Link key={q.label} to={q.to} className="relative flex shrink-0 flex-col overflow-hidden rounded-[20px] bg-white transition-[transform,box-shadow,opacity] duration-500 ease-[cubic-bezier(.22,1,.36,1)]"
-                style={{ width: cw, height: 'min(52dvh, 460px)', transform: `scale(${on ? 1 : 0.92})`, opacity: on ? 1 : 0.6, boxShadow: on ? `${FIG_SHADOW}, 0 0 0 1.5px rgba(169,141,221,.8), 0 24px 54px rgba(109,63,192,.3)` : FIG_SHADOW }}>
+                style={{ width: cw, height: 'min(52dvh, 560px)', transform: `scale(${on ? 1 : 0.92})`, opacity: on ? 1 : 0.6, boxShadow: on ? `${FIG_SHADOW}, 0 0 0 1.5px rgba(169,141,221,.8), 0 24px 54px rgba(109,63,192,.3)` : FIG_SHADOW }}>
                 <div className="relative flex-1 p-6">
                   <p className="font-sans text-sm font-medium uppercase text-deep">{q.label}</p>
                   <p className="mt-3 font-body font-medium leading-[1.18] text-black" style={{ fontSize: 'clamp(22px, 6.6vw, 28px)' }}>{q.q}</p>
@@ -145,6 +153,7 @@ function QuestionsScene() {
             )
           })}
         </motion.div>
+        </div>
         <div className="mt-5 flex justify-center gap-1.5">
           {questions.map((q, i) => <span key={q.label} className="h-1.5 rounded-full transition-all duration-300" style={{ width: active === i ? 18 : 6, background: active === i ? '#6d3fc0' : '#c9bde6' }} />)}
         </div>
@@ -172,23 +181,23 @@ function JourneyM() {
   const c1 = card(e1), c2 = card(e2)
   return (
     <section ref={ref} className="relative bg-pale" style={{ height: rich ? '420vh' : 'auto' }}>
-      <div className={rich ? 'sticky top-0 flex flex-col overflow-hidden' : 'py-14'} style={{ height: rich ? '100dvh' : 'auto', paddingTop: rich ? 'max(78px, 9dvh)' : undefined }}>
+      <div className={`${rich ? 'sticky top-0 flex flex-col overflow-hidden sm:justify-center' : 'py-14'} px-[max(0px,calc((100%-880px)/2))]`} style={{ height: rich ? '100dvh' : 'auto', paddingTop: rich ? 'max(78px, 9dvh)' : undefined }}>
         <h2 className="px-5 text-center !font-sans font-medium !tracking-normal" style={{ fontSize: 'clamp(26px, 7.4vw, 36px)', lineHeight: 1.15 }}><span className="!text-black">Where are you on </span><span className="!text-deep">the journey?</span></h2>
         {/* stage cards */}
         <div className="mx-4 mt-4 grid grid-cols-2 gap-3">
           {[{ c: c1, i: 0, bg: 'rgba(109,63,192,.2)', to: '/plan-your-gcc/readiness-check', ink: 'text-black' }, { c: c2, i: 1, bg: 'rgba(255,209,102,.22)', to: '/plan-your-gcc/business-case', ink: 'text-deep' }].map(({ c, i, bg, to, ink }) => (
             <motion.div key={i} className="relative overflow-hidden rounded-[16px]" style={{ background: bg, opacity: c.opacity, filter: c.filter, minHeight: 'min(26dvh, 220px)' }}>
               <motion.div aria-hidden className="absolute left-0 top-0 w-[4px] bg-[#6d3fc0]" style={{ height: c.bar }} />
-              <Link to={to} className="block p-4">
-                <p className={`font-sans text-[20px] font-medium ${ink}`}>{journeyCopy[i].t}</p>
-                <p className={`mt-1.5 font-body text-[13px] leading-snug ${ink}`}>{journeyCopy[i].d}</p>
-                <p className="mt-3 inline-flex items-center gap-1.5 font-sans text-[13px] font-medium text-muted">{journeyCopy[i].link}<img alt="" src={IMG.arrowRightMuted} className="h-3.5 w-3.5" /></p>
+              <Link to={to} className="block p-4 sm:p-6">
+                <p className={`font-sans text-[20px] font-medium sm:text-[26px] ${ink}`}>{journeyCopy[i].t}</p>
+                <p className={`mt-1.5 font-body text-[13px] leading-snug sm:text-[16px] ${ink}`}>{journeyCopy[i].d}</p>
+                <p className="mt-3 inline-flex items-center gap-1.5 font-sans text-[13px] font-medium text-muted sm:text-[15px]">{journeyCopy[i].link}<img alt="" src={IMG.arrowRightMuted} className="h-3.5 w-3.5" /></p>
               </Link>
             </motion.div>
           ))}
         </div>
         {/* story panel */}
-        <Link to="/plan-your-gcc/strategy-session" className="relative mx-4 mt-3 block overflow-hidden rounded-[18px] border border-solid border-[#ffd166] bg-[#241640]" style={{ height: 'min(42dvh, 360px)' }}>
+        <Link to="/plan-your-gcc/strategy-session" className="relative mx-4 mt-3 block overflow-hidden rounded-[18px] border border-solid border-[#ffd166] bg-[#241640]" style={{ height: 'min(42dvh, max(360px, 60vw))' }}>
           <motion.img alt="" src={CH_IMG[0]} className="absolute inset-0 h-full w-full max-w-none object-cover" style={{ filter: ghost, scale: 1.08 }} />
           <motion.div aria-hidden className="absolute inset-0" style={{ opacity: blue, background: 'linear-gradient(rgba(59,31,112,.55), rgba(36,22,64,.55))' }}>
             <div className="absolute inset-0" style={{ backgroundImage: 'linear-gradient(rgba(205,184,255,.22) 1px, transparent 1px), linear-gradient(90deg, rgba(205,184,255,.22) 1px, transparent 1px)', backgroundSize: '22px 22px' }} />
@@ -252,7 +261,7 @@ function ScaleM() {
   const dummyP = useMotionValue(0)
   return (
     <section ref={ref} className="relative bg-ink" style={{ height: rich ? '380vh' : 'auto' }}>
-      <div className={rich ? 'sticky top-0 flex flex-col overflow-hidden px-6' : 'px-6 py-14'} style={{ height: rich ? '100dvh' : 'auto', paddingTop: rich ? 'max(84px, 10dvh)' : undefined }}>
+      <div className={rich ? 'sticky top-0 flex flex-col overflow-hidden sm:justify-center px-[max(24px,calc((100%-880px)/2))]' : 'px-[max(24px,calc((100%-880px)/2))] py-14'} style={{ height: rich ? '100dvh' : 'auto', paddingTop: rich ? 'max(84px, 10dvh)' : undefined }}>
         <h2 className="!font-sans font-medium !tracking-normal leading-[1.15]" style={{ fontSize: 'clamp(26px, 7.6vw, 34px)' }}><span className="!text-white">Enterprise-grade delivery, sized </span><span className="!text-purple">to your scale</span></h2>
         <div className="relative -mx-6 mt-2" style={{ height: 'min(46dvh, 100vw)' }}>
           {near && (
@@ -316,31 +325,33 @@ export default function Mobile() {
   const hp = useTransform(scrollY, (y) => (rich ? Math.min(1, y / (window.innerHeight * 0.9)) : 0))
   const sphY = useTransform(hp, (p) => `${p * 26}%`)
   const tagFade = useTransform(hp, (p) => 1 - Math.min(1, Math.max(0, (p - 0.06) * 4)))
+  const [G, setG] = useState(heroGeo)
+  useEffect(() => { const f = () => setG(heroGeo()); window.addEventListener('resize', f); return () => window.removeEventListener('resize', f) }, [])
+  const tab = G === TABLET
   return (
     <div className="landing overflow-x-clip bg-pale">
       {/* hero: the desktop hero on a 390-unit portrait canvas. The same sphere art (glow + sphere) at the desktop's
           proportions, the content-doc copy, both buttons, and the four glass tags straddling the sphere's rim. */}
-      <section className="relative overflow-x-clip bg-black" style={{ ['--m' as string]: 'calc(min(100vw, 560px) / 390)' }}>
-        <div className="relative mx-auto" style={{ width: 'min(100vw, 560px)', height: m(800) }}>
-          <motion.h1 className="absolute z-[47] text-center font-sans font-bold" style={{ left: m(18), right: m(18), top: m(116), fontSize: m(37), lineHeight: 1.1, letterSpacing: '-0.015em' }}
+      <section className="relative overflow-x-clip bg-black" style={{ ['--m' as string]: `calc(min(100vw, ${G.cap}px) / ${G.base})` }}>
+        <div className="relative mx-auto" style={{ width: `min(100vw, ${G.cap}px)`, height: m(G.H) }}>
+          <motion.h1 className="absolute z-[47] text-center font-sans font-bold" style={{ left: m(G.h1[0]), right: m(G.h1[0]), top: m(G.h1[1]), fontSize: m(G.h1[2]), lineHeight: 1.1, letterSpacing: '-0.015em' }}
             initial={rich ? { opacity: 0, y: 22 } : false} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}>
             <span className="bg-clip-text text-transparent" style={{ backgroundImage: 'linear-gradient(90deg, #d9cdf3 0%, #ffffff 50%, #ece6fa 100%)' }}>Build your Global Capability Centre, </span>
             <span className="bg-clip-text text-transparent" style={{ backgroundImage: 'linear-gradient(90deg, #b7a2e0 0%, #d6caf1 60%, #c4b2ea 100%)' }}>right the first time.</span>
           </motion.h1>
-          <motion.p className="absolute z-[47] text-center font-body text-white/90" style={{ left: m(24), right: m(24), top: m(272), fontSize: m(15.5), lineHeight: 1.5 }}
+          <motion.p className="absolute z-[47] text-center font-body text-white/90" style={{ left: m(G.p[0]), right: m(G.p[0]), top: m(G.p[1]), fontSize: m(G.p[2]), lineHeight: 1.5 }}
             initial={rich ? { opacity: 0, y: 18 } : false} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}>
             A launch is a milestone. A centre that keeps delivering business value is the outcome. Finism designs it around your operating objectives and stays accountable from first decision to scale.
           </motion.p>
-          <motion.div className="absolute z-[47] flex flex-col" style={{ left: m(24), right: m(24), top: m(424), gap: m(10) }}
+          <motion.div className={`absolute z-[47] flex ${tab ? 'flex-row justify-center' : 'flex-col'}`} style={{ left: m(G.btn[0]), right: m(G.btn[0]), top: m(G.btn[1]), gap: m(tab ? 14 : 10) }}
             initial={rich ? { opacity: 0, y: 18 } : false} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, delay: 0.45, ease: [0.22, 1, 0.36, 1] }}>
             <HeroBtn to="/plan-your-gcc/readiness-check" label="Plan a new GCC" cls="bg-white text-deep" arrow={IMG.arrowInk} />
             <HeroBtn to="/plan-your-gcc/strategy-session" label="Optimise an existing centre" cls="border border-solid border-white/45 bg-white/[.08] text-white" arrow={IMG.arrowWhite} />
           </motion.div>
           <motion.div className="pointer-events-none absolute inset-0 z-[47]" style={{ y: sphY }}>
-          <Tag i={0} x={100} y={612} rot={-6} text="Fragmented delivery" dot={IMG.chipDotA} fade={tagFade} />
-          <Tag i={1} x={286} y={628} rot={-2} text="Unclear accountability" dot={IMG.chipDotB} fade={tagFade} />
-          <Tag i={2} x={140} y={694} rot={5} text="Not delivering what was planned" dot={IMG.chipDotA} fade={tagFade} />
-          <Tag i={3} x={300} y={752} rot={7} text="Difficulty scaling" dot={IMG.chipDotB} fade={tagFade} />
+          {(['Fragmented delivery', 'Unclear accountability', 'Not delivering what was planned', 'Difficulty scaling'] as const).map((t, i) => (
+            <Tag key={t} i={i} x={G.tags[i][0]} y={G.tags[i][1]} rot={G.tags[i][2]} text={t} dot={i % 2 ? IMG.chipDotB : IMG.chipDotA} fade={tagFade} />
+          ))}
           </motion.div>
         </div>
         <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-[22%]" style={{ background: 'linear-gradient(180deg, transparent, #241640)' }} />
@@ -355,7 +366,7 @@ export default function Mobile() {
       <JourneyM />
 
       {/* why India + closing */}
-      <section className="relative bg-ink px-6 pb-12 pt-14" style={{ borderTopLeftRadius: 28, borderTopRightRadius: 28 }}>
+      <section className="relative bg-ink px-[max(24px,calc((100%-880px)/2))] pb-12 pt-14" style={{ borderTopLeftRadius: 28, borderTopRightRadius: 28 }}>
         <h2 className="!font-sans text-[34px] font-medium !tracking-normal !text-white">
           {'Why India?'.split('').map((ch, i) => (
             <span key={i} className="inline-block overflow-hidden align-bottom" style={{ paddingBottom: '0.08em' }}>
@@ -363,7 +374,7 @@ export default function Mobile() {
             </span>
           ))}
         </h2>
-        <div className="mx-auto mt-8 grid max-w-xl gap-4">
+        <div className="mt-8 grid gap-4 sm:grid-cols-2">
           <IndiaOpen i={0} className="aspect-[495/400] overflow-hidden bg-[#d9d9d9]">
             <motion.img alt="A person typing on a laptop" src={IMG.indiaPhoto} loading="lazy" className="h-full w-full object-cover" style={{ objectPosition: '70% 50%', transformOrigin: '60% 70%' }}
               initial={rich ? { scale: 1.2, filter: 'blur(8px)' } : false} whileInView={{ scale: 1.04, filter: 'blur(0px)' }} viewport={{ once: true, margin: '0px 0px -12% 0px' }} transition={{ duration: 1.6, delay: 0.25, ease: [0.22, 1, 0.36, 1] }} />
@@ -385,7 +396,7 @@ export default function Mobile() {
       <ScaleM />
       {/* closing + footer: the desktop closing block, stacked (gradient question, three CTAs, site map, wordmark with the
           rotating seal beside it, legal line), over the same drifting purple/gold glows */}
-      <section className="relative overflow-hidden bg-ink px-6 pb-8 pt-2">
+      <section className="relative overflow-hidden bg-ink px-[max(24px,calc((100%-880px)/2))] pb-8 pt-2">
         <div aria-hidden className="pointer-events-none absolute inset-0">
           <motion.div className="absolute rounded-full" style={{ left: '-30%', top: '8%', width: '120vw', height: '120vw', background: 'radial-gradient(circle closest-side, rgba(109,63,192,.5), rgba(109,63,192,0))' }} animate={rich ? { x: [0, 30, 0], y: [0, 20, 0] } : undefined} transition={{ duration: 16, repeat: Infinity, ease: 'easeInOut' }} />
           <motion.div className="absolute rounded-full" style={{ right: '-35%', bottom: '4%', width: '110vw', height: '110vw', background: 'radial-gradient(circle closest-side, rgba(169,141,221,.24), rgba(169,141,221,0))' }} animate={rich ? { x: [0, -24, 0], y: [0, -16, 0] } : undefined} transition={{ duration: 19, repeat: Infinity, ease: 'easeInOut' }} />
@@ -393,13 +404,13 @@ export default function Mobile() {
         </div>
         <div className="relative border-t border-white/15 pt-12">
           <motion.h2 {...rise} className="!font-sans font-medium !tracking-normal leading-[1.2]" style={{ fontSize: 'clamp(28px, 8vw, 36px)' }}><span className="bg-clip-text !text-transparent" style={{ backgroundImage: 'linear-gradient(90deg, #f9f8f5 0%, #f9f8f5 45%, #cdb8ff 80%, #ffd166 100%)' }}>Ready to build a centre that keeps delivering?</span></motion.h2>
-          <motion.div {...rise} className="mt-7 flex flex-col gap-3">
+          <motion.div {...rise} className="mt-7 flex flex-col gap-3 sm:flex-row">
             {[['/plan-your-gcc/readiness-check', 'Readiness Check', 'bg-[#ffd166] text-ink', IMG.arrowDark], ['/plan-your-gcc/business-case', 'Business Case', 'border border-solid border-white/70 text-white', IMG.arrowWhite], ['/plan-your-gcc/strategy-session', 'Strategy Session', 'border border-solid border-white/70 text-white', IMG.arrowWhite]].map(([to, l, c, a]) => (
-              <Link key={l} to={to} className={`flex h-12 items-center justify-center gap-2 rounded-full font-body text-[15px] font-semibold ${c}`}>{l}<img alt="" src={a} className="h-4 w-4" /></Link>
+              <Link key={l} to={to} className={`flex h-12 items-center justify-center gap-2 rounded-full sm:flex-1 font-body text-[15px] font-semibold ${c}`}>{l}<img alt="" src={a} className="h-4 w-4" /></Link>
             ))}
           </motion.div>
         </div>
-        <div className="relative mt-14 grid grid-cols-2 gap-x-5 gap-y-8">
+        <div className="relative mt-14 grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-4">
           {SITEMAP.map((col) => (
             <div key={col.h}>
               <p className="font-sans text-[17px] font-medium uppercase text-muted">{col.h}</p>

@@ -24,18 +24,18 @@ const Y = (v: number) => v * G.sy
 const cyv = () => CY * G.sy
 
 type Key = 'talent' | 'workspace' | 'infrastructure' | 'operations' | 'consulting' | 'governance'
-type Mod = { k: Key; row: number; x: number; y: number; from: [number, number, number]; w: [number, number]; photo?: keyof typeof photos; big?: boolean; up?: boolean }
+type Mod = { k: Key; row: number; x: number; y: number; from: [number, number, number]; w: [number, number]; show: [number, number]; photo?: keyof typeof photos; big?: boolean; up?: boolean }
 const mods: Mod[] = [
-  { k: 'consulting', row: 4, x: 50, y: 54.5, from: [0, 16, 0.9], w: [0.1, 0.2], up: true },
-  { k: 'talent', row: 0, x: 50, y: 8, from: [0, -16, 0.9], w: [0.42, 0.5], photo: 'team' },
-  { k: 'workspace', row: 1, x: 22, y: 18, from: [0, 0, 1], w: [0.38, 0.52], photo: 'workspace', big: true },
-  { k: 'infrastructure', row: 2, x: 22, y: 45, from: [-26, 10, 0.9], w: [0.52, 0.6], photo: 'servers', up: true },
-  { k: 'operations', row: 3, x: 78, y: 18, from: [26, -8, 0.9], w: [0.6, 0.68], photo: 'operations' },
-  { k: 'governance', row: 5, x: 78, y: 45, from: [26, 12, 0.9], w: [0.68, 0.76], up: true },
+  { k: 'consulting', row: 4, x: 50, y: 54.5, from: [0, 16, 0.9], w: [0.1, 0.2], show: [0.2, 0.3], up: true },
+  { k: 'talent', row: 0, x: 50, y: 8, from: [0, -16, 0.9], w: [0.42, 0.5], show: [0.45, 0.515], photo: 'team' },
+  { k: 'workspace', row: 1, x: 22, y: 18, from: [0, 0, 1], w: [0.38, 0.52], show: [0.52, 0.585], photo: 'workspace', big: true },
+  { k: 'infrastructure', row: 2, x: 22, y: 45, from: [-26, 10, 0.9], w: [0.52, 0.6], show: [0.59, 0.655], photo: 'servers', up: true },
+  { k: 'operations', row: 3, x: 78, y: 18, from: [26, -8, 0.9], w: [0.6, 0.68], show: [0.66, 0.725], photo: 'operations' },
+  { k: 'governance', row: 5, x: 78, y: 45, from: [26, 12, 0.9], w: [0.68, 0.76], show: [0.73, 0.8], up: true },
 ]
 
 function layout(v: number, m: Mod) {
-  const c = win(v, 0.82, 0.92) // collapse
+  const c = 0 // the finished system stays assembled (no collapse)
   let x: number, y: number, s: number, o: number, b: number
   if (m.big) { // the workspace image arrives huge, then becomes its module: one object changing role
     const fade = win(v, m.w[0], m.w[0] + 0.03), travel = win(v, 0.44, m.w[1])
@@ -75,9 +75,10 @@ function Module({ m, p, stage }: { m: Mod; p: MotionValue<number>; stage: RefObj
   const x = useTransform(L, (l) => `${l.x}cqw`), y = useTransform(L, (l) => `${l.y}cqw`)
   const scale = useTransform(L, (l) => l.s), opacity = useTransform(L, (l) => l.o)
   const filter = useTransform(L, (l) => (l.b < 0.1 ? 'none' : `blur(${l.b.toFixed(1)}px)`))
-  const live = useTransform(p, (v) => (v > 0.76 && v < 0.84 ? 'auto' : 'none'))
+  const live = useTransform(p, (v) => (v > 0.76 ? 'auto' : 'none'))
   const wipe = useTransform(p, (v) => `inset(0 ${(1 - (m.big ? win(v, 0.385, 0.44) : win(v, m.w[0] + 0.02, m.w[1] + 0.03))) * 100}% 0 0)`) // the photograph is drawn into its plane
   const [name, strat, setup, oper] = matrix[m.row]
+  const big = G.k === 1
 
   const on = (el: HTMLElement | null, yes: boolean) => {
     if (!el || !stage.current) return
@@ -85,7 +86,7 @@ function Module({ m, p, stage }: { m: Mod; p: MotionValue<number>; stage: RefObj
   }
   return (
     <motion.div
-      style={{ x, y, scale, opacity, filter, left: `${m.x}cqw`, top: `${Y(m.y)}cqw`, zIndex: m.big ? 30 : 10, pointerEvents: live, width: `${18 * G.k}cqw` }}
+      style={{ x, y, scale, opacity, filter, left: `${m.x}cqw`, top: `${Y(m.y)}cqw`, zIndex: m.big ? 30 : 10, pointerEvents: live, width: `${(G.k > 1 ? 18 : 19) * G.k}cqw` }}
       className="absolute -translate-x-1/2 -translate-y-1/2"
     >
       <div
@@ -97,21 +98,21 @@ function Module({ m, p, stage }: { m: Mod; p: MotionValue<number>; stage: RefObj
       >
         {m.photo ? (
           <motion.div style={{ clipPath: wipe }} className="absolute inset-[-4%] [translate:calc(var(--px,0)*-.7cqw)_calc(var(--py,0)*-.5cqw)]">
-            <div className="h-full w-full [clip-path:polygon(5%_0,100%_0,95%_100%,0_100%)]"><Photo photo={m.photo} sizes="30vw" className="saturate-[.8]" /></div>
+            <div className="h-full w-full"><Photo photo={m.photo} sizes="30vw" className="saturate-[.8]" /></div>
           </motion.div>
         ) : <Glyph k={m.k} />}
         <div className="absolute inset-0 bg-gradient-to-t from-ink/85 via-deep/20 to-transparent" />
         <div aria-hidden className="absolute rounded-[.5cqw] border border-white/15" style={{ inset: `${0.8 * G.k}cqw` }} />
         <div className="absolute text-white" style={{ left: `${1.2 * G.k}cqw`, right: `${1.2 * G.k}cqw`, bottom: `${G.k}cqw` }}>
-          <span className="block tracking-[0.18em] text-white/60" style={{ fontSize: `${0.85 * G.k}cqw` }}>0{m.row + 1}</span>
-          <span className="block font-sans font-medium leading-tight" style={{ fontSize: `${1.5 * G.k}cqw` }}>{name}</span>
+          <span className="block tracking-[0.18em] text-white/60" style={{ fontSize: `max(10px, ${(big ? 1 : 0.85) * G.k}cqw)` }}>0{m.row + 1}</span>
+          <span className="block font-sans font-medium leading-tight" style={{ fontSize: `max(13px, ${(big ? 1.75 : 1.5) * G.k}cqw)` }}>{name}</span>
         </div>
       </div>
-      <div className={`bp-panel absolute left-0 z-40 w-full rounded-[.8cqw] border border-white/20 bg-ink/95 p-[1cqw] leading-snug text-white/85 ${m.up ? 'bottom-full mb-[.8cqw]' : 'top-full mt-[.8cqw]'}`} style={{ fontSize: `${1 * G.k * (G.k > 1 ? 1.3 : 1)}cqw`, padding: `${G.k}cqw` }}>
+      <motion.div className={`bp-panel absolute left-0 z-40 w-full rounded-[.8cqw] border border-white/20 bg-ink/95 p-[1cqw] leading-snug text-white/90 shadow-[0_1cqw_2cqw_-1cqw_rgb(0_0_0/.6)] ${m.up ? 'bottom-full mb-[.8cqw]' : 'top-full mt-[.8cqw]'}`} style={{ fontSize: `max(12px, ${(big ? 1.2 : 1.3) * G.k}cqw)`, padding: `${G.k}cqw`}}>
         {[['Strategy', strat], ['Setup', setup], ['Operate', oper]].map(([l, t]) => (
-          <p key={l} className="mb-[.5cqw] last:mb-0"><span className="mr-[.6cqw] uppercase tracking-[.14em] text-[#cdb8ff]" style={{ fontSize: `${0.85 * G.k}cqw` }}>{l}</span>{t}</p>
+          <p key={l} className="mb-[.5cqw] last:mb-0"><span className="mr-[.6cqw] uppercase tracking-[.14em] text-[#cdb8ff]" style={{ fontSize: `max(10px, ${(big ? 0.95 : 0.85) * G.k}cqw)` }}>{l}</span>{t}</p>
         ))}
-      </div>
+      </motion.div>
     </motion.div>
   )
 }
@@ -145,8 +146,9 @@ function TalentLink({ p, a, b }: { p: MotionValue<number>; a: number; b: number 
 }
 
 function Structure({ p }: { p: MotionValue<number> }) {
-  const c = useW(p, 0.84, 0.92)
-  const scale = useTransform(c, (v) => lerp(1, 0.22, v)), opacity = useTransform(c, (v) => 1 - v)
+  // the finished system: everything settles, then a pulse runs out from the core and every route lights once
+  const done = useW(p, 0.8, 0.9)
+  const scale = 1, opacity = 1
   const plate = useW(p, 0.08, 0.2)
   const plateS = useTransform(plate, (v) => lerp(0.6, 1, v))
   const planeA = useW(p, 0.38, 0.5), planeB = useW(p, 0.5, 0.62)
@@ -165,8 +167,8 @@ function Structure({ p }: { p: MotionValue<number> }) {
       <Draw p={p} a={0.22} b={0.32} d={`M91 ${Y(53)} V${Y(59)} H83`} op={0.7} sw={0.22} /><Draw p={p} a={0.23} b={0.33} d={`M17 ${Y(59)} H9 V${Y(53)}`} op={0.7} sw={0.22} />
       <Draw p={p} a={0.24} b={0.34} d={`M9 ${Y(9)} V${Y(53)}`} op={0.22} dash="1 1.2" /><Draw p={p} a={0.24} b={0.34} d={`M91 ${Y(9)} V${Y(53)}`} op={0.22} dash="1 1.2" />
       {/* workspace: architectural planes slide in and lock */}
-      <motion.polygon points={`6,${Y(22)} 36,${Y(22)} 32,${Y(42)} 2,${Y(42)}`} fill="rgb(255 255 255 / .04)" stroke="#fff" strokeOpacity=".2" strokeWidth=".12" style={{ x: planeAx, opacity: planeA }} data-for="workspace" />
-      <motion.polygon points={`30,${Y(50)} 70,${Y(50)} 74,${Y(56)} 26,${Y(56)}`} fill="rgb(255 255 255 / .04)" stroke="#fff" strokeOpacity=".2" strokeWidth=".12" style={{ y: planeBy, opacity: planeB }} />
+      <motion.polygon points={`4,${Y(22)} 34,${Y(22)} 34,${Y(42)} 4,${Y(42)}`} fill="rgb(255 255 255 / .04)" stroke="#fff" strokeOpacity=".2" strokeWidth=".12" style={{ x: planeAx, opacity: planeA }} data-for="workspace" />
+      <motion.polygon points={`28,${Y(50)} 72,${Y(50)} 72,${Y(56)} 28,${Y(56)}`} fill="rgb(255 255 255 / .04)" stroke="#fff" strokeOpacity=".2" strokeWidth=".12" style={{ y: planeBy, opacity: planeB }} />
       {/* talent: nodes arrive from beyond the edges and assemble */}
       <g data-for="talent">{talentLinks.map(([a, b]) => <TalentLink key={`${a}-${b}`} p={p} a={a} b={b} />)}{talentPts.map((_, i) => <TalentNode key={i} p={p} i={i} />)}</g>
       {/* infrastructure: routes draw themselves */}
@@ -179,26 +181,33 @@ function Structure({ p }: { p: MotionValue<number> }) {
         ))}
       </motion.g>
       {/* governance: a control ring closes around everything */}
-      <motion.ellipse cx={CX} cy={cyv()} rx="47" ry={29.5 * G.sy} fill="none" stroke="#a78bfa" strokeWidth=".22" style={{ pathLength: ring, opacity: useTransform(ring, (v) => (v > 0 ? 0.8 : 0)) }} data-for="governance" />
+      <motion.circle cx={CX} cy={cyv()} r={G.k > 1 ? 47 : 38} fill="none" stroke="#a78bfa" strokeWidth=".22" style={{ pathLength: ring, opacity: useTransform(ring, (v) => (v > 0 ? 0.8 : 0)) }} data-for="governance" />
       <motion.circle cx={CX} cy={cyv()} r={9.5 * G.k * 0.8} fill="none" stroke="#a78bfa" strokeWidth=".15" strokeDasharray="1 1" style={{ pathLength: ring, opacity: useTransform(ring, (v) => (v > 0 ? 0.7 : 0)) }} data-for="governance" />
-    </motion.g>
-  )
-}
-
-// the compact system the blueprint collapses into
-function Mini({ p }: { p: MotionValue<number> }) {
-  const o = useW(p, 0.88, 0.95)
-  const pts = [0, 1, 2, 3, 4, 5].map((i) => { const a = (i * 60 - 90) * Math.PI / 180; return [CX + Math.cos(a) * 9 * G.k * 0.75, Y(26) + Math.sin(a) * 5.6 * G.sy * 0.85] })
-  return (
-    <motion.g style={{ opacity: o }}>
-      <ellipse cx={CX} cy={Y(26)} rx={9 * G.k * 0.75} ry={5.6 * G.sy * 0.85} fill="none" stroke="#cdb8ff" strokeOpacity=".4" strokeWidth=".14" />
-      {pts.map(([x, y], i) => <g key={i}><line x1={CX} y1={Y(26)} x2={x} y2={y} stroke="#cdb8ff" strokeOpacity=".5" strokeWidth=".14" /><circle cx={x} cy={y} r=".9" fill="#F4F1FB" className="pulse" style={{ animationDelay: `${i * 0.8}s` }} /></g>)}
-      <circle cx={CX} cy={Y(26)} r={2 * G.k * 0.8} fill="#6D3FC0" />
+      {/* complete: one wave runs out from the core across the whole system, and the routes glow gold */}
+      <motion.circle cx={CX} cy={cyv()} fill="none" stroke="#ffd166" strokeWidth=".18" style={{ r: useTransform(done, (v) => 6 + ((G.k > 1 ? 47 : 38) - 6) * v), opacity: useTransform(done, (v) => (v > 0 && v < 1 ? 0.7 * (1 - v) : 0)) }} />
+      <motion.g style={{ opacity: useTransform(done, (v) => 0.9 * v) }}>
+        {mods.map((m) => <path key={m.k} d={routePath(m)} fill="none" stroke="#ffd166" strokeWidth=".2" className="[filter:drop-shadow(0_0_.5px_#ffd166)]" />)}
+      </motion.g>
     </motion.g>
   )
 }
 
 // ---------- text ----------
+// as each module lands, its details stay up for a beat in the story column (hover shows them on the drawing at the end)
+function Detail({ p, m }: { p: MotionValue<number>; m: Mod }) {
+  const o = useTransform(p, (v) => Math.min(win(v, m.show[0] - 0.015, m.show[0] + 0.01), 1 - win(v, m.show[1] - 0.015, m.show[1])))
+  const y = useTransform(o, (v) => (1 - v) * 10)
+  const [name, ...rest] = matrix[m.row]
+  return (
+    <motion.div style={{ opacity: o, y }} className="absolute inset-x-0 top-0 rounded-2xl border border-white/15 bg-white/[.05] p-3 backdrop-blur-sm md:p-4">
+      <p className="flex items-baseline gap-2 font-sans text-[15px] font-medium text-white md:text-[17px]"><span className="tabular-nums text-[11px] tracking-[.18em] text-[#ffd166]">0{m.row + 1}</span>{name}</p>
+      <dl className="mt-1.5 space-y-1 text-[12px] leading-snug md:mt-2 md:space-y-1.5 md:text-[13.5px]">
+        {['Strategy', 'Setup', 'Operate'].map((st, i) => <div key={st} className="flex gap-2"><dt className="w-[4.6rem] shrink-0 pt-px text-[10px] uppercase tracking-[.14em] text-[#cdb8ff] md:text-[11px]">{st}</dt><dd className="text-white/80">{rest[i]}</dd></div>)}
+      </dl>
+    </motion.div>
+  )
+}
+
 function Caption({ p, a, b, t, s }: { p: MotionValue<number>; a: number; b: number; t: string; s: string }) {
   const o = useTransform(p, (v) => Math.min(win(v, a, a + 0.04), 1 - win(v, b - 0.04, b)))
   const y = useTransform(p, (v) => (1 - win(v, a, a + 0.05)) * 12 - win(v, b - 0.04, b) * 8)
@@ -213,8 +222,8 @@ function Caption({ p, a, b, t, s }: { p: MotionValue<number>; a: number; b: numb
 function Rail({ p }: { p: MotionValue<number> }) {
   const prog = useW(p, 0.08, 0.76)
   const bar = useTransform(prog, (v) => v), dot = useTransform(prog, (v) => `${v * 100}cqw`)
-  const opacity = useTransform(p, (v) => 1 - win(v, 0.84, 0.9))
-  const marks = [['Strategy', 0.08, 0.22], ['Setup', 0.22, 0.58], ['Operate', 0.58, 0.82]] as const
+  const opacity = 1
+  const marks = [['Strategy', 0.08, 0.22], ['Setup', 0.22, 0.58], ['Operate', 0.58, 1.2]] as const
   return (
     <motion.div style={{ opacity }} aria-hidden className="absolute bottom-6 left-1/2 w-[min(80vw,40rem)] -translate-x-1/2 [container-type:inline-size]">
       <div className="relative h-px bg-white/20">
@@ -283,42 +292,45 @@ export default function Blueprint(): ReactNode {
   const k = G.k
 
   // perspective: the blueprint starts laid back and settles flat as it completes
-  const tilt = useTransform(p, (v) => lerp(14, 0, win(v, 0, 0.78)))
-  const lift = useTransform(p, (v) => `${lerp(3, 0, win(v, 0, 0.78)) * (narrow ? 0.5 : 1)}cqw`)
   const gridO = useTransform(p, (v) => lerp(0.35, 0.7, win(v, 0, 0.3)))
   const axes = useW(p, 0, 0.07)
-  const axesO = useTransform(p, (v) => (0.5 - 0.3 * win(v, 0.1, 0.3)) * (1 - win(v, 0.84, 0.92)))
+  const axesO = useTransform(p, (v) => 0.5 - 0.3 * win(v, 0.1, 0.3))
   const dotO = useTransform(p, (v) => 1 - win(v, 0.08, 0.16))
-  const coreS = useTransform(p, (v) => lerp(0.05, 1, win(v, 0.08, 0.22)) * (1 - 0.5 * win(v, 0.84, 0.92)))
-  const coreO = useTransform(p, (v) => win(v, 0.08, 0.14) * (1 - win(v, 0.86, 0.92)))
-  const ctaO = useW(p, 0.92, 0.99), ctaY = useTransform(ctaO, (v) => `${(1 - v) * 3}cqw`)
-  const ctaLive = useTransform(p, (v) => (v > 0.95 ? 'auto' : 'none'))
-  const final = useTransform(p, (v) => Math.min(win(v, 0.76, 0.8), 1 - win(v, 0.82, 0.86)))
-  const finalY = useTransform(final, (v) => `${(1 - v) * 1.2}cqw`)
+  const coreS = useTransform(p, (v) => lerp(0.05, 1, win(v, 0.08, 0.22)) * (1 + 0.06 * Math.sin(Math.PI * win(v, 0.8, 0.9))))
+  const coreO = useTransform(p, (v) => win(v, 0.08, 0.14))
+  const ctaO = useW(p, 0.8, 0.88), ctaY = useTransform(ctaO, (v) => (1 - v) * 14)
+  const ctaLive = useTransform(p, (v) => (v > 0.82 ? 'auto' : 'none'))
 
   if (still) return <BlueprintStatic />
 
   return (
     <div ref={root} style={{ height: narrow ? '640vh' : '860vh' }} data-no-dot>
-      <div className="sticky top-0 grid h-[100svh] place-items-end overflow-hidden bg-ink pb-16 [perspective:1800px]">
-        <div className="absolute left-6 top-20 z-30 h-28 w-[calc(100vw-3rem)] md:left-[max(1.5rem,calc(50%-34rem))] md:top-24 md:w-[min(34rem,42vw)]">
+      <div className="sticky top-0 flex h-[100svh] flex-col overflow-hidden bg-ink px-6 pb-20 pt-24 md:grid md:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] md:items-center md:gap-8 md:px-[max(2rem,calc(50%-40rem))] md:pt-20">
+        {/* the story, told in the left column (never over the drawing) */}
+        <div className="relative z-30 shrink-0">
           <p className="eyebrow mb-3 !text-white/50">The GCC blueprint</p>
-          <div className="relative">
+          <div className="relative h-[8.5rem] md:h-[13rem]">
             <Caption p={p} a={-0.1} b={0.09} t="An idea." s="A faint grid and one point. This is where every GCC starts." />
             <Caption p={p} a={0.09} b={0.22} t="Strategy." s={stages[0].body} />
             <Caption p={p} a={0.22} b={0.58} t="Setup." s={stages[1].body} />
-            <Caption p={p} a={0.58} b={0.76} t="Operate." s={stages[2].body} />
+            <Caption p={p} a={0.58} b={0.8} t="Operate." s={stages[2].body} />
+            <motion.div style={{ opacity: ctaO, y: ctaY, pointerEvents: ctaLive }} className="absolute inset-x-0 top-0 z-10">
+              <h2 className="text-[clamp(1.6rem,3vw,2.4rem)] font-normal leading-[1.1] !text-white">One partner who owns it all.</h2>
+              <p className="mt-2 max-w-md text-sm text-white/60">Strategy, setup and operations, built in order and run as one system. Ready to build?</p>
+              <div className="mt-5"><Magnetic><Link to={cta.to} className="group inline-flex items-center gap-2 rounded-full bg-[#ffd166] px-6 py-3.5 text-[15px] font-semibold text-ink">{cta.label} <span aria-hidden className="transition-transform duration-300 group-hover:translate-x-1">→</span></Link></Magnetic></div>
+            </motion.div>
           </div>
+          <div className="relative h-[7.2rem] md:mt-2 md:h-[10rem]">{mods.map((m) => <Detail key={m.k} p={p} m={m} />)}</div>
         </div>
 
-        <motion.div ref={stage} style={{ rotateX: tilt, y: lift, transformPerspective: 1800, aspectRatio: `100 / ${G.H}` }} className={`bp relative [container-type:inline-size] ${narrow ? 'mb-4 w-[94vw]' : 'mb-10 w-[min(86vw,calc((100svh-13rem)*1.6))]'}`}>
+        <div className="flex min-h-0 flex-1 items-center justify-center md:h-full">
+        <motion.div ref={stage} style={{ aspectRatio: `100 / ${G.H}` }} className={`bp relative [container-type:inline-size] ${narrow ? 'w-[min(94vw,calc((100svh-24rem)*0.84))]' : 'w-[min(100%,calc((100svh-9.5rem)*1.6))]'}`}>
           <motion.div aria-hidden style={{ opacity: gridO, backgroundImage: 'linear-gradient(rgb(255 255 255 / .06) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255 / .06) 1px, transparent 1px)', backgroundSize: '3.125cqw 3.125cqw', maskImage: 'radial-gradient(ellipse at center, black 40%, transparent 80%)' }} className="absolute -inset-[10%]" />
           <svg aria-hidden viewBox={`0 0 100 ${G.H}`} className="absolute inset-0 h-full w-full overflow-visible">
             <motion.path d={`M6 ${cyv()} H94`} stroke="#fff" strokeWidth=".1" strokeDasharray="1 1.2" style={{ pathLength: axes, opacity: axesO }} fill="none" />
             <motion.path d={`M50 ${Y(3)} V${Y(59)}`} stroke="#fff" strokeWidth=".1" strokeDasharray="1 1.2" style={{ pathLength: axes, opacity: axesO }} fill="none" />
             <motion.circle cx={CX} cy={cyv()} r={0.8 * k} fill="#fff" style={{ opacity: dotO }} className="pulse" />
             <Structure p={p} />
-            <Mini p={p} />
           </svg>
 
           <motion.div style={{ scale: coreS, opacity: coreO, width: `${13 * k}cqw`, height: `${9 * k}cqw`, borderRadius: `${1.4 * k}cqw` }} className="bp-core absolute left-1/2 top-1/2 z-20 grid -translate-x-1/2 -translate-y-1/2 place-items-center bg-purple text-white shadow-[0_0_0_.6cqw_rgb(109_63_192/.18)]">
@@ -326,14 +338,8 @@ export default function Blueprint(): ReactNode {
           </motion.div>
 
           {mods.map((m) => <Module key={m.k} m={m} p={p} stage={stage} />)}
-
-          <motion.p style={{ opacity: final, y: finalY, fontSize: `${2.4 * (k > 1 ? 1.7 : 1)}cqw` }} className="pointer-events-none absolute left-1/2 top-[60%] z-30 -translate-x-1/2 whitespace-nowrap rounded-full bg-ink/80 px-[2cqw] py-[.7cqw] font-sans text-white">One partner who owns it all.</motion.p>
-
-          <motion.div style={{ opacity: ctaO, y: ctaY, pointerEvents: ctaLive }} className="absolute left-1/2 top-[56%] z-30 w-max -translate-x-1/2 text-center">
-            <p className="font-sans font-normal leading-tight text-white" style={{ fontSize: `${3 * (k > 1 ? 1.8 : 1)}cqw` }}>Ready to build?</p>
-            <div className="mt-[1.6cqw]"><Magnetic><Link to={cta.to} className="group inline-flex items-center gap-2 rounded-full bg-purple px-6 py-3.5 text-[15px] font-medium text-white">{cta.label} <span aria-hidden className="transition-transform duration-300 group-hover:translate-x-1">→</span></Link></Magnetic></div>
-          </motion.div>
         </motion.div>
+        </div>
         <Rail p={p} />
       </div>
     </div>
