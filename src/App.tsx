@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useLayoutEffect } from 'react'
 import { Route, Routes, useLocation } from 'react-router-dom'
 import { motion } from 'motion/react'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import Nav from './components/Nav'
+import Nav, { DARK_PAGES } from './components/Nav'
 import Footer from './components/Footer'
 import CustomCursor from './components/CustomCursor'
 import { useSmoothScroll } from './components/useSmoothScroll'
@@ -55,8 +55,8 @@ export default function App() {
   useSmoothScroll()
   const location = useLocation()
   const wide = useWide()
-  // pages that carry their own orb skip the global one: the phone landing (OrbRider) and Solutions (the path orb)
-  const dot = rich && !(location.pathname === '/' && !wide) && location.pathname !== '/solutions/services'
+  // pages that carry their own orb skip the global one: the phone landing (OrbRider), the dark Solutions pages and Who We Help (its own orb motifs)
+  const dot = rich && !(location.pathname === '/' && !wide) && !DARK_PAGES.includes(location.pathname) && location.pathname !== '/solutions/who-we-help'
 
   useEffect(() => {
     if (!LANDING_ONLY) return

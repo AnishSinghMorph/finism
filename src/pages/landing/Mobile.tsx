@@ -287,10 +287,9 @@ function ScaleM() {
             </motion.div>
           ))}
         </div>
-        <div className="relative mt-2 h-[52px]">
-          {STAGES.map((st, i) => <motion.p key={st.t} className="absolute inset-x-0 top-0 font-body text-[15px] font-medium leading-snug text-white/85" style={{ opacity: e[i] }}>{st.d}</motion.p>)}
-        </div>
-        <motion.p className="mt-2 inline-flex items-center gap-2 font-sans text-[16px] font-medium text-[#ffd166]" style={{ opacity: closing }}><span className="h-2 w-2 rounded-full bg-[#ffd166]" />Start from your situation, not your label.</motion.p>
+        <motion.div className="mt-4" style={{ opacity: closing }}>
+          <Link to="/solutions/who-we-help" className="inline-flex items-center gap-2 font-sans text-[16px] font-medium text-[#ffd166]"><span className="h-2 w-2 rounded-full bg-[#ffd166]" />Who We Help <span aria-hidden>→</span></Link>
+        </motion.div>
       </div>
     </section>
   )

@@ -5,6 +5,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Canvas, useFrame } from '@react-three/fiber'
 import { Color, type Group, type InstancedMesh } from 'three'
+import { Link } from 'react-router-dom'
 import { motion, useTransform, type MotionValue } from 'motion/react'
 import { A, u, fs } from './u'
 import { HOLDS, holdStart, view, win } from './journey'
@@ -197,22 +198,11 @@ export default function ScaleScene({ P }: { P: MotionValue<number> }) {
           </motion.div>
         ))}
       </A>
-      <A x={236} y={5545} w={470} h={120}>
-        {STAGES.map((s, i) => (
-          <motion.p key={s.t} className="absolute inset-x-0 top-0 font-body font-medium text-white/85" style={{ fontSize: fs(22, 14), lineHeight: 1.4, opacity: e[i], y: useTransform(e[i], (v) => `${(1 - v) * 14 * view.u}px`) }}>
-            {s.d}
-          </motion.p>
-        ))}
-      </A>
-
-      {/* the point of it */}
-      <A x={200} y={5730} w={560} className="font-body font-medium text-muted" style={{ fontSize: fs(19, 13), lineHeight: 1.45 }}>
-        Enterprises, mid and small-scale companies and PE-backed portfolios get the same senior attention, and the flexibility to adapt as they grow.
-      </A>
-      <A x={200} y={5840} w={700} style={{ opacity: closing, y: closingY, filter: closingBlur }}>
-        <p className="inline-flex items-center whitespace-nowrap font-sans font-medium text-[#ffd166]" style={{ fontSize: fs(26, 17), gap: u(12) }}>
-          <span className="rounded-full bg-[#ffd166]" style={{ width: u(9), height: u(9) }} />Start from your situation, not your label.
-        </p>
+      <A x={200} y={5600} w={700} style={{ opacity: closing, y: closingY, filter: closingBlur }}>
+        {/* the landing shows the three scales only; the full story (risks, needs, your situation) is on Who We Help */}
+        <Link to="/solutions/who-we-help" className="group inline-flex items-center whitespace-nowrap font-sans font-medium text-[#ffd166]" style={{ fontSize: fs(26, 17), gap: u(12) }}>
+          <span className="rounded-full bg-[#ffd166]" style={{ width: u(9), height: u(9) }} />Who We Help<span aria-hidden className="transition-transform duration-300 group-hover:translate-x-1">→</span>
+        </Link>
       </A>
     </motion.div>
   )

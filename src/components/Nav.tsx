@@ -5,6 +5,9 @@ import Logo from './Logo'
 import logoNav from '../assets/landing/logo-nav.svg'
 import { cta, nav } from '../routes'
 
+// inner pages that open on the dark hero (see components/DarkHero)
+export const DARK_PAGES = ['/solutions/services', '/solutions/operating-models']
+
 export default function Nav() {
   const [scrolled, setScrolled] = useState(false)
   const [menu, setMenu] = useState(false)
@@ -15,7 +18,7 @@ export default function Nav() {
   const { pathname } = useLocation()
   const home = pathname === '/'
   // pages that open on a black hero: transparent nav, white type, gold button
-  const dark = home || pathname === '/solutions/services'
+  const dark = home || DARK_PAGES.includes(pathname)
   const light = dark && !scrolled
 
   useEffect(() => { setMenu(false); setDrop(null) }, [pathname])

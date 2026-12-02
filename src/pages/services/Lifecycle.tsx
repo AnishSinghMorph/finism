@@ -1,9 +1,8 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { motion, useMotionValueEvent, useScroll, useTransform } from 'motion/react'
 import { rich } from '../../components/rich'
 import { stages } from '../../content'
-import heroGrid from '../../assets/solutions/hero-grid.svg'
 import { A as IMG } from '../landing/assets'
 
 // Solutions (Figma "Solutions", node 143:2), told as one journey:
@@ -13,24 +12,10 @@ import { A as IMG } from '../landing/assets'
 // Performance rules: no CSS/SVG blur filters on anything large or anything that changes while scrolling; scroll work
 // is transforms, opacity and SVG attributes only.
 
+export { DarkBlock } from '../../components/DarkHero'
+
 const ease = [0.22, 1, 0.36, 1] as const
 const enter = (d: number) => (rich ? { initial: { opacity: 0, y: 26 }, animate: { opacity: 1, y: 0 }, transition: { duration: 1, delay: d, ease } } : {})
-
-// the block: background and the glow/grid live here (not in the hero), so nothing clips them into a hard edge.
-// The glow is a plain radial gradient (the design's blurred 2283px circle, centre far above the page): cheap to paint.
-export function DarkBlock({ children }: { children: ReactNode }) {
-  return (
-    <div className="relative overflow-clip rounded-b-[40px] bg-[#241640]">
-      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0" style={{ height: 'max(70vw, 980px)', background: 'linear-gradient(180deg, #000 0%, #000 62%, #100a1d 71%, #180f2b 81%, rgba(31,19,56,.84) 88%, rgba(36,22,64,0) 100%)' }} />
-      <motion.div aria-hidden className="pointer-events-none absolute left-1/2 rounded-full"
-        style={{ width: 'max(170vw, 1400px)', aspectRatio: '1', top: 'calc(max(170vw, 1400px) * -0.71)', x: '-50%', background: 'radial-gradient(closest-side, #5b3899 0%, #5b3899 50%, rgba(91,56,153,.82) 62%, rgba(75,45,128,.45) 78%, rgba(59,31,112,.12) 90%, rgba(59,31,112,0) 100%)' }}
-        initial={rich ? { opacity: 0, y: '-8%' } : false} animate={{ opacity: 1, y: '0%' }} transition={{ duration: 1.8, ease }} />
-      <motion.img aria-hidden alt="" src={heroGrid} className="pointer-events-none absolute left-1/2 top-[1.8vw] w-[77.5vw] min-w-[700px] max-w-none -translate-x-1/2 [mask-image:radial-gradient(ellipse_62%_75%_at_50%_28%,#000_25%,transparent_78%)]"
-        initial={rich ? { opacity: 0 } : false} animate={{ opacity: 0.75 }} transition={{ duration: 1.6, delay: 0.3, ease }} />
-      <div className="relative">{children}</div>
-    </div>
-  )
-}
 
 export function SolutionsHero() {
   return (
