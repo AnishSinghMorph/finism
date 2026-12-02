@@ -120,7 +120,7 @@ function PhoneCard({ r }: { r: number }) {
   const [seen, setSeen] = useState(!rich)
   useMotionValueEvent(t, 'change', (v) => { if (v > 0.6) setSeen(true) })
   return (
-    <div ref={ref} className={`sticky overflow-hidden rounded-[22px] bg-white [container-type:inline-size] ${SHADOW}`} style={{ top: `calc(5.5rem + ${r * 12}px)` }}>
+    <div ref={ref} className={`sticky overflow-hidden rounded-[22px] bg-white [container-type:inline-size] ${SHADOW}`} style={{ top: `calc(7rem + ${r * 12}px)` }}>
       <div className="relative aspect-[16/10] overflow-hidden bg-[#241640]">
         <Layer src={IMGS[r]} open={open} />
         <Orb id={r === 0} />
