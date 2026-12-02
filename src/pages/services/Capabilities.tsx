@@ -1,10 +1,13 @@
 import { useRef, useState } from 'react'
 import { AnimatePresence, motion, useMotionValueEvent, useScroll, useTransform, type MotionValue } from 'motion/react'
 import { rich } from '../../components/rich'
-import { photos } from '../../components/Photo'
 import { matrix, stages } from '../../content'
 import talentImg from '../../assets/solutions/cap-talent.jpg'
-import consultingImg from '../../assets/landing/journey-photo.jpg'
+import workspaceImg from '../../assets/solutions/cap-workspace.jpg'
+import infrastructureImg from '../../assets/solutions/cap-infrastructure.jpg'
+import operationsImg from '../../assets/solutions/cap-operations.jpg'
+import consultingImg from '../../assets/solutions/cap-consulting.jpg'
+import governanceImg from '../../assets/solutions/cap-governance.jpg'
 
 // "Six capabilities run across all three stages" (Figma "Solutions", node 254:205): one card per capability, a black and
 // white photograph on the left with the purple orb in its corner, the purple panel on the right (number, name, what it
@@ -15,8 +18,8 @@ import consultingImg from '../../assets/landing/journey-photo.jpg'
 // Scroll work is clip-path, transform and opacity only.
 
 const ease = [0.22, 1, 0.36, 1] as const
-const unsplash = (k: keyof typeof photos) => `https://images.unsplash.com/photo-${photos[k].id}?auto=format&fit=crop&w=1200&q=68`
-const IMGS = [talentImg, unsplash('workspace'), unsplash('servers'), unsplash('operations'), consultingImg, unsplash('towers')] // matrix row order
+// the design's photographs (Figma 274:252-257), in matrix row order
+const IMGS = [talentImg, workspaceImg, infrastructureImg, operationsImg, consultingImg, governanceImg]
 const N = matrix.length
 const ORB = '7.86% 8.65%' // the orb's centre on the photograph (design: 61px circle at 32, 37 of 795 x 912)
 const stageName = (c: number) => stages[c].title
@@ -37,7 +40,7 @@ const Rise = ({ children, d = 0, className = '', style }: { children: React.Reac
 )
 
 // the panel's words for capability r
-function Panel({ r, k }: { r: number; k?: number }) {
+function Panel({ r }: { r: number }) {
   const [name, ...cells] = matrix[r]
   return (
     <div className="flex h-full flex-col">
@@ -52,12 +55,6 @@ function Panel({ r, k }: { r: number; k?: number }) {
           </div>
         ))}
       </div>
-      {k !== undefined && (
-        <div className="mt-[max(20px,2.6cqw)] flex items-center gap-3" aria-hidden>
-          <span className="font-body text-[12px] font-semibold tabular-nums tracking-[.18em] text-white/60">0{k + 1} / 0{N}</span>
-          <span className="flex flex-1 gap-1.5">{matrix.map((_, j) => <span key={j} className={`h-[3px] flex-1 rounded-full transition-colors duration-500 ${j <= k ? 'bg-[#ffd166]' : 'bg-white/20'}`} />)}</span>
-        </div>
-      )}
     </div>
   )
 }
@@ -105,7 +102,7 @@ function Deck() {
             {/* old and new words cross at once (no waiting), so the words keep time with the photograph */}
             <div className="relative h-full">
               <AnimatePresence initial={false}>
-                <motion.div key={k} className="absolute inset-0" exit={{ opacity: 1 }} transition={{ duration: 0.25 }}><Panel r={k} k={k} /></motion.div>
+                <motion.div key={k} className="absolute inset-0" exit={{ opacity: 1 }} transition={{ duration: 0.25 }}><Panel r={k} /></motion.div>
               </AnimatePresence>
             </div>
           </div>

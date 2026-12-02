@@ -60,9 +60,6 @@ html.lenis, html.lenis body { height: auto; }
 .no-scrollbar { scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 
-/* The site's own cursor (see CustomCursor): hide the system one, but keep it over text fields. */
-html.custom-cursor, html.custom-cursor * { cursor: none !important; }
-html.custom-cursor input, html.custom-cursor textarea, html.custom-cursor select { cursor: auto !important; }
 
 /* loading placeholders: a soft sweep shown behind an image (or where a 3D scene will appear) until it is ready.
    Images carry the class and drop it on load (see components/shimmer.ts), so the animation never runs after load. */
