@@ -23,9 +23,11 @@ export function SolutionsHero() {
   return (
     <section className="relative px-6 pb-20 pt-36 text-center lg:flex lg:min-h-[36.46vw] lg:flex-col lg:items-center lg:pb-0 lg:pt-[13.5vw]">
       <h1 className="mx-auto max-w-[760px] !font-sans font-bold !tracking-normal !text-white" style={{ fontSize: 'clamp(40px, 3.9vw, 75px)', lineHeight: 1.14 }}>
-        {['Finism', 'across', 'the'].map((w, i) => <motion.span key={w} className="inline-block" {...enter(0.25 + i * 0.07)}>{w}&nbsp;</motion.span>)}
+        {/* normal spaces between the words (not non-breaking ones inside them), so a line never keeps a trailing space and stays centred */}
+        {['Finism', 'across', 'the'].map((w, i) => <span key={w}>{i > 0 && ' '}<motion.span className="inline-block" {...enter(0.25 + i * 0.07)}>{w}</motion.span></span>)}
         <br />
-        {['whole', 'GCC'].map((w, i) => <motion.span key={w} className="inline-block" {...enter(0.46 + i * 0.07)}>{w}&nbsp;</motion.span>)}
+        {['whole', 'GCC'].map((w, i) => <span key={w}>{i > 0 && ' '}<motion.span className="inline-block" {...enter(0.46 + i * 0.07)}>{w}</motion.span></span>)}
+        {' '}
         <motion.span className="inline-block bg-clip-text text-transparent" {...enter(0.62)}
           style={{ backgroundImage: 'linear-gradient(100deg, #fff 0%, #e3d8ff 22%, #a98ddd 55%, #6d3fc0 100%)' }}>lifecycle</motion.span>
       </h1>

@@ -71,27 +71,27 @@ export default function ControlScene() {
 
   return (
     <section ref={ref} className="relative bg-pale" style={{ height: rich ? '340vh' : 'auto' }}>
-      <div className={`${rich ? 'sticky top-0 h-[100svh]' : 'py-16'} grid content-center gap-10 px-6 pb-8 pt-24 lg:grid-cols-[546fr_600fr] lg:items-center lg:gap-[62px] lg:px-[max(3rem,calc(50%-604px))]`}>
+      <div className={`${rich ? 'sticky top-0 h-[100svh]' : 'py-16'} grid content-center gap-7 px-6 pb-8 pt-24 lg:grid-cols-[546fr_600fr] lg:items-center lg:gap-[62px] lg:px-[max(3rem,calc(50%-604px))]`}>
         {/* the model (design: bars, then the name at 50px, how it works, best for) */}
-        <div className="relative order-2 min-h-[15rem] lg:order-1 lg:min-h-[17rem]">
+        <div className="relative min-h-[14rem] lg:min-h-[17rem]">
           <div className="flex gap-1" aria-hidden>
             {ORDER.map((x, i) => <span key={x.name} className={`h-1 max-w-[106px] flex-1 rounded-full transition-colors duration-500 ${i <= k ? 'bg-[#a98ddd]' : 'bg-[#6d3fc0]/12'}`} />)}
           </div>
           <AnimatePresence mode="wait" initial={false}>
             <motion.div key={m.name} initial={{ opacity: 0, y: 22 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -16 }} transition={{ duration: 0.4, ease }}>
-              <h2 className="mt-[46px] !font-sans font-bold !tracking-normal !text-deep" style={{ fontSize: 'clamp(32px, 2.6vw, 50px)', lineHeight: 1.2 }}>{m.name}</h2>
+              <h2 className="mt-6 !font-sans lg:mt-[46px] font-bold !tracking-normal !text-deep" style={{ fontSize: 'clamp(32px, 2.6vw, 50px)', lineHeight: 1.2 }}>{m.name}</h2>
               <p className="mt-4 max-w-[530px] font-body text-[16px] font-medium leading-[1.55] text-black">{m.how}</p>
-              <p className="mt-10 font-sans text-[20px] font-bold uppercase text-muted">Best for</p>
+              <p className="mt-5 font-sans text-[17px] font-bold uppercase text-muted lg:mt-10 lg:text-[20px]">Best for</p>
               <p className="mt-1 font-body text-[16px] font-medium leading-[1.55] text-black">{m.best}</p>
             </motion.div>
           </AnimatePresence>
         </div>
 
         {/* the floor and its control reading */}
-        <div className="order-1 mx-auto w-full max-w-[min(600px,72svh)] lg:order-2">
+        <div className="mx-auto w-full max-w-[min(600px,72svh)]">
           <div className="mx-auto w-[93.5%] [container-type:inline-size]"><Floor lit={lit} alt={alt} full={lit === DESKS} /></div>
-          <div className="mt-11 flex items-center gap-4">
-            <span className="font-sans text-[16px] font-bold uppercase text-muted">Control</span>
+          <div className="mt-6 flex items-center gap-4 lg:mt-11">
+            <span className="font-sans text-[14px] font-bold uppercase text-muted lg:text-[16px]">Control</span>
             <div className="relative h-1 flex-1 rounded-full bg-[#6d3fc0]/12">
               <span className="absolute inset-y-0 left-0 rounded-full bg-[linear-gradient(90deg,#3b1f70_7%,#6d3fc0_70%,#a98ddd_98%)] transition-[width] duration-500" style={{ width: `${pct}%` }} />
               <span className="absolute top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full bg-gradient-to-b from-[#3b1f70] to-[#6d3fc0] transition-[left] duration-500" style={{ left: `${pct}%` }} />
