@@ -1,14 +1,14 @@
-import { DarkBlock, DarkHeroText } from '../components/DarkHero'
+import { DarkBlock } from '../components/DarkHero'
 import ControlScene from './models/ControlScene'
+import HeroStack from './models/HeroStack'
 
-// Operating Models: the dark opening shared with Services, then the floor scene (Figma 247:287: the five models from
-// least to most control, how each works, who it suits, how much control), then the shared footer.
+// Operating Models: the dark opening (heading left, the five-layer control stack right), then the model card and the
+// floor (Figma 247:287), then the shared footer.
 export default function OperatingModels() {
   return (
     <>
-      <DarkBlock fade="max(46vw, 760px)">
-        <DarkHeroText eyebrow="Solutions / Operating models" title="Choose the model that fits your" accent="objectives" intro="No model is best for everyone. Compare them on control, speed and investment." />
-      </DarkBlock>
+      {/* a short fade, so the black gives way before the glow ends (no dark band across the middle) */}
+      <DarkBlock fade="520px"><HeroStack /></DarkBlock>
       <ControlScene />
     </>
   )

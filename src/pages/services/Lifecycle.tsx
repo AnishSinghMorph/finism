@@ -106,8 +106,9 @@ function DesktopPath() {
       style={{ aspectRatio: `${W} / ${H}`, ['--num' as string]: u(96), ['--lbl' as string]: u(20), ['--ttl' as string]: u(28), ['--txt' as string]: u(16), ['--lnk' as string]: u(14) }}>
       <svg aria-hidden viewBox={`0 0 ${W} ${H}`} className="absolute inset-0 h-full w-full overflow-visible" fill="none">
         <defs>
-          <radialGradient id="sol-bead" cx=".5" cy=".5" r=".5" fx=".34" fy=".3"><stop offset="0" stopColor="#9a88f4" /><stop offset=".2" stopColor="#6b50e0" /><stop offset=".5" stopColor="#4a30b6" /><stop offset=".8" stopColor="#2e1b7c" /><stop offset="1" stopColor="#1f1157" /></radialGradient>
-          <radialGradient id="sol-glint" cx=".5" cy=".5" r=".5"><stop offset="0" stopColor="#fffbff" stopOpacity=".95" /><stop offset=".45" stopColor="#fffbff" stopOpacity=".5" /><stop offset="1" stopColor="#fff" stopOpacity="0" /></radialGradient>
+          <radialGradient id="sol-bead" cx=".5" cy=".5" r=".5" fx=".35" fy=".3"><stop offset="0" stopColor="#7a52dc" /><stop offset=".3" stopColor="#5a33a8" /><stop offset=".7" stopColor="#36206e" /><stop offset="1" stopColor="#241248" /></radialGradient>
+          <radialGradient id="sol-rim" cx=".5" cy=".5" r=".5"><stop offset=".72" stopColor="#a88cf2" stopOpacity="0" /><stop offset=".92" stopColor="#a88cf2" stopOpacity=".35" /><stop offset="1" stopColor="#c4b2fc" stopOpacity=".7" /></radialGradient>
+          <radialGradient id="sol-glint" cx=".5" cy=".5" r=".5"><stop offset="0" stopColor="#fff" stopOpacity=".95" /><stop offset=".42" stopColor="#fff" stopOpacity=".55" /><stop offset="1" stopColor="#fff" stopOpacity="0" /></radialGradient>
           <linearGradient id="sol-trail" x1="0" y1="0" x2="0" y2={H} gradientUnits="userSpaceOnUse"><stop offset="0" stopColor="#6a4fb8" /><stop offset=".5" stopColor="#8b5cf6" /><stop offset="1" stopColor="#b79cf0" /></linearGradient>
         </defs>
         <path d={PATH} stroke="#fff" strokeOpacity=".22" strokeWidth="5" />
@@ -117,7 +118,8 @@ function DesktopPath() {
         <Drop />
         <g ref={dot} style={{ opacity: 0, transition: 'opacity .25s' }} transform="translate(2.5 0)">
           <circle r="11" fill="url(#sol-bead)" />
-          <circle cx="-3.5" cy="-4.4" r="3.2" fill="url(#sol-glint)" opacity=".7" />
+          <circle r="11" fill="url(#sol-rim)" />
+          <circle cx="-4" cy="-4.8" r="3" fill="url(#sol-glint)" />
         </g>
       </svg>
       {CARDS.map((c, i) => (
