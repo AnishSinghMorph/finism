@@ -1,8 +1,8 @@
 import { motion, useTransform, type MotionValue } from 'motion/react'
-import PageHero from '../components/PageHero'
+import { DarkBlock, DarkHeroText, GhostLink, GoldLink } from '../components/DarkHero'
 import CtaBand from '../components/CtaBand'
 import { ScrollCard, ScrollCardSection, Layer, useCardPos, useStackMode } from '../components/ScrollStack'
-import Maturity, { HeroSeed, StageGlyph } from './whygcc/Maturity'
+import Maturity, { StageGlyph } from './whygcc/Maturity'
 import { buyerQs, lifecycle } from '../content'
 
 const ages = ['Building', 'Connecting', 'Expanding'] // what the system is doing in each stage (the visual carries the same words)
@@ -35,10 +35,10 @@ function Glyph({ stage }: { stage: 0 | 1 | 2 }) {
 export default function WhyGcc() {
   return (
     <>
-      <div className="relative">
-        <HeroSeed />
-        <PageHero eyebrow="Why GCC" title={<>A launch is a milestone. <em>Sustained business value</em> is the outcome.</>} intro="Buyers want talent, a sound business case, control, integration and results that last. Explore how each is handled through the lifecycle." />
-      </div>
+      <DarkBlock fade="max(40vw, 680px)">
+        <DarkHeroText eyebrow="Why GCC" title="A launch is a milestone. Sustained business value is" accent="the outcome." intro="Buyers want talent, a sound business case, control, integration and results that last. Explore how each is handled through the lifecycle."
+          actions={<><GoldLink to="/plan-your-gcc/readiness-check">Take the Readiness Check</GoldLink><GhostLink to="/why-gcc/why-india">Why India</GhostLink></>} />
+      </DarkBlock>
       <section data-no-dot className="bg-pale">
         <ScrollCardSection
           labels={[...lifecycle]} align="left" step={170} tail={130}

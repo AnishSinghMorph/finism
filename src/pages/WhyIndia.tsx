@@ -2,7 +2,7 @@ import { useRef } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useGSAP } from '@gsap/react'
-import PageHero from '../components/PageHero'
+import { DarkBlock, DarkHeroText, GoldLink } from '../components/DarkHero'
 import CtaBand from '../components/CtaBand'
 import Reveal from '../components/Reveal'
 import { india } from '../content'
@@ -60,8 +60,11 @@ function WaterNumber({ n }: { n: number }) {
 export default function WhyIndia() {
   return (
     <>
-      <PageHero eyebrow="Why GCC / Why India" title={<>Where the talent, the ecosystem and <em>the support</em> already are.</>} intro="Three reasons companies place their centres in India." />
-      <section className="px-6">
+      <DarkBlock fade="max(40vw, 680px)">
+        <DarkHeroText eyebrow="Why GCC / Why India" title="Where the talent, the ecosystem and the support" accent="already are." intro="Three reasons companies place their centres in India."
+          actions={<GoldLink to="/plan-your-gcc/strategy-session">Book a Strategy Session</GoldLink>} />
+      </DarkBlock>
+      <section className="px-6 pt-16 lg:pt-24">
         <div className="mx-auto max-w-6xl">
           {india.map(([t, d], n) => (
             <div key={t} data-row className="relative grid min-h-[60vh] items-center border-t border-hairline md:grid-cols-[1fr_1fr]">

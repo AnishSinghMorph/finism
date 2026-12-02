@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { Link } from 'react-router-dom'
 import { motion } from 'motion/react'
 import { rich } from './rich'
 import heroGrid from '../assets/solutions/hero-grid.svg'
@@ -42,3 +43,11 @@ export function DarkHeroText({ eyebrow, title, accent, intro, actions }: { eyebr
     </section>
   )
 }
+
+// the two hero buttons: gold primary, glass secondary
+export const GoldLink = ({ to, children }: { to: string; children: ReactNode }) => (
+  <Link to={to} className="group inline-flex h-[54px] items-center gap-2 rounded-full bg-[#ffd166] px-7 font-sans text-[15px] font-bold text-deep transition-transform duration-300 hover:-translate-y-0.5">{children}<span aria-hidden className="transition-transform duration-300 group-hover:translate-x-1">→</span></Link>
+)
+export const GhostLink = ({ to, children }: { to: string; children: ReactNode }) => (
+  <Link to={to} className="inline-flex h-[54px] items-center rounded-full border border-solid border-white/30 px-7 font-sans text-[15px] font-semibold text-white transition-colors duration-300 hover:border-white hover:bg-white/10">{children}</Link>
+)
