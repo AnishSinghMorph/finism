@@ -91,7 +91,7 @@ function Drop() {
   return (
     <g>
       <motion.circle r="11" fill="url(#sol-bead)" initial={{ cy: -150, opacity: 0 }} animate={{ cy: 0, opacity: [0, 1, 1, 0] }} transition={{ duration: 1.3, delay: 1.3, ease: [0.5, 0, 0.75, 0], opacity: { duration: 1.6, delay: 1.3, times: [0, 0.15, 0.8, 1] } }} />
-      <motion.circle r="11" fill="none" stroke="#ffd166" strokeWidth="1.5" initial={{ scale: 1, opacity: 0 }} animate={{ scale: [1, 3], opacity: [0.7, 0] }} transition={{ duration: 1.1, delay: 2.6, ease: 'easeOut' }} />
+      <motion.circle r="11" fill="none" stroke="#cdb8ff" strokeWidth="1.5" initial={{ scale: 1, opacity: 0 }} animate={{ scale: [1, 3], opacity: [0.7, 0] }} transition={{ duration: 1.1, delay: 2.6, ease: 'easeOut' }} />
     </g>
   )
 }
@@ -113,7 +113,7 @@ function DesktopPath() {
       style={{ width: 'min(83.333%, 1600px)', marginLeft: 'max(10.417%, calc(50% - 760px))', aspectRatio: `${W} / ${H}`, ['--num' as string]: `max(54px, ${u(96)})`, ['--lbl' as string]: `max(14px, ${u(20)})`, ['--ttl' as string]: `max(18px, ${u(28)})`, ['--txt' as string]: `max(13px, ${u(16)})` }}>
       <svg aria-hidden viewBox={`0 0 ${W} ${H}`} className="absolute inset-0 h-full w-full overflow-visible" fill="none">
         <defs>
-          <radialGradient id="sol-bead" cx=".5" cy=".5" r=".5" fx=".34" fy=".3"><stop offset="0" stopColor="#fffaf0" /><stop offset=".16" stopColor="#ffe9ad" /><stop offset=".45" stopColor="#ffd166" /><stop offset=".82" stopColor="#e3a52b" /><stop offset="1" stopColor="#b9801a" /></radialGradient>
+          <radialGradient id="sol-bead" cx=".5" cy=".5" r=".5" fx=".34" fy=".28"><stop offset="0" stopColor="#fff" /><stop offset=".12" stopColor="#e7dcfb" /><stop offset=".34" stopColor="#b69af0" /><stop offset=".62" stopColor="#7c4fd6" /><stop offset=".88" stopColor="#4a2a8c" /><stop offset="1" stopColor="#321b62" /></radialGradient>
           <linearGradient id="sol-trail" x1="0" y1="0" x2="0" y2={H} gradientUnits="userSpaceOnUse"><stop offset="0" stopColor="#6a4fb8" /><stop offset=".5" stopColor="#8b5cf6" /><stop offset="1" stopColor="#b79cf0" /></linearGradient>
         </defs>
         <path d={PATH} stroke="#fff" strokeOpacity=".22" strokeWidth="5" />
@@ -122,7 +122,7 @@ function DesktopPath() {
         <motion.path ref={path} d={PATH} stroke="url(#sol-trail)" strokeWidth="6" strokeLinecap="round" style={{ pathLength: len }} />
         <Drop />
         <g ref={dot} style={{ opacity: 0, transition: 'opacity .25s' }} transform="translate(2.5 0)">
-          <circle r="17" fill="#ffd166" opacity=".16" />
+          <circle r="18" fill="#a98ddd" opacity=".22" />
           <circle r="11" fill="url(#sol-bead)" />
         </g>
       </svg>

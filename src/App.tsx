@@ -55,8 +55,8 @@ export default function App() {
   useSmoothScroll()
   const location = useLocation()
   const wide = useWide()
-  // the phone landing draws its own orb in the DOM; the global WebGL canvas would only render empty frames over it
-  const dot = rich && !(location.pathname === '/' && !wide)
+  // pages that carry their own orb skip the global one: the phone landing (OrbRider) and Solutions (the path orb)
+  const dot = rich && !(location.pathname === '/' && !wide) && location.pathname !== '/solutions/services'
 
   useEffect(() => {
     if (!LANDING_ONLY) return

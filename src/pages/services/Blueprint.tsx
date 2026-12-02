@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { Link } from 'react-router-dom'
-import { motion, useMotionValueEvent, useReducedMotion, useScroll, useTransform, type MotionValue } from 'motion/react'
+import { motion, useReducedMotion, useScroll, useTransform, type MotionValue } from 'motion/react'
 import Photo, { photos } from '../../components/Photo'
 import consultingImg from '../../assets/landing/journey-photo.jpg'
 import Magnetic from '../../components/Magnetic'
@@ -73,7 +73,7 @@ function Glyph({ k }: { k: Key }) {
   )
 }
 
-function Module({ m, p, stage, pick, sel }: { m: Mod; p: MotionValue<number>; stage: RefObject<HTMLDivElement | null>; pick: (k: Key | null) => void; sel: boolean }) {
+function Module({ m, p, stage }: { m: Mod; p: MotionValue<number>; stage: RefObject<HTMLDivElement | null> }) {
   const L = useTransform(p, (v) => layout(v, m))
   const x = useTransform(L, (l) => `${l.x}cqw`), y = useTransform(L, (l) => `${l.y}cqw`)
   const scale = useTransform(L, (l) => l.s), opacity = useTransform(L, (l) => l.o)
@@ -94,10 +94,9 @@ function Module({ m, p, stage, pick, sel }: { m: Mod; p: MotionValue<number>; st
     >
       <div
         style={{ height: `${(G.k > 1 ? 7.6 : 11.5) * G.k}cqw`, borderRadius: `${G.k}cqw` }}
-        className={`bp-mod relative cursor-pointer select-none overflow-hidden [-webkit-touch-callout:none] border transition-[border-color,box-shadow] duration-300 ${sel ? 'border-[#ffd166] !shadow-[0_0_0_2px_rgb(255_209_102/.35),0_2cqw_3cqw_-1.5cqw_rgb(0_0_0/.55)]' : 'border-white/25'} bg-[#2d1a52] shadow-[0_2cqw_3cqw_-1.5cqw_rgb(0_0_0/.55)] [translate:calc(var(--px,0)*.5cqw)_calc(var(--py,0)*.4cqw)]`}
-        onPointerEnter={(e) => { if (e.pointerType !== 'mouse') return; on(e.currentTarget, true); pick(m.k) }}
-        onClick={() => pick(m.k)} onContextMenu={(e) => e.preventDefault()}
-        onPointerLeave={(e) => { on(e.currentTarget, false); if (e.pointerType === 'mouse') pick(null); e.currentTarget.style.setProperty('--px', '0'); e.currentTarget.style.setProperty('--py', '0') }}
+        className={`bp-mod relative select-none overflow-hidden border transition-[border-color,box-shadow] duration-300 border-white/25 bg-[#2d1a52] shadow-[0_2cqw_3cqw_-1.5cqw_rgb(0_0_0/.55)] [translate:calc(var(--px,0)*.5cqw)_calc(var(--py,0)*.4cqw)]`}
+        onPointerEnter={(e) => { if (e.pointerType === 'mouse') on(e.currentTarget, true) }}
+        onPointerLeave={(e) => { on(e.currentTarget, false); e.currentTarget.style.setProperty('--px', '0'); e.currentTarget.style.setProperty('--py', '0') }}
         onPointerMove={(e) => { if (e.pointerType !== 'mouse') return; const r = e.currentTarget.getBoundingClientRect(); e.currentTarget.style.setProperty('--px', String((e.clientX - r.left) / r.width - 0.5)); e.currentTarget.style.setProperty('--py', String((e.clientY - r.top) / r.height - 0.5)) }}
       >
         {m.photo || m.img ? (
@@ -192,28 +191,15 @@ function Structure({ p }: { p: MotionValue<number> }) {
 }
 
 // ---------- text ----------
-// as each module lands, its details stay up for a beat in the story column (hover shows them on the drawing at the end)
-function Detail({ p, m, forced }: { p: MotionValue<number>; m: Mod; forced: boolean }) {
-  const o = useTransform(p, (v) => Math.min(win(v, m.show[0] - 0.015, m.show[0] + 0.01), 1 - win(v, m.show[1] - 0.015, m.show[1])))
-  const y = useTransform(o, (v) => (1 - v) * 10)
-  const [name, ...rest] = matrix[m.row]
-  return (
-    <motion.div style={forced ? { opacity: 1, y: 0 } : { opacity: o, y }} className="absolute inset-x-0 top-0 rounded-2xl border border-[#3b1f70]/10 bg-white p-3 shadow-[0_18px_40px_-22px_rgba(59,31,112,.45)] md:p-4">
-      <p className="flex items-baseline gap-2 font-sans text-[15px] font-medium text-ink md:text-[17px]"><span className="tabular-nums text-[11px] tracking-[.18em] text-[#c99317]">0{m.n}</span>{name}</p>
-      <dl className="mt-1.5 space-y-1 text-[12px] leading-snug md:mt-2 md:space-y-1.5 md:text-[13.5px]">
-        {['Strategy', 'Setup', 'Operate'].map((st, i) => <div key={st} className="flex gap-2"><dt className="w-[4.6rem] shrink-0 pt-px text-[10px] uppercase tracking-[.14em] text-purple md:text-[11px]">{st}</dt><dd className="text-ink/80">{rest[i]}</dd></div>)}
-      </dl>
-    </motion.div>
-  )
-}
-
-function Caption({ p, a, b, t, s }: { p: MotionValue<number>; a: number; b: number; t: string; s: string }) {
-  const o = useTransform(p, (v) => Math.min(win(v, a, a + 0.04), 1 - win(v, b - 0.04, b)))
-  const y = useTransform(p, (v) => (1 - win(v, a, a + 0.05)) * 12 - win(v, b - 0.04, b) * 8)
+// as each module lands its name takes the story column, large (its stage-by-stage details live in the stage panels
+// above, so they are not repeated here)
+function Name({ p, m }: { p: MotionValue<number>; m: Mod }) {
+  const o = useTransform(p, (v) => Math.min(win(v, m.show[0] - 0.015, m.show[0] + 0.01), m.n === 6 ? 1 - win(v, 0.78, 0.8) : 1 - win(v, m.show[1] - 0.015, m.show[1])))
+  const y = useTransform(o, (v) => (1 - v) * 18)
   return (
     <motion.div style={{ opacity: o, y }} className="absolute inset-x-0 top-0">
-      <h2 className="text-[clamp(1.6rem,3vw,2.4rem)] font-normal leading-[1.1] !text-deep">{t}</h2>
-      {s && <p className="mt-2 max-w-md text-sm text-muted">{s}</p>}
+      <p className="font-body text-[12px] font-semibold tracking-[.2em] text-purple">0{m.n} <span className="text-[#3b1f70]/35">/ 06</span></p>
+      <p className="mt-1 font-sans text-[clamp(26px,3.4vw,46px)] font-medium leading-[1.05] text-deep">{matrix[m.row][0]}</p>
     </motion.div>
   )
 }
@@ -300,9 +286,6 @@ export default function Blueprint(): ReactNode {
   const ctaO = useW(p, 0.8, 0.88), ctaY = useTransform(ctaO, (v) => (1 - v) * 14)
   const ctaLive = useTransform(p, (v) => (v > 0.82 ? 'auto' : 'none'))
   // at the end the system is explorable: hover (mouse) or tap a module to read it in the story column (nothing until then)
-  const [end, setEnd] = useState(false)
-  const [picked, setPicked] = useState<Key | null>(null)
-  useMotionValueEvent(p, 'change', (v) => { const e = v > 0.81; setEnd((o) => (o === e ? o : e)) })
 
   if (still) return <BlueprintStatic />
 
@@ -311,22 +294,22 @@ export default function Blueprint(): ReactNode {
       <div className="sticky top-0 flex h-[100svh] flex-col overflow-hidden bg-pale px-6 pb-20 pt-24 md:grid md:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] md:items-center md:gap-8 md:px-[max(2rem,calc(50%-40rem))] md:pt-20">
         {/* the story, told in the left column (never over the drawing) */}
         <div className="relative z-30 shrink-0">
-          <p className="eyebrow mb-3">Six capabilities</p>
+          <p className="eyebrow mb-3">The GCC blueprint</p>
           <div className="relative h-[6.6rem] md:h-[14rem]">
-            <Caption p={p} a={-0.1} b={0.8} t="Six capabilities run across all three stages." s="" />
+            {mods.map((m) => <Name key={m.k} p={p} m={m} />)}
             <motion.div style={{ opacity: ctaO, y: ctaY, pointerEvents: ctaLive }} className="absolute inset-x-0 top-0 z-10">
               <h2 className="text-[clamp(1.3rem,2.2vw,2rem)] font-normal leading-[1.12] !text-deep">One partner who owns it all, <span className="text-purple">from first decision to scale.</span></h2>
               <div className="mt-3 md:mt-5"><Magnetic><Link to={cta.to} className="group inline-flex items-center gap-2 rounded-full bg-[#ffd166] px-5 py-3 text-[14px] font-semibold text-ink md:px-6 md:py-3.5 md:text-[15px]">{cta.label} <span aria-hidden className="transition-transform duration-300 group-hover:translate-x-1">→</span></Link></Magnetic></div>
             </motion.div>
           </div>
-          <div className="relative h-[6.6rem] md:mt-2 md:h-[10rem]">{mods.map((m) => <Detail key={m.k} p={p} m={m} forced={end && picked === m.k} />)}</div>
+          
         </div>
 
         <div className="flex min-h-0 flex-1 items-center justify-center md:h-full">
         <motion.div ref={stage} data-bp-stage style={{ aspectRatio: `100 / ${G.H}` }} className={`bp relative [container-type:inline-size] ${narrow ? 'w-[min(94vw,calc((100svh-27rem)*1.03))]' : 'w-[min(100%,calc((100svh-9.5rem)*1.6))]'}`}>
           <motion.div aria-hidden style={{ opacity: gridO, backgroundImage: 'linear-gradient(rgb(59 31 112 / .07) 1px, transparent 1px), linear-gradient(90deg, rgb(59 31 112 / .07) 1px, transparent 1px)', backgroundSize: '3.125cqw 3.125cqw', maskImage: 'radial-gradient(ellipse at center, black 40%, transparent 80%)' }} className="absolute -inset-[10%]" />
           <svg aria-hidden viewBox={`0 0 100 ${G.H}`} className="absolute inset-0 h-full w-full overflow-visible">
-            <defs><radialGradient id="bp-bead" cx=".5" cy=".5" r=".5" fx=".34" fy=".3"><stop offset="0" stopColor="#fffaf0" /><stop offset=".16" stopColor="#ffe9ad" /><stop offset=".45" stopColor="#ffd166" /><stop offset=".82" stopColor="#e3a52b" /><stop offset="1" stopColor="#b9801a" /></radialGradient></defs>
+            <defs><radialGradient id="bp-bead" cx=".5" cy=".5" r=".5" fx=".34" fy=".28"><stop offset="0" stopColor="#fff" /><stop offset=".12" stopColor="#e7dcfb" /><stop offset=".34" stopColor="#b69af0" /><stop offset=".62" stopColor="#7c4fd6" /><stop offset=".88" stopColor="#4a2a8c" /><stop offset="1" stopColor="#321b62" /></radialGradient></defs>
             <motion.path d={`M${CX} ${cyv()} H6`} stroke="#3b1f70" strokeWidth=".1" strokeDasharray="1 1.2" style={{ pathLength: open, opacity: axesO }} fill="none" />
             <motion.path d={`M${CX} ${cyv()} H94`} stroke="#3b1f70" strokeWidth=".1" strokeDasharray="1 1.2" style={{ pathLength: open, opacity: axesO }} fill="none" />
             <motion.path d={`M50 ${Y(3)} V${Y(59)}`} stroke="#3b1f70" strokeWidth=".14" strokeDasharray="1 1.2" style={{ pathLength: vLen, opacity: axesO }} fill="none" />
@@ -338,7 +321,7 @@ export default function Blueprint(): ReactNode {
             <span className="text-center font-sans font-medium leading-none" style={{ fontSize: `${2.2 * k}cqw` }}>GCC<span className="block font-normal tracking-[.2em] text-white/70" style={{ fontSize: `${0.85 * k}cqw`, marginTop: `${0.5 * k}cqw` }}>CORE</span></span>
           </motion.div>
 
-          {mods.map((m) => <Module key={m.k} m={m} p={p} stage={stage} pick={setPicked} sel={end && picked === m.k} />)}
+          {mods.map((m) => <Module key={m.k} m={m} p={p} stage={stage} />)}
         </motion.div>
         </div>
         <Rail p={p} />
