@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useLayoutEffect } from 'react'
 import { Route, Routes, useLocation } from 'react-router-dom'
 import { motion } from 'motion/react'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import Nav, { DARK_PAGES } from './components/Nav'
+import Nav from './components/Nav'
 import Footer from './components/Footer'
 import { useSmoothScroll } from './components/useSmoothScroll'
 import { pages } from './routes'
@@ -55,7 +55,8 @@ export default function App() {
   const location = useLocation()
   const wide = useWide()
   // pages that carry their own orb skip the global one: the phone landing (OrbRider), the dark Solutions pages and Who We Help (its own orb motifs)
-  const dot = rich && !(location.pathname === '/' && !wide) && !DARK_PAGES.includes(location.pathname) && !['/solutions/who-we-help', '/solutions/operating-models'].includes(location.pathname)
+  // the travelling 3D orb belongs to the landing page (desktop) only; inner pages show it sitting in the footer logo
+  const dot = rich && location.pathname === '/' && wide
 
   useEffect(() => {
     if (!LANDING_ONLY) return

@@ -70,4 +70,4 @@ html.lenis, html.lenis body { height: auto; }
 @media (prefers-reduced-motion: reduce) { .shimmer, .shimmer-dark { animation: none; } }
 
 /* the purple orb that carries the Solutions story (path -> hand-off -> blueprint): small, glossy, lit from top-left */
-.bead { border-radius: 9999px; background: radial-gradient(circle at 34% 28%, #ffffff 0, #e7dcfb 12%, #b69af0 34%, #7c4fd6 62%, #4a2a8c 88%, #321b62 100%); box-shadow: 0 3px 10px rgba(59, 31, 112, .45), 0 0 0 4px rgba(169, 141, 221, .18); }
+.bead { border-radius: 9999px; background: radial-gradient(circle at 34% 30%, rgba(255,255,255,.6) 0, rgba(255,255,255,.18) 9%, rgba(255,255,255,0) 18%), radial-gradient(circle at 34% 30%, #9a88f4 0%, #6b50e0 20%, #4a30b6 50%, #2e1b7c 80%, #1f1157 100%); box-shadow: 0 3px 8px rgba(36,22,64,.35); } /* the landing page's ball: blue-violet, soft highlight upper left, darker lower right */

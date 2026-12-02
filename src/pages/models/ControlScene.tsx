@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'motion/react'
+import { AnimatePresence, motion, useMotionValueEvent, useScroll, useSpring, useTransform } from 'motion/react'
 import { rich } from '../../components/rich'
 import { models } from '../../content'
 
@@ -37,8 +37,8 @@ function Floor({ lit, alt, full }: { lit: number; alt: boolean; full: boolean })
               // the lit face is its own layer that fades and grows in (a gradient cannot be colour-transitioned)
               return (
                 <span key={j} className="relative aspect-square rounded-full bg-white/[.07] shadow-[inset_0_0_0_1px_rgba(255,255,255,.28)]">
-                  <span aria-hidden className={`absolute inset-0 rounded-full shadow-[inset_0_0_0_1px_rgba(255,255,255,.28)] transition-[opacity,scale] duration-700 ease-[cubic-bezier(.22,1,.36,1)] ${on ? 'scale-100 opacity-100' : 'scale-50 opacity-0'}`}
-                    style={{ background: LIT, transitionDelay: `${(rank[d] % 10) * 30}ms` }} />
+                  <span aria-hidden className={`absolute inset-0 rounded-full shadow-[inset_0_0_0_1px_rgba(255,255,255,.28)] transition-[opacity,scale] duration-500 ease-out will-change-[opacity,transform] ${on ? 'scale-100 opacity-100' : 'scale-75 opacity-0'}`}
+                    style={{ background: LIT, transitionDelay: on ? `${(rank[d] % 8) * 18}ms` : '0ms' }} />
                 </span>
               )
             })}
@@ -51,7 +51,7 @@ function Floor({ lit, alt, full }: { lit: number; alt: boolean; full: boolean })
 
 export default function ControlScene() {
   const ref = useRef<HTMLElement>(null)
-  const { scrollYProgress: t } = useScroll({ target: ref, offset: ['start start', 'end end'] })
+  const { scrollYProgress: t } = useScroll({ target: ref, offset: ['start 0.08', 'end 0.92'] }) // the pinned box sits 8svh down
   const [k, setK] = useState(rich ? 0 : N - 1), [lit, setLit] = useState(rich ? COUNT[1] : DESKS)
   useMotionValueEvent(t, 'change', (v) => {
     const x = Math.min(0.9999, Math.max(0, v)) * N, i = Math.floor(x), f = x - i, m = ORDER[i]
@@ -67,11 +67,14 @@ export default function ControlScene() {
     const id = setInterval(() => setAlt((a) => !a), 1600)
     return () => clearInterval(id)
   }, [m.varies])
-  const pct = (lit / DESKS) * 100
+  // the control reading glides (a spring on transforms, no layout work while scrolling)
+  const level = useSpring(lit / DESKS, { stiffness: 140, damping: 26 })
+  useEffect(() => { level.set(lit / DESKS) }, [lit, level])
+  const knobX = useTransform(level, (v) => `${v * 100}%`)
 
   return (
-    <section ref={ref} className="relative bg-pale" style={{ height: rich ? '340vh' : 'auto' }}>
-      <div className={`${rich ? 'sticky top-0 h-[100svh]' : 'py-16'} grid content-center gap-7 px-6 pb-8 pt-24 lg:grid-cols-[546fr_600fr] lg:items-center lg:gap-[62px] lg:px-[max(3rem,calc(50%-604px))]`}>
+    <section ref={ref} className="relative bg-pale" style={{ height: rich ? '320vh' : 'auto' }}>
+      <div className={`${rich ? 'sticky top-[8svh] h-[84svh]' : 'py-16'} grid content-center gap-7 px-6 pb-4 pt-14 lg:grid-cols-[546fr_600fr] lg:items-center lg:gap-[62px] lg:px-[max(3rem,calc(50%-604px))]`}>
         {/* the model (design: bars, then the name at 50px, how it works, best for) */}
         <div className="relative min-h-[14rem] lg:min-h-[17rem]">
           <div className="flex gap-1" aria-hidden>
@@ -93,8 +96,10 @@ export default function ControlScene() {
           <div className="mt-6 flex items-center gap-4 lg:mt-11">
             <span className="font-sans text-[14px] font-bold uppercase text-muted lg:text-[16px]">Control</span>
             <div className="relative h-1 flex-1 rounded-full bg-[#6d3fc0]/12">
-              <span className="absolute inset-y-0 left-0 rounded-full bg-[linear-gradient(90deg,#3b1f70_7%,#6d3fc0_70%,#a98ddd_98%)] transition-[width] duration-500" style={{ width: `${pct}%` }} />
-              <span className="absolute top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full bg-gradient-to-b from-[#3b1f70] to-[#6d3fc0] transition-[left] duration-500" style={{ left: `${pct}%` }} />
+              <motion.span className="absolute inset-0 origin-left rounded-full bg-[linear-gradient(90deg,#3b1f70_7%,#6d3fc0_70%,#a98ddd_98%)]" style={{ scaleX: level }} />
+              <motion.span className="absolute inset-0" style={{ x: knobX }}>
+                <span className="absolute left-0 top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full bg-gradient-to-b from-[#3b1f70] to-[#6d3fc0]" />
+              </motion.span>
             </div>
             <AnimatePresence mode="wait" initial={false}>
               <motion.span key={m.label} className="min-w-[7.5rem] text-right font-sans text-[16px] font-bold text-[#24163e]" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: 0.3 }}>{m.label}</motion.span>

@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom'
 import { motion, useMotionValueEvent, useScroll, useTransform } from 'motion/react'
 import { rich } from '../../components/rich'
 import { stages } from '../../content'
-import { A as IMG } from '../landing/assets'
 import linkOnLight from '../../assets/solutions/link-icon-on-light.svg'
 import linkOnDark from '../../assets/solutions/link-icon-on-dark.svg'
 
@@ -32,10 +31,6 @@ export function SolutionsHero() {
           style={{ backgroundImage: 'linear-gradient(100deg, #fff 0%, #e3d8ff 22%, #a98ddd 55%, #6d3fc0 100%)' }}>lifecycle</motion.span>
       </h1>
       <motion.p {...enter(0.8)} className="mx-auto mt-6 max-w-[582px] font-body text-[17px] leading-[1.45] text-white/90 lg:text-[clamp(17px,1.05vw,20px)]">Three stages, six capabilities. Each stage ends in an outcome you can measure.</motion.p>
-      <motion.div {...enter(0.92)} className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
-        <Link to="/plan-your-gcc/readiness-check" className="group inline-flex h-[53px] items-center gap-2 rounded-full bg-white px-7 font-sans text-[16px] font-bold text-deep transition-transform duration-300 hover:-translate-y-0.5">Plan a new GCC<img alt="" src={IMG.arrowInk} className="h-5 w-5 transition-transform duration-300 group-hover:rotate-45" /></Link>
-        <Link to="/plan-your-gcc/strategy-session" className="group inline-flex h-[53px] items-center gap-2 rounded-full border border-solid border-white px-7 font-sans text-[16px] font-bold text-white transition-[background-color,transform] duration-300 hover:-translate-y-0.5 hover:bg-white/10">Optimise an existing centre<img alt="" src={IMG.arrowWhite} className="h-5 w-5 transition-transform duration-300 group-hover:rotate-45" /></Link>
-      </motion.div>
     </section>
   )
 }
@@ -69,7 +64,7 @@ function StageCard({ i, on, seen, right = false, style, className = '' }: { i: n
         {!right && <span aria-hidden className={`h-[.4em] w-[.4em] rounded-full bg-[#ffd166] transition-[opacity,scale] duration-500 ${on ? 'scale-100 opacity-100' : 'scale-0 opacity-0'}`} />}
       </p>
       <h3 className={`relative mt-[.3em] font-sans font-bold !tracking-normal transition-colors duration-700 ${on ? '!text-black' : '!text-white'}`} style={{ fontSize: 'var(--ttl)' }}>{st.title}</h3>
-      <ul className={`relative mt-[.9em] flex max-w-[26.5em] flex-wrap gap-x-[.375em] gap-y-[.44em] ${right ? 'justify-end' : ''}`} style={{ fontSize: 'var(--txt)' }}>
+      <ul className={`relative mt-[.9em] flex max-w-[27.5em] flex-wrap gap-x-[.375em] gap-y-[.44em] ${right ? 'justify-end' : ''}`} style={{ fontSize: 'var(--txt)' }}>
         {tags(st.body).map((t, k) => (
           <li key={t} className={`rounded-full border-[1.5px] border-solid border-white/40 px-[1em] py-[.38em] font-body leading-[1.17] text-white transition-[background-color,opacity,translate] duration-500 ${on ? 'bg-[rgba(109,63,192,.6)]' : 'bg-[rgba(109,63,192,.4)]'}`}
             style={{ transitionDelay: on ? `${k * 45}ms` : '0ms' }}>{t}</li>
@@ -107,11 +102,12 @@ function DesktopPath() {
     const a = activeAt(L); setAct((o) => (o === a ? o : a))
   })
   return (
-    <div ref={box} className="relative hidden [container-type:inline-size] lg:block"
-      style={{ width: 'min(83.333%, 1600px)', marginLeft: 'max(10.417%, calc(50% - 760px))', aspectRatio: `${W} / ${H}`, ['--num' as string]: `max(54px, ${u(96)})`, ['--lbl' as string]: `max(14px, ${u(20)})`, ['--ttl' as string]: `max(18px, ${u(28)})`, ['--txt' as string]: `max(12px, ${u(16)})`, ['--lnk' as string]: `max(12px, ${u(14)})` }}>
+    <div ref={box} className="relative ml-12 hidden w-[calc(100%-96px)] [container-type:inline-size] min-[1180px]:block min-[1440px]:ml-[max(10.417%,calc(50%-760px))] min-[1440px]:w-[min(83.333%,1600px)]"
+      style={{ aspectRatio: `${W} / ${H}`, ['--num' as string]: u(96), ['--lbl' as string]: u(20), ['--ttl' as string]: u(28), ['--txt' as string]: u(16), ['--lnk' as string]: u(14) }}>
       <svg aria-hidden viewBox={`0 0 ${W} ${H}`} className="absolute inset-0 h-full w-full overflow-visible" fill="none">
         <defs>
-          <radialGradient id="sol-bead" cx=".5" cy=".5" r=".5" fx=".34" fy=".28"><stop offset="0" stopColor="#fff" /><stop offset=".12" stopColor="#e7dcfb" /><stop offset=".34" stopColor="#b69af0" /><stop offset=".62" stopColor="#7c4fd6" /><stop offset=".88" stopColor="#4a2a8c" /><stop offset="1" stopColor="#321b62" /></radialGradient>
+          <radialGradient id="sol-bead" cx=".5" cy=".5" r=".5" fx=".34" fy=".3"><stop offset="0" stopColor="#9a88f4" /><stop offset=".2" stopColor="#6b50e0" /><stop offset=".5" stopColor="#4a30b6" /><stop offset=".8" stopColor="#2e1b7c" /><stop offset="1" stopColor="#1f1157" /></radialGradient>
+          <radialGradient id="sol-glint" cx=".5" cy=".5" r=".5"><stop offset="0" stopColor="#fffbff" stopOpacity=".95" /><stop offset=".45" stopColor="#fffbff" stopOpacity=".5" /><stop offset="1" stopColor="#fff" stopOpacity="0" /></radialGradient>
           <linearGradient id="sol-trail" x1="0" y1="0" x2="0" y2={H} gradientUnits="userSpaceOnUse"><stop offset="0" stopColor="#6a4fb8" /><stop offset=".5" stopColor="#8b5cf6" /><stop offset="1" stopColor="#b79cf0" /></linearGradient>
         </defs>
         <path d={PATH} stroke="#fff" strokeOpacity=".22" strokeWidth="5" />
@@ -120,13 +116,13 @@ function DesktopPath() {
         <motion.path ref={path} d={PATH} stroke="url(#sol-trail)" strokeWidth="6" strokeLinecap="round" style={{ pathLength: len }} />
         <Drop />
         <g ref={dot} style={{ opacity: 0, transition: 'opacity .25s' }} transform="translate(2.5 0)">
-          <circle r="18" fill="#a98ddd" opacity=".22" />
           <circle r="11" fill="url(#sol-bead)" />
+          <circle cx="-3.5" cy="-4.4" r="3.2" fill="url(#sol-glint)" opacity=".7" />
         </g>
       </svg>
       {CARDS.map((c, i) => (
         <StageCard key={i} i={i} on={act === i} seen={act > i} right={c.right} className="absolute"
-          style={{ left: u(c.x), top: u(c.y), width: u(612), height: u(318), borderRadius: c.r.map(u).join(' '), paddingTop: u(c.top), paddingBottom: u(16), [c.right ? 'paddingRight' : 'paddingLeft']: u(c.side), [c.right ? 'paddingLeft' : 'paddingRight']: u(40) }} />
+          style={{ left: u(c.x), top: u(c.y), width: u(612), minHeight: u(318), borderRadius: c.r.map(u).join(' '), paddingTop: u(c.top), paddingBottom: u(26), [c.right ? 'paddingRight' : 'paddingLeft']: u(c.side), [c.right ? 'paddingLeft' : 'paddingRight']: u(40) }} />
       ))}
       <i data-path-end aria-hidden className="absolute bottom-0" style={{ left: u(2.5) }} />
     </div>
@@ -148,7 +144,7 @@ function StackedPath() {
   const top = useTransform(t, (v) => `${(rich ? v : 1) * 100}%`)
   const dotO = useTransform(t, (v) => (v > 0.002 && v < 0.999 ? 1 : 0))
   return (
-    <div ref={box} className="relative mx-auto max-w-[687px] pl-9 lg:hidden" style={{ ['--num' as string]: '52px', ['--lbl' as string]: '15px', ['--ttl' as string]: '19px', ['--txt' as string]: '14px', ['--lnk' as string]: '14px' }}>
+    <div ref={box} className="relative mx-auto max-w-[687px] pl-9 min-[1180px]:hidden" style={{ ['--num' as string]: '52px', ['--lbl' as string]: '15px', ['--ttl' as string]: '19px', ['--txt' as string]: '14px', ['--lnk' as string]: '14px' }}>
       <div aria-hidden className="absolute bottom-0 left-[9px] top-0 w-[3px] rounded-full bg-white/20" />
       <motion.div aria-hidden className="absolute left-[9px] top-0 w-[3px] rounded-full bg-gradient-to-b from-[#6a4fb8] via-[#8b5cf6] to-[#b79cf0] shadow-[0_0_12px_rgba(139,92,246,.7)]" style={{ height: top }} />
       <motion.span aria-hidden className="bead absolute left-[10.5px] h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2" style={{ top, opacity: dotO }} />
@@ -167,7 +163,7 @@ function StackedPath() {
 
 export function StagePath() {
   return (
-    <section className="relative px-5 pb-24 sm:px-8 lg:px-0 lg:pb-0">
+    <section className="relative px-5 pb-24 sm:px-8 min-[1180px]:px-0 min-[1180px]:pb-0">
       <DesktopPath />
       <StackedPath />
     </section>

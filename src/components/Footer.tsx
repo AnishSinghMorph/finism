@@ -57,7 +57,8 @@ export default function Footer() {
               <div className="relative w-[min(46vw,220px)]">
                 <img alt="Finism" src={IMG.logoBig} className="w-full" />
                 <WordmarkSheen src={IMG.logoBig} />
-                <div id="dot-end" aria-hidden className="pointer-events-none absolute rounded-full" style={{ left: 0, top: '74%', width: '6.84%', aspectRatio: '1', background: rich ? undefined : 'linear-gradient(135deg,#3b1f70,#6d3fc0 70%,#a98ddd)' }} />
+                {/* the orb already sits in the logo on inner pages (no travelling orb here): the landing page's glossy ball */}
+                <div aria-hidden className="bead pointer-events-none absolute" style={{ left: 0, top: '74%', width: '6.84%', aspectRatio: '1' }} />
               </div>
               <p className="mt-3 font-body text-[15px] leading-snug text-[#d4d4d4] lg:text-right lg:text-[18px]">Made to build. <br className="lg:hidden" />Made to last.</p>
             </div>
