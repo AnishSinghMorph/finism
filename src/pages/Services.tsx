@@ -1,10 +1,9 @@
-import Blueprint from './services/Blueprint'
-import Matrix from './services/Matrix'
+import Capabilities from './services/Capabilities'
 import { DarkBlock, HandOff, SolutionsHero, StagePath } from './services/Lifecycle'
 
-// Solutions / Services (Figma "Solutions"), one journey: the dark block (opening, then the three stages along one
-// path), the gold dot falls out of it into the light page and becomes the core the GCC blueprint builds on, then the
-// capability matrix (the wireframe's table) as the finale, then the shared footer.
+// Solutions / Services (Figma "Solutions", node 236:6), one journey: the dark block (opening, then the three stages along
+// one path), the orb falls from the path's end into the capability deck, where it becomes the orb
+// each capability's photograph opens out of; then the shared footer.
 export default function Services() {
   return (
     <>
@@ -12,9 +11,8 @@ export default function Services() {
         <SolutionsHero />
         <StagePath />
       </DarkBlock>
-      <Blueprint />
+      <Capabilities />
       <HandOff />
-      <Matrix />
     </>
   )
 }

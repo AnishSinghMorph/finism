@@ -26,7 +26,7 @@ export default function PlanYourGcc() {
                     </div>
                   ))}
                 </dl>
-                <Link to={o.to} className="mt-6 inline-flex justify-center rounded-full bg-purple px-6 py-3.5 text-[15px] font-medium text-white">{o.cta}</Link>
+                <Link to={o.to} className="mt-6 inline-flex justify-center rounded-full bg-purple px-6 py-3.5 text-[15px] font-medium text-white transition-colors duration-300 hover:bg-cta hover:text-deep">{o.cta}</Link>
               </InteractiveCard>
             </Reveal>
           ))}

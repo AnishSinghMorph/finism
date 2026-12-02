@@ -188,7 +188,7 @@ export default function Maturity({ cardP, f, phone = false }: { cardP: MotionVal
 
         <motion.div style={{ opacity: ctaO, y: ctaY, pointerEvents: ctaEv }} className={`absolute left-1/2 z-20 -translate-x-1/2 text-center ${phone ? 'top-[52cqw] w-[92cqw]' : 'top-[50cqw] w-[70cqw]'}`}>
           <p className={`font-sans font-normal leading-tight text-deep ${phone ? 'text-[5.6cqw]' : 'text-[3.2cqw]'}`}>See how it plays out for your centre.</p>
-          <div className="mt-[2cqw]"><Magnetic><Link to="/plan-your-gcc/readiness-check" className="group inline-flex items-center gap-2 rounded-full bg-purple px-6 py-3.5 text-[15px] font-medium text-white">Take the Readiness Check <span aria-hidden className="transition-transform duration-300 group-hover:translate-x-1">→</span></Link></Magnetic></div>
+          <div className="mt-[2cqw]"><Magnetic><Link to="/plan-your-gcc/readiness-check" className="group inline-flex items-center gap-2 rounded-full bg-purple px-6 py-3.5 text-[15px] font-medium text-white transition-colors duration-300 hover:bg-cta hover:text-deep">Take the Readiness Check <span aria-hidden className="transition-transform duration-300 group-hover:translate-x-1">→</span></Link></Magnetic></div>
         </motion.div>
       </motion.div>
     </div>

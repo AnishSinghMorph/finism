@@ -51,17 +51,6 @@ html.lenis, html.lenis body { height: auto; }
 .pulse { animation: pulse-soft 7s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .pulse { animation: none; } }
 
-/* GCC Blueprint: hovering a module focuses its subsystem; the rest of the system recedes but stays visible. */
-.bp-mod { transition: opacity .5s ease, transform .6s cubic-bezier(.22, 1, .36, 1); }
-.bp[data-focus] .bp-mod { opacity: .5; transform: scale(.97); }
-.bp[data-focus] .bp-mod[data-on] { opacity: 1; transform: scale(1.1); }
-.bp [data-for] { transition: opacity .5s ease; }
-.bp[data-focus] [data-for] { opacity: .22; }
-.bp[data-focus=talent] [data-for~=talent], .bp[data-focus=workspace] [data-for~=workspace], .bp[data-focus=infrastructure] [data-for~=infrastructure],
-.bp[data-focus=operations] [data-for~=operations], .bp[data-focus=consulting] [data-for~=consulting], .bp[data-focus=governance] [data-for~=governance] { opacity: 1; }
-.bp-core { transition: box-shadow .6s ease; }
-.bp[data-focus] .bp-core { box-shadow: 0 0 0 1.1cqw rgb(109 63 192 / .35); }
-
 /* GCC Maturity: restless while setting up, then calm. --amp is driven by scroll. */
 @keyframes mat-drift { 0%, 100% { translate: 0 0 } 50% { translate: calc(var(--amp, 0) * 0.6px) calc(var(--amp, 0) * -0.5px) } }
 .mat-drift { animation: mat-drift 7s ease-in-out infinite; }

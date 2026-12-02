@@ -78,7 +78,7 @@ export default function ReadinessCheck() {
                   <p className="mt-6 text-sm text-muted"><span className="text-deep">Settle first:</span> {res.settle}</p>
                   <div className="mt-6 flex flex-col gap-2">
                     {res.next.map((n, i) => (
-                      <Link key={n.to} to={n.to} className={`rounded-full px-6 py-3.5 text-center text-[15px] font-medium ${i === 0 ? 'bg-purple text-white' : 'border border-purple/30 text-purple'}`}>{n.label}</Link>
+                      <Link key={n.to} to={n.to} className={`rounded-full px-6 py-3.5 text-center text-[15px] font-medium ${i === 0 ? 'bg-purple text-white transition-colors duration-300 hover:bg-cta hover:text-deep' : 'border border-purple/30 text-purple'}`}>{n.label}</Link>
                     ))}
                   </div>
                 </motion.div>

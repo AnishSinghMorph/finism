@@ -75,7 +75,7 @@ export default function IntakeForm({ steps, subject, doneTitle, doneBody }: Prop
       </AnimatePresence>
       <div className="mt-10 flex items-center justify-between">
         {step > 0 ? <button type="button" onClick={() => setStep(step - 1)} className="text-sm text-muted hover:text-purple">← Back</button> : <span />}
-        <button type="submit" className="rounded-full bg-purple px-7 py-3.5 text-[15px] font-medium text-white transition-transform hover:-translate-y-0.5">{step < steps.length - 1 ? 'Continue' : 'Send'}</button>
+        <button type="submit" className="rounded-full bg-purple px-7 py-3.5 text-[15px] font-medium text-white transition-[background-color,color,transform] duration-300 hover:-translate-y-0.5 hover:bg-cta hover:text-deep">{step < steps.length - 1 ? 'Continue' : 'Send'}</button>
       </div>
     </form>
   )
