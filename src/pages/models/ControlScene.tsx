@@ -3,7 +3,7 @@ import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'motion/
 import { rich } from '../../components/rich'
 import { models } from '../../content'
 
-// Operating Models, the signature scene: a GCC floor (40 desks in four pods). The desks that light up are the control
+// Operating Models (Figma 247:287), the whole page: a GCC floor (40 seats in four pods on a dark plate). The desks that light up are the control
 // you hold under each model, so the five read from least to most control:
 //   Employer of Record   8 desks            Managed GCC   24 desks
 //   Hybrid               24 desks that keep shifting between two mixes ("Varies")
@@ -21,22 +21,24 @@ const shuffle = (seed: number) => { const a = [...Array(DESKS).keys()]; let s = 
 const rankOf = (order: number[]) => { const r = Array(DESKS).fill(0); order.forEach((d, i) => { r[d] = i }); return r }
 const RA = rankOf(shuffle(7)), RB = rankOf(shuffle(29))
 
+// lit dot: the design's gradient (Figma 247:287); unlit: a faint glass ring
+const LIT = 'linear-gradient(135deg, #3b1f70 0%, #6d3fc0 70%, #a98ddd 100%)'
+
 function Floor({ lit, alt, full }: { lit: number; alt: boolean; full: boolean }) {
   const rank = alt ? RB : RA
-  // four pods of 2 x 5 desks, laid out like a floor plan
+  // four pods of 2 x 5 seats on a dark floor plate (design: 561 x 346, radius 35; pods 237 x 129, dashed, radius 17)
   return (
-    <div className={`relative rounded-[28px] border-2 border-solid p-5 transition-[border-color,box-shadow] duration-700 sm:p-7 ${full ? 'border-[#6d3fc0] shadow-[0_0_0_6px_rgba(109,63,192,.1),0_24px_60px_-20px_rgba(109,63,192,.45)]' : 'border-[#3b1f70]/12'}`}>
-      <div className="grid grid-cols-2 gap-4 sm:gap-6">
+    <div className={`relative rounded-[clamp(22px,6.2cqw,35px)] border border-solid bg-[#24163e] p-[5.3cqw] shadow-[2px_2px_5px_rgba(0,0,0,.1),7px_7px_10px_rgba(0,0,0,.09),16px_16px_13px_rgba(0,0,0,.05)] transition-[border-color,box-shadow] duration-700 ${full ? 'border-[#a98ddd]/60 shadow-[0_0_0_6px_rgba(109,63,192,.14),0_30px_60px_-24px_rgba(59,31,112,.6)]' : 'border-white/10'}`}>
+      <div className="grid grid-cols-2 gap-x-[4.6cqw] gap-y-[3.9cqw]">
         {[0, 1, 2, 3].map((pod) => (
-          <div key={pod} className="grid grid-cols-5 gap-1.5 rounded-2xl border border-dashed border-[#3b1f70]/15 p-2.5 sm:gap-2 sm:p-3">
+          <div key={pod} className="grid grid-cols-5 gap-x-[2.6cqw] gap-y-[2.6cqw] rounded-[clamp(12px,3cqw,17px)] border border-dashed border-[#f4f1fb]/80 px-[5.2cqw] py-[5.7cqw]">
             {[...Array(10).keys()].map((j) => {
               const d = pod * 10 + j, on = rank[d] < lit
-              // the lit face is its own layer that fades and grows in: a gradient cannot be colour-transitioned, so
-              // swapping backgrounds made the desks snap
+              // the lit face is its own layer that fades and grows in (a gradient cannot be colour-transitioned)
               return (
-                <span key={j} className="relative aspect-[4/3] rounded-[6px] bg-[#3b1f70]/[.06] shadow-[inset_0_0_0_1px_rgba(59,31,112,.08)]">
-                  <span aria-hidden className={`absolute inset-0 rounded-[6px] bg-[linear-gradient(160deg,#cdb8ff_0%,#8b5cf6_45%,#5b34b0_100%)] shadow-[inset_0_1px_0_rgba(255,255,255,.55)] transition-[opacity,scale] duration-700 ease-[cubic-bezier(.22,1,.36,1)] ${on ? 'scale-100 opacity-100' : 'scale-75 opacity-0'}`}
-                    style={{ transitionDelay: `${(rank[d] % 10) * 30}ms` }} />
+                <span key={j} className="relative aspect-square rounded-full bg-white/[.07] shadow-[inset_0_0_0_1px_rgba(255,255,255,.28)]">
+                  <span aria-hidden className={`absolute inset-0 rounded-full shadow-[inset_0_0_0_1px_rgba(255,255,255,.28)] transition-[opacity,scale] duration-700 ease-[cubic-bezier(.22,1,.36,1)] ${on ? 'scale-100 opacity-100' : 'scale-50 opacity-0'}`}
+                    style={{ background: LIT, transitionDelay: `${(rank[d] % 10) * 30}ms` }} />
                 </span>
               )
             })}
@@ -68,35 +70,34 @@ export default function ControlScene() {
   const pct = (lit / DESKS) * 100
 
   return (
-    <section ref={ref} className="relative bg-white" style={{ height: rich ? '340vh' : 'auto' }}>
-      <div className={`${rich ? 'sticky top-0 h-[100svh]' : 'py-16'} grid content-center gap-8 px-6 pb-8 pt-20 lg:grid-cols-[1fr_1.1fr] lg:items-center lg:gap-14 lg:px-[max(3rem,calc(50%-38rem))] lg:pt-24`}>
-        {/* the model */}
-        <div className="relative order-2 min-h-[15rem] lg:order-1 lg:min-h-[24rem]">
-          <div className="mb-6 flex gap-1.5" aria-hidden>
-            {ORDER.map((x, i) => <span key={x.name} className={`h-[3px] flex-1 rounded-full transition-colors duration-500 ${i <= k ? 'bg-[#6d3fc0]' : 'bg-[#3b1f70]/12'}`} />)}
+    <section ref={ref} className="relative bg-pale" style={{ height: rich ? '340vh' : 'auto' }}>
+      <div className={`${rich ? 'sticky top-0 h-[100svh]' : 'py-16'} grid content-center gap-10 px-6 pb-8 pt-24 lg:grid-cols-[546fr_600fr] lg:items-center lg:gap-[62px] lg:px-[max(3rem,calc(50%-604px))]`}>
+        {/* the model (design: bars, then the name at 50px, how it works, best for) */}
+        <div className="relative order-2 min-h-[15rem] lg:order-1 lg:min-h-[17rem]">
+          <div className="flex gap-1" aria-hidden>
+            {ORDER.map((x, i) => <span key={x.name} className={`h-1 max-w-[106px] flex-1 rounded-full transition-colors duration-500 ${i <= k ? 'bg-[#a98ddd]' : 'bg-[#6d3fc0]/12'}`} />)}
           </div>
           <AnimatePresence mode="wait" initial={false}>
-            <motion.div key={m.name} initial={{ opacity: 0, y: 26 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -18 }} transition={{ duration: 0.45, ease }}>
-              <p className="font-body text-[12px] font-semibold tracking-[.22em] text-purple">0{k + 1} <span className="text-[#3b1f70]/40">/ 0{N}</span></p>
-              <h2 className="mt-2 !font-sans font-semibold !tracking-normal !text-deep" style={{ fontSize: 'clamp(30px, 3.6vw, 60px)', lineHeight: 1.04 }}>{m.name}</h2>
-              <p className="mt-6 max-w-[26em] font-sans text-[clamp(18px,1.5vw,24px)] font-medium leading-[1.35] text-ink">{m.how}</p>
-              <p className="mt-6 font-body text-[11px] font-semibold uppercase tracking-[.2em] text-muted">Best for</p>
-              <p className="mt-1.5 font-body text-[17px] text-ink/85">{m.best}</p>
+            <motion.div key={m.name} initial={{ opacity: 0, y: 22 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -16 }} transition={{ duration: 0.4, ease }}>
+              <h2 className="mt-[46px] !font-sans font-bold !tracking-normal !text-deep" style={{ fontSize: 'clamp(32px, 2.6vw, 50px)', lineHeight: 1.2 }}>{m.name}</h2>
+              <p className="mt-4 max-w-[530px] font-body text-[16px] font-medium leading-[1.55] text-black">{m.how}</p>
+              <p className="mt-10 font-sans text-[20px] font-bold uppercase text-muted">Best for</p>
+              <p className="mt-1 font-body text-[16px] font-medium leading-[1.55] text-black">{m.best}</p>
             </motion.div>
           </AnimatePresence>
         </div>
 
         {/* the floor and its control reading */}
-        <div className="order-1 mx-auto w-full max-w-[min(560px,52svh)] lg:order-2 lg:max-w-[min(640px,62svh)]">
-          <Floor lit={lit} alt={alt} full={lit === DESKS} />
-          <div className="mt-5 flex items-center gap-4">
-            <span className="font-body text-[11px] font-semibold uppercase tracking-[.2em] text-muted">Control</span>
-            <div className="relative h-[3px] flex-1 rounded-full bg-[#3b1f70]/12">
-              <span className="absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-[#4a2a8c] via-[#7c4fd6] to-[#b69af0] transition-[width] duration-500" style={{ width: `${pct}%` }} />
-              <span className="bead absolute top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 transition-[left] duration-500" style={{ left: `${pct}%` }} />
+        <div className="order-1 mx-auto w-full max-w-[min(600px,72svh)] lg:order-2">
+          <div className="mx-auto w-[93.5%] [container-type:inline-size]"><Floor lit={lit} alt={alt} full={lit === DESKS} /></div>
+          <div className="mt-11 flex items-center gap-4">
+            <span className="font-sans text-[16px] font-bold uppercase text-muted">Control</span>
+            <div className="relative h-1 flex-1 rounded-full bg-[#6d3fc0]/12">
+              <span className="absolute inset-y-0 left-0 rounded-full bg-[linear-gradient(90deg,#3b1f70_7%,#6d3fc0_70%,#a98ddd_98%)] transition-[width] duration-500" style={{ width: `${pct}%` }} />
+              <span className="absolute top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full bg-gradient-to-b from-[#3b1f70] to-[#6d3fc0] transition-[left] duration-500" style={{ left: `${pct}%` }} />
             </div>
             <AnimatePresence mode="wait" initial={false}>
-              <motion.span key={m.label} className="min-w-[7.5rem] text-right font-sans text-[15px] font-semibold text-deep" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: 0.3 }}>{m.label}</motion.span>
+              <motion.span key={m.label} className="min-w-[7.5rem] text-right font-sans text-[16px] font-bold text-[#24163e]" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: 0.3 }}>{m.label}</motion.span>
             </AnimatePresence>
           </div>
         </div>

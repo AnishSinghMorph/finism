@@ -55,7 +55,7 @@ export default function App() {
   const location = useLocation()
   const wide = useWide()
   // pages that carry their own orb skip the global one: the phone landing (OrbRider), the dark Solutions pages and Who We Help (its own orb motifs)
-  const dot = rich && !(location.pathname === '/' && !wide) && !DARK_PAGES.includes(location.pathname) && location.pathname !== '/solutions/who-we-help'
+  const dot = rich && !(location.pathname === '/' && !wide) && !DARK_PAGES.includes(location.pathname) && !['/solutions/who-we-help', '/solutions/operating-models'].includes(location.pathname)
 
   useEffect(() => {
     if (!LANDING_ONLY) return
