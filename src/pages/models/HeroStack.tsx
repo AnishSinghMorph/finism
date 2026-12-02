@@ -63,7 +63,7 @@ function Stack({ a }: { a: number }) {
       <line x1={506} y1={cy(0)} x2={506} y2={cy(4)} stroke="#cdb8ff" strokeOpacity=".2" />
       <text x={520} y={cy(4) + 4} className="font-body" fontSize="11" letterSpacing="2" fill="#e3d8ff" fillOpacity=".9">HIGHEST</text>
       <text x={520} y={cy(0) + 4} className="font-body" fontSize="11" letterSpacing="2" fill="#cdb8ff" fillOpacity=".65">LOWER</text>
-      <text x={520} y={(cy(0) + cy(4)) / 2 + 4} className="font-body" fontSize="11" letterSpacing="2" fill="#cdb8ff" fillOpacity=".45">CONTROL</text>
+      <text x={520} y={(cy(0) + cy(4)) / 2 + 4} className="font-body" fontSize="11" letterSpacing="2" fill="#cdb8ff" fillOpacity=".45">MODERATE</text>
     </motion.svg>
   )
 }

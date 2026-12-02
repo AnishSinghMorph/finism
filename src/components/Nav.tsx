@@ -47,13 +47,15 @@ export default function Nav() {
         <ul className="hidden items-center gap-1 lg:flex">
           {nav.map((item) => {
             const open = drop === item.label, kids = item.children
+            // a section's tab stays selected on any of its pages (Operating Models lights Solutions)
+            const inSection = pathname === item.to || pathname.startsWith(item.to + '/') || !!kids?.some((c) => pathname === c.to || pathname.startsWith(c.to + '/'))
             return (
             <li key={item.label} className="relative"
               onMouseEnter={() => kids && openDrop(item.label)} onMouseLeave={() => kids && closeDrop()}
               onFocus={() => kids && openDrop(item.label)} onBlur={(e) => kids && !e.currentTarget.contains(e.relatedTarget as Node) && closeDrop()}>
               <NavLink
                 to={item.to} aria-haspopup={kids ? 'true' : undefined} aria-expanded={kids ? open : undefined}
-                className={({ isActive }) => `relative flex items-center rounded-full px-4 py-2 text-sm transition-colors ${light ? (isActive ? 'border border-solid border-white/40 bg-[rgba(109,63,192,.4)] font-semibold text-[#ffd166] backdrop-blur-[8px]' : `border border-transparent ${open ? 'text-[#9b74e3]' : 'text-white'} hover:text-[#9b74e3]`) : `hover:text-purple ${isActive || open ? 'text-purple' : 'text-ink'}`}`}
+                className={() => `relative flex items-center rounded-full px-4 py-2 text-sm transition-colors ${light ? (inSection ? 'border border-solid border-white/40 bg-[rgba(109,63,192,.4)] font-semibold text-[#ffd166] backdrop-blur-[8px]' : `border border-transparent ${open ? 'text-[#9b74e3]' : 'text-white'} hover:text-[#9b74e3]`) : `hover:text-purple ${inSection || open ? 'text-purple' : 'text-ink'}`}`}
               >
                 {dark && <span aria-hidden className="mr-[0.45em] size-[0.36em] shrink-0 rounded-full bg-gradient-to-br from-[#a98ddd] to-[#6d3fc0]" />}
                 {item.label}
