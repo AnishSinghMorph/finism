@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { AnimatePresence, animate, motion, useInView, useMotionValue, useMotionValueEvent, useSpring, useTransform } from 'motion/react'
+import { AnimatePresence, motion, useMotionValueEvent, useScroll, useSpring, useTransform } from 'motion/react'
 import { rich } from '../../components/rich'
 import { models } from '../../content'
 
@@ -9,8 +9,8 @@ import { models } from '../../content'
 //   Hybrid               24 desks ("Varies")
 //   Build-Operate-Transfer   starts at 16 and hands over desk by desk to all 40 as you scroll ("Rises over time")
 //   Company-owned        the whole floor, and the floor's outline lights
-// The section stays put: the model as a card on the left, the floor on the right; the models take turns on a timer
-// (a line fills, then the next fades in), pausing on hover.
+// Held in the middle of the screen while you scroll: the model as a card on the left (it fades from one model to the
+// next), the floor on the right.
 // Desks light in a fixed scattered order with a small stagger, so it reads as a wave.
 
 const ease = [0.22, 1, 0.36, 1] as const
@@ -53,29 +53,20 @@ function Floor({ lit, full }: { lit: number; full: boolean }) {
 
 export default function ControlScene() {
   const ref = useRef<HTMLElement>(null)
-  // the models take turns on their own (no pinning, the section stays put): each holds for HOLD seconds while its line
-  // fills, then the next fades in. Hovering pauses it; the lines are buttons to jump to a model.
-  const HOLD = 5.5
-  const inView = useInView(ref, { amount: 0.4 })
-  const [k, setK] = useState(0), [hold, setHold] = useState(false)
-  const p = useMotionValue(rich ? 0 : 1) // the current model's turn, 0 -> 1
-  const run = useRef<ReturnType<typeof animate> | null>(null)
-  useEffect(() => {
-    p.set(0)
-    if (!rich) { p.set(1); return }
-    run.current = animate(p, 1, { duration: HOLD, ease: 'linear', onComplete: () => setK((x) => (x + 1) % N) })
-    return () => run.current?.stop()
-  }, [k, p])
-  useEffect(() => { const r = run.current; if (!r) return; if (inView && !hold) r.play(); else r.pause() }, [inView, hold, k])
-  const fills = ORDER.map((_, i) => useTransform(p, (v) => (i < k ? 1 : i === k ? v : 0)))
-  // Build-Operate-Transfer hands over desk by desk during its turn; the others hold one count
-  const [lit, setLit] = useState(COUNT[1])
-  useEffect(() => { const m = ORDER[k]; if (!m.rising) setLit(COUNT[m.control]) }, [k])
-  useMotionValueEvent(p, 'change', (v) => {
-    const m = ORDER[k]; if (!m.rising) return
-    const n = Math.round(COUNT[2] + (DESKS - COUNT[2]) * Math.min(1, Math.max(0, (v - 0.1) / 0.75)))
+  // scroll drives it: the section holds the two cards still in the middle of the screen while you scroll through the
+  // five models; each step swaps the card, its line fills with the scroll, Build-Operate-Transfer fills desk by desk
+  const { scrollYProgress: t } = useScroll({ target: ref, offset: ['start 0.2', 'end 0.8'] })
+  const x = useTransform(t, (v) => Math.min(N - 0.0001, Math.max(0, v * N)))
+  const [k, setK] = useState(0), [lit, setLit] = useState(COUNT[1])
+  useMotionValueEvent(x, 'change', (v) => {
+    const i = Math.floor(v), f = v - i, m = ORDER[i]
+    setK((o) => (o === i ? o : i))
+    const n = m.rising ? Math.round(COUNT[2] + (DESKS - COUNT[2]) * Math.min(1, Math.max(0, (f - 0.1) / 0.75))) : COUNT[m.control]
     setLit((o) => (o === n ? o : n))
   })
+  const fills = ORDER.map((_, i) => useTransform(x, (v) => Math.min(1, Math.max(0, v - i))))
+  // the lines are buttons: scroll to that model
+  const go = (i: number) => { const el = ref.current; if (!el) return; const top = el.getBoundingClientRect().top + window.scrollY, vh = window.innerHeight, span = el.offsetHeight - vh * 0.6; window.scrollTo({ top: top - vh * 0.2 + span * ((i + 0.3) / N), behavior: 'smooth' }) }
   const m = ORDER[k]
   // the control reading glides (a spring on transforms, no layout work while scrolling)
   const level = useSpring(lit / DESKS, { stiffness: 140, damping: 26 })
@@ -84,9 +75,9 @@ export default function ControlScene() {
 
 
   return (
-    <section ref={ref} className="relative bg-pale" onPointerEnter={() => setHold(true)} onPointerLeave={() => setHold(false)}>
+    <section ref={ref} className="relative bg-pale" style={{ height: rich ? `${N * 50 + 60}vh` : 'auto' }}>
       {/* two equal halves: the model card and the floor, the card as tall as the floor; the control reading under the floor */}
-      <div className={`grid content-center gap-x-[min(4vw,56px)] gap-y-6 px-6 py-12 lg:py-14 lg:grid-cols-2 lg:px-[max(3rem,calc(50%-604px))]`}>
+      <div className={`${rich ? 'sticky top-[max(5.5rem,calc(50svh-15rem))]' : ''} grid content-center gap-x-[min(4vw,56px)] gap-y-6 px-6 py-12 lg:py-14 lg:grid-cols-2 lg:px-[max(3rem,calc(50%-604px))]`}>
         <div className="relative lg:min-h-[21rem]">
           <AnimatePresence mode="wait" initial={false}>
             <motion.article key={k} className="relative flex flex-col overflow-hidden rounded-[clamp(22px,2.2vw,32px)] border border-solid border-[#3b1f70]/8 bg-white p-5 lg:h-full lg:p-8 shadow-[0_30px_70px_-40px_rgba(59,31,112,.45)]"
@@ -95,7 +86,7 @@ export default function ControlScene() {
               {/* the five models as thin lines; the one in front fills as you scroll */}
               <div className="relative -my-2 flex gap-1.5">
                 {ORDER.map((o, i) => (
-                  <button key={o.name} type="button" aria-label={o.name} aria-current={i === k} onClick={() => setK(i)} className="group/seg flex-1 py-2">
+                  <button key={o.name} type="button" aria-label={o.name} aria-current={i === k} onClick={() => go(i)} className="group/seg flex-1 py-2">
                     <span className="relative block h-[3px] overflow-hidden rounded-full bg-[#3b1f70]/10 transition-colors group-hover/seg:bg-[#3b1f70]/20">
                       <motion.span className="absolute inset-0 origin-left rounded-full bg-[#6d3fc0]" style={{ scaleX: fills[i] }} />
                     </span>
