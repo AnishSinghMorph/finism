@@ -125,7 +125,7 @@ function PhoneCard({ r }: { r: number }) {
         <Layer src={IMGS[r]} open={open} />
         <Orb id={r === 0} />
       </div>
-      <div className={`-mt-5 p-6 ${PANEL}`}>
+      <div className={`-mt-5 p-6 pt-12 ${PANEL}`}>
         {/* mounted hidden to hold its height, mounted again when the card arrives so its lines rise in */}
         <div key={seen ? 'on' : 'off'} className={seen ? '' : 'invisible'}><Panel r={r} /></div>
       </div>
