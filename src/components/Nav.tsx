@@ -6,8 +6,7 @@ import logoNav from '../assets/landing/logo-nav.svg'
 import { cta, nav } from '../routes'
 
 // inner pages that open on the dark hero (see components/DarkHero)
-const DARK = ['/solutions', '/why-gcc', '/why-finism', '/insights']
-export const isDark = (p: string) => DARK.some((d) => p === d || p.startsWith(d + '/'))
+export const DARK_PAGES = ['/solutions/services', '/solutions/operating-models']
 
 export default function Nav() {
   const [scrolled, setScrolled] = useState(false)
@@ -19,7 +18,7 @@ export default function Nav() {
   const { pathname } = useLocation()
   const home = pathname === '/'
   // pages that open on a black hero: transparent nav, white type, gold button
-  const dark = home || isDark(pathname)
+  const dark = home || DARK_PAGES.includes(pathname)
   const light = dark && !scrolled
 
   useEffect(() => { setMenu(false); setDrop(null) }, [pathname])
@@ -54,7 +53,7 @@ export default function Nav() {
               onFocus={() => kids && openDrop(item.label)} onBlur={(e) => kids && !e.currentTarget.contains(e.relatedTarget as Node) && closeDrop()}>
               <NavLink
                 to={item.to} aria-haspopup={kids ? 'true' : undefined} aria-expanded={kids ? open : undefined}
-                className={({ isActive }) => `relative flex items-center rounded-full px-4 py-2 text-sm transition-colors ${light ? (isActive ? 'border border-solid border-white/40 bg-[rgba(109,63,192,.4)] font-semibold text-white backdrop-blur-[8px] hover:text-[#cdb8ff]' : `border border-transparent ${open ? 'text-[#9b74e3]' : 'text-white'} hover:text-[#9b74e3]`) : `hover:text-purple ${isActive || open ? 'text-purple' : 'text-ink'}`}`}
+                className={({ isActive }) => `relative flex items-center rounded-full px-4 py-2 text-sm transition-colors ${light ? (isActive ? 'border border-solid border-white/40 bg-[rgba(109,63,192,.4)] font-semibold text-[#ffd166] backdrop-blur-[8px]' : `border border-transparent ${open ? 'text-[#9b74e3]' : 'text-white'} hover:text-[#9b74e3]`) : `hover:text-purple ${isActive || open ? 'text-purple' : 'text-ink'}`}`}
               >
                 {dark && <span aria-hidden className="mr-[0.45em] size-[0.36em] shrink-0 rounded-full bg-gradient-to-br from-[#a98ddd] to-[#6d3fc0]" />}
                 {item.label}

@@ -208,3 +208,14 @@ export function StageGlyph({ stage, className = '' }: { stage: 0 | 1 | 2; classN
     </svg>
   )
 }
+
+// a few faint nodes and lines beside the hero: the beginning of a system, not a finished one
+export function HeroSeed() {
+  const pts: P[] = [[50, 12], [22, 34], [50, 38], [74, 56]]
+  return (
+    <svg aria-hidden viewBox="0 0 100 70" className="pointer-events-none absolute right-6 top-28 hidden w-[34%] max-w-[26rem] md:block">
+      <g stroke="#6D3FC0" strokeWidth=".35" fill="none"><path d="M50 12 L50 38" strokeOpacity=".4" /><path d="M22 34 L50 38" strokeOpacity=".3" /><path d="M50 38 L74 56" strokeOpacity=".25" strokeDasharray="1.5 2.2" /></g>
+      {pts.map(([x, y], i) => <circle key={i} cx={x} cy={y} r={i === 2 ? 2.6 : 1.5} fill={i === 2 ? '#6D3FC0' : '#fff'} fillOpacity={i === 2 ? 0.55 : 1} stroke="#6D3FC0" strokeOpacity=".5" strokeWidth=".35" className="pulse" style={{ animationDelay: `${i * 1.4}s` }} />)}
+    </svg>
+  )
+}

@@ -46,7 +46,7 @@ export default function Profiles() {
   }, [hold])
 
   return (
-    <section className="px-5 pb-24 pt-20 sm:px-8 lg:px-[max(2.5rem,calc(50%-47.5rem))] lg:pb-32 lg:pt-28">
+    <section className="bg-pale px-5 pb-24 sm:px-8 lg:px-[max(2.5rem,calc(50%-47.5rem))] lg:pb-32">
       {/* desktop: panels side by side */}
       <div className="hidden h-[min(640px,78svh)] gap-4 lg:flex" onPointerEnter={() => setHold(true)} onPointerLeave={() => setHold(false)} role="tablist" aria-label="Who we help">
         {segments.map((s, i) => {
