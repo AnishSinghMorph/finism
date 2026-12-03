@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { rich } from '../../components/rich'
 import { ORDER, Icon } from './ControlScene'
 
-// The Operating Models opening: the heading on the left; on the right five glass layers stacked in isometric view, one
+// The Operating Models opening: the heading centred; below it five glass layers stacked in isometric view, one
 // per model, from the least control at the bottom to the most at the top, with a Lower -> Highest scale beside them.
 // A light climbs the stack layer by layer (control rising), in step with the list of models under the heading, and a
 // few points glow on the top layer. SVG only: transforms,
@@ -24,7 +24,7 @@ function Stack({ a }: { a: number }) {
   useEffect(() => { if (!rich) return; const id = setInterval(() => setLit([0, 0, 0].map(() => Math.floor(Math.random() * 25))), 1500); return () => clearInterval(id) }, [])
 
   return (
-    <motion.svg viewBox="0 0 560 450" className="mx-auto block w-full max-w-[520px] overflow-visible" aria-hidden
+    <motion.svg viewBox="-90 0 680 450" className="mx-auto block w-full max-w-[600px] overflow-visible" aria-hidden
       animate={rich ? { y: [0, -6, 0] } : undefined} transition={{ duration: 7, ease: 'easeInOut', repeat: Infinity }}>
       <defs>
         <linearGradient id="st-face" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#cdb8ff" stopOpacity=".2" /><stop offset=".55" stopColor="#6d3fc0" stopOpacity=".14" /><stop offset="1" stopColor="#3b1f70" stopOpacity=".1" /></linearGradient>
@@ -73,12 +73,12 @@ function Stack({ a }: { a: number }) {
 const LH = 46
 function Steps({ c }: { c: number }) {
   return (
-    <div className="relative mt-9 hidden h-[230px] overflow-hidden sm:block [mask-image:linear-gradient(180deg,transparent,#000_30%,#000_70%,transparent)]" aria-hidden>
+    <div className="relative h-[230px] overflow-hidden [mask-image:linear-gradient(180deg,transparent,#000_30%,#000_70%,transparent)]" aria-hidden>
       <AnimatePresence initial={false}>
         {[-2, -1, 0, 1, 2].map((d) => {
           const n = c + d, m = ORDER[((n % 5) + 5) % 5]
           return (
-            <motion.div key={n} className="absolute inset-x-0 flex items-center gap-3 font-body text-[17px] lg:justify-start"
+            <motion.div key={n} className="absolute inset-x-0 flex items-center gap-3 font-body text-[17px]"
               style={{ height: LH, top: 2 * LH }}
               initial={{ y: 3 * LH, opacity: 0 }} animate={{ y: d * LH, opacity: d === 0 ? 1 : Math.abs(d) === 1 ? 0.5 : 0.25 }} exit={{ y: -3 * LH, opacity: 0 }}
               transition={{ duration: 0.8, ease }}>
@@ -99,19 +99,20 @@ export default function HeroStack() {
   const [c, setC] = useState(0)
   useEffect(() => { if (!rich) return; const id = setInterval(() => setC((x) => x + 1), 1400); return () => clearInterval(id) }, [])
   return (
-    <section className="relative grid items-center gap-10 px-6 pb-16 pt-32 sm:px-8 lg:grid-cols-[1.05fr_1fr] lg:gap-6 lg:px-[max(2.5rem,calc(50%-38rem))] lg:pb-16 lg:pt-36">
+    <section className="relative flex flex-col items-center gap-6 px-6 pb-16 pt-32 sm:px-8 lg:gap-4 lg:pb-16 lg:pt-36">
       {/* a faint dot grid behind */}
       <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(rgba(205,184,255,.22)_1px,transparent_1.6px)] [background-size:30px_30px] [mask-image:radial-gradient(ellipse_70%_60%_at_50%_55%,#000_30%,transparent_80%)]" />
-      <div className="relative text-center lg:text-left">
+      <div className="relative text-center">
         <motion.p {...enter(0.1)} className="font-body text-[12px] font-semibold uppercase tracking-[.22em] text-[#b69af0]">Solutions / Operating models</motion.p>
         <motion.h1 {...enter(0.2)} className="mt-4 !font-sans font-bold !tracking-normal !text-white" style={{ fontSize: 'clamp(36px, 3.7vw, 64px)', lineHeight: 1.1 }}>
           Choose the model that fits your{' '}
           <span className="bg-clip-text text-transparent" style={{ backgroundImage: 'linear-gradient(100deg, #fff 0%, #e3d8ff 22%, #a98ddd 55%, #6d3fc0 100%)' }}>objectives</span>
         </motion.h1>
-        <motion.p {...enter(0.35)} className="mx-auto mt-5 max-w-[30em] font-body text-[17px] leading-[1.55] text-white/80 lg:mx-0 lg:text-[18px]">No model is best for everyone. Compare them on control, speed and investment.</motion.p>
-        <motion.div {...enter(0.5)} className="mx-auto max-w-[22rem] text-left lg:mx-0"><Steps c={c} /></motion.div>
+        <motion.p {...enter(0.35)} className="mx-auto mt-5 max-w-[30em] font-body text-[17px] leading-[1.55] text-white/80 lg:text-[18px]">No model is best for everyone. Compare them on control, speed and investment.</motion.p>
       </div>
-      <motion.div {...enter(0.3)} className="relative mx-auto w-full max-w-[min(520px,82vw)]"><Stack a={rich ? c % 5 : 4} /></motion.div>
+      {/* below the text: the stack centred; the models step in the hero's bottom-left corner, in line with the logo */}
+      <motion.div {...enter(0.3)} className="relative mx-auto w-full max-w-[min(600px,92vw)] lg:mt-4"><Stack a={rich ? c % 5 : 4} /></motion.div>
+      <motion.div {...enter(0.5)} className="absolute bottom-10 left-[max(2.5rem,calc(50%-44rem))] hidden w-[17rem] lg:block"><Steps c={c} /></motion.div>
     </section>
   )
 }
