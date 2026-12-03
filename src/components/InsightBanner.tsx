@@ -15,15 +15,16 @@ type Props = {
   word?: { src: string; alt: string; w: number; h: number; drop?: number } // the gradient word, design px at 75px type; drop = its descender
   accent?: string // or the last words as gradient text
   still?: boolean // no entrance animation
+  className?: string // extra classes on the banner (e.g. rounded corners)
   intro: string
   dark?: boolean
 }
 
-export default function InsightBanner({ img, pos, tint, grid, line1, line2, word, accent, intro, dark = true, still = false }: Props) {
+export default function InsightBanner({ img, pos, tint, grid, line1, line2, word, accent, intro, dark = true, still = false, className = '' }: Props) {
   const enter = (d: number) => (rich && !still ? { initial: { opacity: 0, y: 24 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.9, delay: d, ease } } : {})
   const ink = dark ? '!text-white' : '!text-black'
   return (
-    <section className="relative mb-16 flex min-h-[460px] lg:mb-24 items-center justify-center overflow-hidden px-6 pb-14 pt-32 text-center lg:min-h-[max(22.083vw,520px)] lg:pb-[3vw] lg:pt-[max(7rem,5.5vw)]">
+    <section className={`relative mb-16 flex min-h-[460px] lg:mb-24 items-center justify-center overflow-hidden px-6 pb-14 pt-32 text-center lg:min-h-[max(22.083vw,520px)] lg:pb-[3vw] lg:pt-[max(7rem,5.5vw)] ${className}`}>
       <img alt="" src={img} decoding="async" fetchPriority="high" className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: pos }} />
       {tint && <div aria-hidden className="absolute inset-0" style={{ background: tint }} />}
       <img aria-hidden alt="" src={grid} className="pointer-events-none absolute left-1/2 top-1/2 w-[77.5vw] min-w-[700px] max-w-none -translate-x-1/2 -translate-y-1/2" />

@@ -6,7 +6,9 @@ import founderImg from '../assets/why/founder.jpg'
 import lamarImg from '../assets/why/lamar.jpg'
 import glowA from '../assets/why/glow-a.svg'
 import glowB from '../assets/why/glow-b.svg'
-import heroGrid from '../assets/insights/grid.svg'
+import grid from '../assets/insights/grid.svg'
+import whyBanner from '../assets/why/why-banner.jpg'
+import InsightBanner from '../components/InsightBanner'
 
 const exp = [
   ['Advisory', 'Business case, target operating model, brownfield transformation across governance, location and organisation.'],
@@ -145,42 +147,17 @@ function Leadership() {
   )
 }
 
-// the opening: centred on the lavender page, a faint grid behind
-function Hero() {
-  return (
-    <section className="relative overflow-hidden px-6 pb-20 pt-40 text-center lg:pb-[6vw] lg:pt-[max(10rem,10vw)]">
-      <img aria-hidden alt="" src={heroGrid} className="pointer-events-none absolute left-1/2 top-[55%] w-[77.5vw] min-w-[700px] max-w-none -translate-x-1/2 -translate-y-1/2 opacity-70 [mask-image:radial-gradient(ellipse_45%_50%_at_50%_50%,#000_30%,transparent_80%)]" />
-      <h1 className="relative !font-sans font-bold !tracking-normal !text-black" style={{ fontSize: 'clamp(34px, 3.906vw, 75px)', lineHeight: 1.36 }}>
-        Practitioners who have<br className="hidden sm:block" />{' '}built and run <span className="bg-clip-text text-transparent" style={{ backgroundImage: 'linear-gradient(100deg, #cdb8ff 0%, #a98ddd 45%, #7c55d0 100%)' }}>GCCs</span>
-      </h1>
-      <p className="relative mx-auto mt-[max(16px,1.6vw)] max-w-[684px] font-body text-[17px] text-black lg:text-[clamp(17px,1.042vw,20px)]">Leadership, experience and the method behind every build.</p>
-    </section>
-  )
-}
-
 export default function WhyFinism() {
   return (
     <>
       <div className="bg-[#f4f1fb]">
-        <Hero />
+        <InsightBanner img={whyBanner} pos="85% 72%" tint="linear-gradient(90deg, rgba(20,12,38,.55) 0%, rgba(20,12,38,.25) 55%, rgba(20,12,38,0) 80%)" grid={grid}
+          line1="Practitioners who have" line2="built and run" accent="GCCs" intro="Meet the senior team behind every build, and the method they bring to yours." className="rounded-b-[28px] lg:rounded-b-[40px]" />
         <Leadership />
         <Brain />
       </div>
 
 
-      <section className="px-6 pt-24">
-        <div className="mx-auto grid max-w-6xl gap-10 md:grid-cols-2">
-          <Reveal>
-            <p className="eyebrow">Previous work</p>
-            <p className="mt-4 text-lg text-ink">Advisory, build and run delivered for global clients in retail, real estate services, insurance, food service and grocery.</p>
-            <p className="mt-3 text-muted">Case studies will follow.</p>
-          </Reveal>
-          <Reveal delay={0.1}>
-            <p className="eyebrow">Partners</p>
-            <p className="mt-4 font-sans text-2xl text-deep">Gopalan Workspace</p>
-          </Reveal>
-        </div>
-      </section>
       <CtaBand title="Work directly with the people who have done it." label="Book a Strategy Session" to="/plan-your-gcc/strategy-session" />
     </>
   )

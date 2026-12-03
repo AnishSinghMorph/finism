@@ -7,7 +7,7 @@ import { cta, nav } from '../routes'
 import { openContact } from './web3forms'
 
 // inner pages that open on the dark hero (see components/DarkHero)
-export const DARK_PAGES = ['/solutions/services', '/solutions/operating-models', '/insights', '/insights/research', '/plan-your-gcc']
+export const DARK_PAGES = ['/solutions/services', '/solutions/operating-models', '/insights', '/insights/research', '/plan-your-gcc', '/why-finism']
 
 export default function Nav() {
   const [scrolled, setScrolled] = useState(false)
