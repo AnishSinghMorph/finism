@@ -12,13 +12,15 @@ type Props = {
   grid: string
   line1: string
   line2?: string
-  word: { src: string; alt: string; w: number; h: number; drop?: number } // the gradient word, design px at 75px type; drop = its descender
+  word?: { src: string; alt: string; w: number; h: number; drop?: number } // the gradient word, design px at 75px type; drop = its descender
+  accent?: string // or the last words as gradient text
+  still?: boolean // no entrance animation
   intro: string
   dark?: boolean
 }
 
-export default function InsightBanner({ img, pos, tint, grid, line1, line2, word, intro, dark = true }: Props) {
-  const enter = (d: number) => (rich ? { initial: { opacity: 0, y: 24 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.9, delay: d, ease } } : {})
+export default function InsightBanner({ img, pos, tint, grid, line1, line2, word, accent, intro, dark = true, still = false }: Props) {
+  const enter = (d: number) => (rich && !still ? { initial: { opacity: 0, y: 24 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.9, delay: d, ease } } : {})
   const ink = dark ? '!text-white' : '!text-black'
   return (
     <section className="relative mb-16 flex min-h-[460px] lg:mb-24 items-center justify-center overflow-hidden px-6 pb-14 pt-32 text-center lg:min-h-[max(22.083vw,520px)] lg:pb-[3vw] lg:pt-[max(7rem,5.5vw)]">
@@ -29,7 +31,8 @@ export default function InsightBanner({ img, pos, tint, grid, line1, line2, word
         <motion.h1 {...enter(0.15)} className={`!font-sans font-bold !tracking-normal ${ink}`} style={{ fontSize: 'clamp(30px, 3.906vw, 75px)', lineHeight: 1.36 }}>
           {line1}<br />
           {line2 && <>{line2} </>}
-          <img src={word.src} alt={word.alt} className="inline-block" style={{ width: `${word.w / 75}em`, height: `${word.h / 75}em`, verticalAlign: `-${(word.drop ?? 0) / 75}em` }} />
+          {accent && <span className="bg-clip-text text-transparent" style={{ backgroundImage: 'linear-gradient(100deg, #f3eeff 0%, #cdb8ff 45%, #a98ddd 100%)' }}>{accent}</span>}
+          {word && <img src={word.src} alt={word.alt} className="inline-block" style={{ width: `${word.w / 75}em`, height: `${word.h / 75}em`, verticalAlign: `-${(word.drop ?? 0) / 75}em` }} />}
         </motion.h1>
         <motion.p {...enter(0.35)} className={`mx-auto mt-[max(16px,1.6vw)] max-w-[684px] font-body text-[17px] lg:text-[clamp(17px,1.042vw,20px)] ${dark ? 'text-white' : 'text-black'}`}>{intro}</motion.p>
       </div>
