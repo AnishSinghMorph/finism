@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { motion, useInView } from 'motion/react'
 import { rich } from '../../components/rich'
 import { brain } from '../../content'
-import BrainLive from './BrainLive'
+import BrainVideo from './BrainVideo'
 
 // "The GCC Brain" (Figma 332:215): a white 1796 x 1174 panel on the lavender page. The brain drawing sits in the middle;
 // four purple cards (gold titles) are joined to points on it by thin elbow lines; the three gains run along the foot.
@@ -16,10 +16,10 @@ const gains = [['Faster', 'Weeks of work in days.'], ['More consistent', 'A prov
 // the cards in brain order (Your information, How it connects, Our GCC knowledge, The AI workflow), design px:
 // card top-left, the point on the brain, and the elbow the line turns at
 const SPOTS = [
-  { card: [142, 331], dot: [685, 535], elbow: [590, 440], from: [465, 440] },
-  { card: [203, 708], dot: [760, 698], elbow: [674, 784], from: [526, 784] },
-  { card: [1335, 358], dot: [1080, 537], elbow: [1186, 431], from: [1335, 431] },
-  { card: [1251, 776], dot: [1025, 793], elbow: [1079, 847], from: [1251, 847] },
+  { card: [142, 331], dot: [743, 481], elbow: [702, 440], from: [465, 440] },
+  { card: [203, 708], dot: [758, 684], elbow: [658, 784], from: [526, 784] },
+  { card: [1335, 358], dot: [1079, 498], elbow: [1146, 431], from: [1335, 431] },
+  { card: [1251, 776], dot: [1053, 735], elbow: [1165, 847], from: [1251, 847] },
 ] as const
 const CARD_W = 323, CARD_H = 145
 const CARD = 'rounded-[14px] border border-white/40 bg-[linear-gradient(160deg,rgba(160,130,214,.95),rgba(132,98,196,.95))] shadow-[0_24px_40px_-18px_rgba(59,31,112,.45)]'
@@ -36,7 +36,7 @@ const run = (s: { from: readonly number[]; elbow: readonly number[]; dot: readon
   const a = Math.hypot(s.elbow[0] - s.from[0], s.elbow[1] - s.from[1]), b = Math.hypot(s.dot[0] - s.elbow[0], s.dot[1] - s.elbow[1])
   return { cx: [s.from[0], s.elbow[0], s.dot[0]], cy: [s.from[1], s.elbow[1], s.dot[1]], times: [0, a / (a + b), 1] }
 }
-const BX = 556, BY = 406, BW = 680, BH = 453 // the brain image's box (3:2), design px
+const BX = 497, BY = 407, BW = 800, BH = 450 // the brain film's frame (16:9), design px
 const TRAVEL = 0.75 // seconds for a signal to reach the brain
 // phones: the brain in a BW x MH box (PAD of room above and below for the lines); points are the desktop ones moved
 // into it. Lines leave the card stack above (top edge) or below (bottom edge), drop straight, then angle to the point.
@@ -50,10 +50,12 @@ const MSPOTS = [
 ] as const
 
 // phones, one column: the stretch of a far card's line seen between two stacked cards (it passes behind the near one)
+// the phone box is 150% of the column (the film has wide white margins), so a line at x in the box sits here
+const ZOOM = 1.5
 const Gap = ({ x, on }: { x: number; on: boolean }) => (
   <div aria-hidden className="relative h-3 sm:hidden">
-    <span className="absolute inset-y-0 w-px bg-[#3b1f70]/45" style={{ left: `${(x / BW) * 100}%` }} />
-    <span className="absolute inset-y-0 w-[2px] -translate-x-[.5px] bg-[#2cc7c2] transition-opacity duration-500" style={{ left: `${(x / BW) * 100}%`, opacity: on ? 1 : 0 }} />
+    <span className="absolute inset-y-0 w-px bg-[#3b1f70]/45" style={{ left: `${((x / BW) * ZOOM - (ZOOM - 1) / 2) * 100}%` }} />
+    <span className="absolute inset-y-0 w-[2px] -translate-x-[.5px] bg-[#2cc7c2] transition-opacity duration-500" style={{ left: `${((x / BW) * ZOOM - (ZOOM - 1) / 2) * 100}%`, opacity: on ? 1 : 0 }} />
   </div>
 )
 
@@ -85,10 +87,10 @@ export default function Brain() {
             <p className="font-body leading-[1.6] text-[#726887]" style={{ fontSize: u(18), marginTop: u(28) }}>{INTRO}</p>
           </div>
 
-          {/* the brain: it rises into view; electricity runs through it (BrainLive) */}
+          {/* the brain: it rises into view; a looping film of its neurons firing (BrainVideo) */}
           <motion.div className="absolute" style={{ left: u(BX), top: u(BY), width: u(BW), height: u(BH) }}
             variants={{ h: { clipPath: 'inset(140% -40% -40% -40%)' }, s: { clipPath: 'inset(-40% -40% -40% -40%)', transition: { duration: 1.5, ease } } }}>
-            <BrainLive fire={step} at={at} active={inView} tilt />
+            <BrainVideo fire={step} at={at} active={inView} />
           </motion.div>
 
           {/* lines and points */}
@@ -131,7 +133,7 @@ export default function Brain() {
         </motion.div>
 
         {/* phones and tablets */}
-        <div className="px-6 py-12 sm:px-10 lg:hidden">
+        <div className="overflow-hidden rounded-[28px] px-6 py-12 sm:px-10 lg:hidden">
           <p className="font-body text-sm uppercase text-purple">How we work</p>
           <h2 className="mt-2 !font-sans text-[34px] font-medium !tracking-normal !text-black">The GCC <span className="text-[#3b1f70]">Brain</span></h2>
           <p className="mt-4 font-body text-[15px] leading-[1.6] text-[#726887]">{INTRO}</p>
@@ -139,9 +141,9 @@ export default function Brain() {
               below; each card has its own line from the stack to its point, and the signal runs along it */}
           {/* on one column the far card's line shows in the gap between the two cards, so it reads as its own */}
           <div className="mt-8 grid sm:grid-cols-2 sm:gap-3"><Card on={step === 0} t={brain[0][0]} d={brain[0][1]} style={{ padding: 20 }} /><Gap x={MSPOTS[0].from[0]} on={step === 0} /><Card on={step === 2} t={brain[2][0]} d={brain[2][1]} style={{ padding: 20 }} /></div>
-          <div className="relative mx-auto w-full max-w-[460px]" style={{ aspectRatio: `${BW} / ${MH}` }}>
+          <div className="relative -mx-[25%] w-[150%] sm:mx-auto sm:w-full sm:max-w-[560px]" style={{ aspectRatio: `${BW} / ${MH}` }}>
             <div className="absolute inset-x-0" style={{ top: `${(PAD / MH) * 100}%`, height: `${(BH / MH) * 100}%` }}>
-              <BrainLive fire={step} at={at} active={inView} />
+              <BrainVideo fire={step} at={at} active={inView} />
             </div>
             <svg aria-hidden className="absolute inset-0 h-full w-full overflow-visible" viewBox={`0 0 ${BW} ${MH}`}>
               {MSPOTS.map((m, i) => (

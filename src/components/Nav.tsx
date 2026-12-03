@@ -7,7 +7,7 @@ import { cta, nav } from '../routes'
 import { openContact } from './web3forms'
 
 // inner pages that open on the dark hero (see components/DarkHero)
-export const DARK_PAGES = ['/solutions/services', '/solutions/operating-models', '/insights', '/insights/research', '/plan-your-gcc', '/why-finism']
+export const DARK_PAGES = ['/solutions/services', '/solutions/operating-models', '/insights', '/insights/faq', '/insights/research', '/plan-your-gcc', '/plan-your-gcc/readiness-check', '/plan-your-gcc/business-case', '/plan-your-gcc/strategy-session', '/why-finism']
 
 export default function Nav() {
   const [scrolled, setScrolled] = useState(false)
@@ -19,7 +19,7 @@ export default function Nav() {
   const { pathname } = useLocation()
   const home = pathname === '/'
   // pages that open on a black hero: transparent nav, white type, gold button
-  const dark = home || DARK_PAGES.includes(pathname)
+  const dark = home || DARK_PAGES.includes(pathname) || pathname.startsWith('/insights/guides/')
   const light = dark && !scrolled
 
   useEffect(() => { setMenu(false); setDrop(null) }, [pathname])

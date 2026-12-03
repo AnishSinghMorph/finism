@@ -1,10 +1,15 @@
-import PageHero from '../components/PageHero'
+import { DarkBlock } from '../components/DarkHero'
+import HeadHero, { Glow } from '../components/HeadHero'
 import IntakeForm from '../components/IntakeForm'
 
 export default function BusinessCase() {
   return (
     <>
-      <PageHero eyebrow="Plan your GCC / Business Case" title={<>Test whether the case <em>justifies the investment.</em></>} intro="Free, built by a Finism practitioner. You receive an initial assessment of potential costs, staffing considerations and financial feasibility, based on the information provided and stated assumptions." />
+      {/* the Insights pages' purple opening; illustration to come (art={...}) */}
+      <DarkBlock fade="0px" round={false}>
+        <HeadHero title={<>Test whether the case <Glow>justifies the investment.</Glow></>} intro="Free, built by a Finism practitioner. You receive an initial assessment of potential costs, staffing considerations and financial feasibility, based on the information provided and stated assumptions." />
+      </DarkBlock>
+      <div className="h-10 lg:h-14" />
       <section className="px-6 pb-28">
         <div className="mx-auto max-w-2xl">
           <IntakeForm

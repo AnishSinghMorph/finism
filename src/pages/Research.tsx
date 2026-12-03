@@ -1,7 +1,10 @@
-import InsightBanner from '../components/InsightBanner'
-import bg from '../assets/insights/research-bg.jpg'
-import grid from '../assets/insights/grid-faq.svg'
-import roundtables from '../assets/insights/roundtables.svg'
+import { DarkBlock } from '../components/DarkHero'
+import HeadHero, { Glow } from '../components/HeadHero'
+import HoloArt from '../components/HoloArt'
+import room from '../assets/insights/research-room.svg'
+import pSearch from '../assets/insights/research-panel-search.svg'
+import pChart from '../assets/insights/research-panel-chart.svg'
+import pCal from '../assets/insights/research-panel-cal.svg'
 import Reveal from '../components/Reveal'
 import CtaBand from '../components/CtaBand'
 import card1 from '../assets/insights/research-card-1.jpg'
@@ -21,7 +24,12 @@ const ART = [card1, card2, card3]
 export default function Research() {
   return (
     <>
-      <InsightBanner img={bg} pos="50% 73%" tint="rgba(59,31,112,.62)" grid={grid} line1="Original research and" line2="invite-only" word={{ src: roundtables, alt: 'roundtables.', w: 429.21, h: 53.63 }} intro="What is new from Finism." />
+      <DarkBlock fade="0px" round={false}>
+        <HeadHero art={{ node: <HoloArt w={1314} h={482} shift={2.9} beam={{ x: 47.1, y: 62, top: 14, width: 62 }} base={[{ src: room }]}
+            floats={[{ src: pSearch, origin: '26.1% 31.8%', delay: 0 }, { src: pChart, origin: '47.6% 24.7%', delay: -1.8 }, { src: pCal, origin: '69% 31.7%', delay: -3.4 }]} />,
+            className: 'w-[min(104vw,560px)] sm:w-[max(48vw,640px)]' }} intro="What is new from Finism." title={<>Original research and<br className="hidden sm:block" />{' '}invite-only <Glow>roundtables.</Glow></>} />
+      </DarkBlock>
+      <div className="h-10 lg:h-14" />
       <section className="px-6">
         <div className="mx-auto grid max-w-6xl gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-8">
           {items.map(([t, d, tag], n) => {

@@ -1,7 +1,7 @@
-import InsightBanner from '../components/InsightBanner'
-import bg from '../assets/insights/faq-bg.jpg'
-import grid from '../assets/insights/grid-faq.svg'
-import plainly from '../assets/insights/plainly.svg'
+import { DarkBlock } from '../components/DarkHero'
+import HeadHero, { Glow } from '../components/HeadHero'
+import head from '../assets/insights/faq-head-base.webp'
+import marks from '../assets/insights/faq-head-top.webp'
 import Accordion from '../components/Accordion'
 import CtaBand from '../components/CtaBand'
 import { faq } from '../content'
@@ -9,7 +9,11 @@ import { faq } from '../content'
 export default function Faq() {
   return (
     <>
-      <InsightBanner dark={false} img={bg} pos="50% 65%" tint="linear-gradient(182deg, rgba(255,255,255,.24) 28.9%, rgba(109,63,192,.24) 134.8%)" grid={grid} line1="Building a GCC," line2="answered" word={{ src: plainly, alt: 'plainly.', w: 241.49, h: 67.2, drop: 12.75 }} intro="Straight answers to the questions teams ask before they start." />
+      <DarkBlock fade="0px" round={false}>
+        <HeadHero layers={{ top: marks, base: head, cut: 530 / 1456 }} pops imgW={829} imgH={1456} intro="Straight answers to the questions teams ask before they start."
+          title={<>Building a GCC,<br />answered <Glow>plainly.</Glow></>} />
+      </DarkBlock>
+      <div className="h-10 lg:h-14" />
       <section className="px-6">
         <div className="mx-auto max-w-4xl"><Accordion items={faq} /></div>
       </section>

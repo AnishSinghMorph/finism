@@ -1,4 +1,5 @@
-import PageHero from '../components/PageHero'
+import { DarkBlock } from '../components/DarkHero'
+import HeadHero, { Glow } from '../components/HeadHero'
 import IntakeForm from '../components/IntakeForm'
 
 const tz = Intl.DateTimeFormat().resolvedOptions().timeZone
@@ -6,7 +7,11 @@ const tz = Intl.DateTimeFormat().resolvedOptions().timeZone
 export default function StrategySession() {
   return (
     <>
-      <PageHero eyebrow="Plan your GCC / Strategy Session" title={<>Decide how to build, optimise <em>or scale your centre.</em></>} intro="30 to 45 minutes with a senior Finism practitioner: a view on model, location, risks and your first 90 days." />
+      {/* the Insights pages' purple opening; illustration to come (art={...}) */}
+      <DarkBlock fade="0px" round={false}>
+        <HeadHero title={<>Decide how to build, optimise <Glow>or scale your centre.</Glow></>} intro="30 to 45 minutes with a senior Finism practitioner: a view on model, location, risks and your first 90 days." />
+      </DarkBlock>
+      <div className="h-10 lg:h-14" />
       <section className="px-6 pb-28">
         <div className="mx-auto max-w-2xl">
           <IntakeForm

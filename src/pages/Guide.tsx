@@ -1,5 +1,6 @@
 import { Link, useParams } from 'react-router-dom'
-import PageHero from '../components/PageHero'
+import { DarkBlock } from '../components/DarkHero'
+import HeadHero, { Glow } from '../components/HeadHero'
 import Reveal from '../components/Reveal'
 import CtaBand from '../components/CtaBand'
 import Stub from './Stub'
@@ -13,7 +14,10 @@ export default function Guide() {
   const g = guides[i], nxt = guides[(i + 1) % guides.length]
   return (
     <>
-      <PageHero eyebrow={`Insights / Guide 0${i + 1}`} title={<>{g.title}<em>.</em></>} intro="Placeholder: a plain-language summary of this guide will go here." />
+      <DarkBlock fade="0px" round={false}>
+        <HeadHero title={<>{g.title}<Glow>.</Glow></>} intro="Placeholder: a plain-language summary of this guide will go here." />
+      </DarkBlock>
+      <div className="h-10 lg:h-14" />
       <section className="px-6">
         <div className="mx-auto max-w-3xl space-y-12">
           {['What to know', 'What to decide', 'What to do next'].map((h) => (

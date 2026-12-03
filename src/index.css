@@ -86,3 +86,18 @@ html.lenis, html.lenis body { height: auto; }
 .head-float { animation: head-float 6s ease-in-out infinite; }
 @keyframes spark { 0% { transform: translate(var(--dx, 0px), -190px) scale(1); opacity: 0 } 20% { opacity: 1 } 80% { opacity: .9 } 100% { transform: translate(0, 0) scale(.3); opacity: 0 } }
 .spark { animation: spark 4s ease-out infinite; will-change: transform, opacity; }
+/* FAQ opening: the question marks sway on their own; small ones pop up and drift away (transform + opacity only) */
+@keyframes marks-sway { 0%, 100% { transform: rotate(-1.6deg) scale(1) } 50% { transform: rotate(1.6deg) scale(1.025) } }
+.marks-sway { animation: marks-sway 5s ease-in-out infinite; will-change: transform; }
+@keyframes q-pop { 0% { transform: translateY(10px) scale(.4) rotate(-12deg); opacity: 0 } 20% { transform: translateY(0) scale(1) rotate(0); opacity: 1 } 70% { opacity: .85 } 100% { transform: translateY(-40px) scale(.9) rotate(10deg); opacity: 0 } }
+.q-pop { animation: q-pop 3.6s ease-out infinite; will-change: transform, opacity; }
+/* Guides opening: the cards float out of the book, each on its own beat; the glow under them breathes */
+@keyframes book-card { 0%, 100% { transform: translateY(0) rotate(0deg) } 50% { transform: translateY(-2.2%) rotate(-1.5deg) } }
+.book-card { animation: book-card 5.4s ease-in-out infinite; will-change: transform; }
+@keyframes book-glow { 0%, 100% { opacity: .65 } 50% { opacity: 1 } }
+.book-glow { animation: book-glow 4.5s ease-in-out infinite; }
+/* HoloArt: the projector's cone pulses; a glint sweeps across each floating piece */
+@keyframes holo-beam { 0%, 100% { opacity: .55; transform: scaleY(.96) } 50% { opacity: 1; transform: scaleY(1) } }
+.holo-beam { animation: holo-beam 4s ease-in-out infinite; transform-origin: 50% 100%; }
+.holo-sweep { position: absolute; top: 0; bottom: 0; left: -30%; width: 22%; background: linear-gradient(100deg, rgba(255,255,255,0), rgba(255,255,255,.55), rgba(255,255,255,0)); animation: holo-sweep 5s ease-in-out infinite; will-change: transform; }
+@keyframes holo-sweep { 0% { transform: translateX(0) } 40%, 100% { transform: translateX(650%) } }

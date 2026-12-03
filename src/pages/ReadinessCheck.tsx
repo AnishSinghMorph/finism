@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { AnimatePresence, motion } from 'motion/react'
-import PageHero from '../components/PageHero'
+import { DarkBlock } from '../components/DarkHero'
+import HeadHero, { Glow } from '../components/HeadHero'
 import { ease } from '../components/Reveal'
 import { readiness, type Answers } from '../readiness'
 import { MAIL, sendForm } from '../components/web3forms'
@@ -49,7 +50,11 @@ export default function ReadinessCheck() {
 
   return (
     <>
-      <PageHero eyebrow="Plan your GCC / Readiness Check" title={<>Find your <em>starting point.</em></>} intro="Three questions, about five minutes. Already running a centre? Choose that option and go straight to a Strategy Session. You see which operating model to look at first, what to settle before you commit, and the next step that suits you." />
+      {/* the Insights pages' purple opening; illustration to come (art={...}) */}
+      <DarkBlock fade="0px" round={false}>
+        <HeadHero title={<>Find your <Glow>starting point.</Glow></>} intro="Three questions, about five minutes. Already running a centre? Choose that option and go straight to a Strategy Session. You see which operating model to look at first, what to settle before you commit, and the next step that suits you." />
+      </DarkBlock>
+      <div className="h-10 lg:h-14" />
       <section className="px-6 pb-28">
         <div className="mx-auto grid max-w-6xl gap-6 md:grid-cols-[1.1fr_0.9fr]">
           <div className="min-h-[26rem] rounded-3xl border border-hairline p-8 md:p-10">
