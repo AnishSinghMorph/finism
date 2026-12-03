@@ -1,5 +1,8 @@
 import { Link } from 'react-router-dom'
-import PageHero from '../components/PageHero'
+import InsightBanner from '../components/InsightBanner'
+import bg from '../assets/insights/insights-bg.jpg'
+import grid from '../assets/insights/grid.svg'
+import decide from '../assets/insights/decide.svg'
 import Reveal from '../components/Reveal'
 import Accordion from '../components/Accordion'
 import CtaBand from '../components/CtaBand'
@@ -8,7 +11,7 @@ import { guides, popularQs } from '../content'
 export default function Insights() {
   return (
     <>
-      <PageHero eyebrow="Insights" title={<>Learn before <em>you decide.</em></>} intro="Plain-language guides, answers and research. No forms, no sales pitch." />
+      <InsightBanner img={bg} pos="0% 59%" grid={grid} line1="Learn before you" word={{ src: decide, alt: 'decide.', w: 237.43, h: 54.45 }} intro="Plain-language guides, answers and research. No forms, no sales pitch." />
       <section className="px-6">
         <div className="mx-auto max-w-6xl">
           <Reveal><p className="eyebrow">Guides</p></Reveal>
