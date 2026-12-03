@@ -12,6 +12,7 @@ import { loaded } from '../../components/shimmer'
 import { A as IMG } from './assets'
 import { FIG_SHADOW } from './u'
 import { deck, questions, journeyCopy, india } from './copy'
+import { openContact } from '../../components/web3forms'
 
 // Phones and tablets: the same story as the desktop design, stacked. Anchors for the 3D orb keep the same ids.
 const glass = 'backdrop-blur-[8.7px] bg-[rgba(109,63,192,.4)] border-[1.2px] border-solid border-white/[.38]'
@@ -438,7 +439,7 @@ export default function Mobile() {
           <div className="h-[min(27vw,112px)] w-[min(27vw,112px)] shrink-0"><PlanBadge core="40%" /></div>
         </div>
         <div className="relative mt-8 border-t border-white/15 pt-5">
-          <a href="mailto:contact@finismsolutions.com" className="font-body text-[13px] text-white/85 underline-offset-4 hover:text-[#ffd166] hover:underline">contact@finismsolutions.com</a>
+          <a href="mailto:contact@finismsolutions.com" onClick={openContact} className="font-body text-[13px] text-white/85 underline-offset-4 hover:text-[#ffd166] hover:underline">contact@finismsolutions.com</a>
           <p className="mt-1.5 font-body text-[12px] text-[#d4d4d4]/70">© 2026 Finism Solutions Pvt Ltd</p>
         </div>
       </section>

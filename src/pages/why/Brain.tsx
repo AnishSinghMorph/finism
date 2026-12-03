@@ -43,11 +43,44 @@ const run = (s: (typeof SPOTS)[number]) => {
 const BX = 596, BY = 384, BW = 601, BH = 497 // the brain's box, design px
 const TRAVEL = 0.75 // seconds for a signal to reach the brain
 
+// the light in the brain's own lines: the drawing (as a flat stencil) masks a wandering violet light and, when a signal
+// lands, a gold ripple from that point
+function Lit({ stencil, step }: { stencil: string | null; step: number }) {
+  if (!stencil) return null
+  const sp = step >= 0 ? SPOTS[step] : null
+  return (
+    <div aria-hidden className="absolute inset-0 overflow-hidden [transform:translateZ(0)]" style={{ maskImage: `url(${stencil})`, WebkitMaskImage: `url(${stencil})`, maskSize: '100% 100%', WebkitMaskSize: '100% 100%' }}>
+      <div className="brain-drift absolute left-[22%] top-[18%] aspect-square w-[52%] rounded-full bg-[radial-gradient(circle,rgba(109,63,192,.95),rgba(139,92,246,.5)_40%,rgba(139,92,246,0)_68%)] will-change-transform" />
+      {sp && (
+        <motion.div key={step} className="absolute aspect-square w-[95%] rounded-full bg-[radial-gradient(circle,rgba(255,209,102,.55)_0%,rgba(255,209,102,.15)_30%,#ffd166_42%,#ffb020_47%,#8b5cf6_55%,rgba(109,63,192,0)_66%)] will-change-transform"
+          style={{ left: `${((sp.dot[0] - BX) / BW) * 100 - 47.5}%`, top: `${((sp.dot[1] - BY) / BH) * 100 - (47.5 * BW) / BH}%` }}
+          initial={{ scale: 0, opacity: 0 }} animate={{ scale: [0.05, 1.9], opacity: [0, 1, 0] }} transition={{ duration: 1.9, delay: TRAVEL - 0.05, ease: 'easeOut', opacity: { duration: 1.9, delay: TRAVEL - 0.05, times: [0, 0.15, 1] } }} />
+      )}
+    </div>
+  )
+}
+
+// phones: the short line between a pair of cards and the brain; a signal runs down it (cards above) or up it (below)
+function Stem({ up, active, k }: { up: boolean; active: boolean; k: number }) {
+  return (
+    <div aria-hidden className="relative mx-auto my-1 h-12 w-px bg-[#3b1f70]/35">
+      {active && (
+        <>
+          <motion.span key={k} className="absolute inset-0 bg-[#ffd166]" style={{ originY: up ? 1 : 0 }}
+            initial={{ scaleY: 0, opacity: 1 }} animate={{ scaleY: 1, opacity: [1, 1, 0] }} transition={{ scaleY: { duration: TRAVEL, ease: 'linear' }, opacity: { duration: 1.6, times: [0, 0.5, 1] } }} />
+          <motion.span key={`h${k}`} className="absolute left-1/2 h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#fff4d6] ring-2 ring-[#ffd166]"
+            initial={{ top: up ? '100%' : '0%', opacity: 1 }} animate={{ top: up ? '0%' : '100%', opacity: [1, 1, 0] }} transition={{ top: { duration: TRAVEL, ease: 'linear' }, opacity: { duration: TRAVEL + 0.25, times: [0, 0.75, 1] } }} />
+        </>
+      )}
+    </div>
+  )
+}
+
 export default function Brain() {
   const view = rich ? { initial: 'h', whileInView: 's', viewport: { once: true, margin: '-15% 0px' } } : {}
   // the signal: every 2.2s the next card lights, a pulse runs down its line and lights the brain from that point.
   // Hovering a card fires it and holds the cycle.
-  const box = useRef<HTMLDivElement>(null)
+  const box = useRef<HTMLElement>(null)
   const inView = useInView(box, { margin: '-20% 0px' })
   const [step, setStep] = useState(-1)
   const [hold, setHold] = useState(false)
@@ -75,10 +108,10 @@ export default function Brain() {
     return () => { if (url) URL.revokeObjectURL(url) }
   }, [])
   return (
-    <section className="px-4 pb-24 sm:px-6 lg:px-[3.2vw]">
+    <section ref={box} className="px-4 pb-24 sm:px-6 lg:px-[3.2vw]">
       <div className="mx-auto max-w-[1796px] rounded-[28px] bg-white lg:rounded-[40px]">
         {/* desktop */}
-        <motion.div ref={box} {...view} className="relative hidden [container-type:inline-size] lg:block" style={{ aspectRatio: '1796 / 1174' }}>
+        <motion.div {...view} className="relative hidden [container-type:inline-size] lg:block" style={{ aspectRatio: '1796 / 1174' }}>
           <div className="absolute" style={{ left: u(138), top: u(80), width: u(1080) }}>
             <p className="font-body uppercase text-purple" style={{ fontSize: u(20) }}>How we work</p>
             <h2 className="!font-sans font-medium !tracking-normal !text-black" style={{ fontSize: u(60), marginTop: u(14), lineHeight: 1.15 }}>The GCC <span className="text-[#3b1f70]">Brain</span></h2>
@@ -89,18 +122,7 @@ export default function Brain() {
           <motion.div className="absolute" style={{ left: u(BX), top: u(BY), width: u(BW), height: u(BH) }}
             variants={{ h: { clipPath: 'inset(140% -40% -40% -40%)' }, s: { clipPath: 'inset(-40% -40% -40% -40%)', transition: { duration: 1.5, ease } } }}>
             <Slot className="relative h-full w-full object-contain" />
-            {stencil && (
-              <div aria-hidden className="absolute inset-0 overflow-hidden [transform:translateZ(0)]" style={{ maskImage: `url(${stencil})`, WebkitMaskImage: `url(${stencil})`, maskSize: '100% 100%', WebkitMaskSize: '100% 100%' }}>
-                {/* a soft light that wanders through the brain */}
-                <div className="brain-drift absolute will-change-transform left-[22%] top-[18%] aspect-square w-[52%] rounded-full bg-[radial-gradient(circle,rgba(109,63,192,.95),rgba(139,92,246,.5)_40%,rgba(139,92,246,0)_68%)]" />
-                {/* the wave from the point the signal reached */}
-                {sp && (
-                  <motion.div key={step} className="absolute aspect-square w-[95%] will-change-transform rounded-full bg-[radial-gradient(circle,rgba(255,209,102,.55)_0%,rgba(255,209,102,.15)_30%,#ffd166_42%,#ffb020_47%,#8b5cf6_55%,rgba(109,63,192,0)_66%)]"
-                    style={{ left: `${((sp.dot[0] - BX) / BW) * 100 - 47.5}%`, top: `${((sp.dot[1] - BY) / BH) * 100 - (47.5 * BW) / BH}%` }}
-                    initial={{ scale: 0, opacity: 0 }} animate={{ scale: [0.05, 1.9], opacity: [0, 1, 0] }} transition={{ duration: 1.9, delay: TRAVEL - 0.05, ease: 'easeOut', opacity: { duration: 1.9, delay: TRAVEL - 0.05, times: [0, 0.15, 1] } }} />
-                )}
-              </div>
-            )}
+            <Lit stencil={stencil} step={step} />
           </motion.div>
 
           {/* lines and points */}
@@ -147,9 +169,21 @@ export default function Brain() {
           <p className="font-body text-sm uppercase text-purple">How we work</p>
           <h2 className="mt-2 !font-sans text-[34px] font-medium !tracking-normal !text-black">The GCC <span className="text-[#3b1f70]">Brain</span></h2>
           <p className="mt-4 font-body text-[15px] leading-[1.6] text-[#726887]">{INTRO}</p>
-          <Slot className="mx-auto mt-8 aspect-[600/497] w-full max-w-[420px] object-contain" />
-          <div className="mt-8 grid gap-3 sm:grid-cols-2">
-            {brain.map(([t, d]) => <Card key={t} t={t} d={d} style={{ padding: 20 }} />)}
+          {/* the first two cards, the brain between, the last two */}
+          <div className="mt-8"><div className="grid gap-3 sm:grid-cols-2">
+            {[0, 1].map((i) => <Card key={i} on={step === i} t={brain[i][0]} d={brain[i][1]} style={{ padding: 20 }} />)}
+          </div></div>
+          <Stem up={false} active={step === 0 || step === 1} k={step} />
+          <div className="relative mx-auto aspect-[601/497] w-full max-w-[420px]">
+            <Slot className="h-full w-full object-contain" />
+            <Lit stencil={stencil} step={step} />
+            <svg aria-hidden className="absolute inset-0 h-full w-full overflow-visible" viewBox={`0 0 ${BW} ${BH}`}>
+              {SPOTS.map((p, i) => <circle key={i} cx={p.dot[0] - BX} cy={p.dot[1] - BY} r="11" stroke="#a98ddd" strokeWidth="4" style={{ fill: step === i ? '#ffd166' : '#6d3fc0', transition: `fill .4s ${step === i ? TRAVEL : 0}s` }} />)}
+            </svg>
+          </div>
+          <Stem up active={step === 2 || step === 3} k={step} />
+          <div className="grid gap-3 sm:grid-cols-2">
+            {[2, 3].map((i) => <Card key={i} on={step === i} t={brain[i][0]} d={brain[i][1]} style={{ padding: 20 }} />)}
           </div>
           <div className="mt-10 grid gap-6 border-t border-[#3b1f70]/40 pt-6 sm:grid-cols-3">
             {gains.map(([t, d]) => <div key={t}><p className="!font-sans text-2xl font-medium text-[#3b1f70]">{t}</p><p className="mt-1 font-body text-[15px] text-black">{d}</p></div>)}

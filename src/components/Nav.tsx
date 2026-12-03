@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import Logo from './Logo'
 import logoNav from '../assets/landing/logo-nav.svg'
 import { cta, nav } from '../routes'
+import { openContact } from './web3forms'
 
 // inner pages that open on the dark hero (see components/DarkHero)
 export const DARK_PAGES = ['/solutions/services', '/solutions/operating-models', '/insights', '/insights/research', '/plan-your-gcc']
@@ -140,7 +141,7 @@ export default function Nav() {
                 <Link to={cta.to} className="flex h-[52px] items-center justify-center gap-2 rounded-full bg-[#ffd166] font-body text-[16px] font-semibold text-[#241640]">{cta.label} <span aria-hidden>↗</span></Link>
                 <div className="mt-3 flex items-center justify-between font-body text-[11.5px] text-white/55">
                   <span>Made to build. Made to last.</span>
-                  <a href="mailto:contact@finismsolutions.com" className="underline-offset-4 hover:underline">contact@finismsolutions.com</a>
+                  <a href="mailto:contact@finismsolutions.com" onClick={openContact} className="underline-offset-4 hover:underline">contact@finismsolutions.com</a>
                 </div>
               </motion.div>
             </div>

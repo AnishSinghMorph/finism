@@ -4,6 +4,7 @@ import { motion } from 'motion/react'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Nav from './components/Nav'
 import Footer from './components/Footer'
+import ContactDialog from './components/ContactDialog'
 import { useSmoothScroll } from './components/useSmoothScroll'
 import { pages } from './routes'
 import { guides } from './content'
@@ -100,6 +101,7 @@ export default function App() {
       </motion.main>
       {location.pathname !== '/' && <Footer />}
       {dot && <Suspense fallback={null}><Dot3D /></Suspense>}
+      <ContactDialog />
     </>
   )
 }

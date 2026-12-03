@@ -4,6 +4,7 @@ import { animate, motion, useMotionValue, useSpring, useTransform, type MotionVa
 import Magnetic from '../../components/Magnetic'
 import { rich } from '../../components/rich'
 import { loaded } from '../../components/shimmer'
+import { openContact } from '../../components/web3forms'
 import { A as IMG } from './assets'
 import { A, u, fs, FIG_SHADOW, useUnit } from './u'
 import { deck, questions } from './copy'
@@ -234,7 +235,7 @@ export default function Desktop() {
       <A x={1404} y={6673} w={316} reveal className="whitespace-nowrap text-right font-body font-normal text-[#d4d4d4]" style={{ fontSize: fs(24, 14), lineHeight: u(40) }}>Made to build. Made to last.</A>
       <A z={false} x={0} y={6811} w={1921} h={1} style={{ left: 'calc((100% - 100vw) / 2)', width: '100vw' }}><img alt="" src={IMG.divider} className="w-full max-w-none" /></A>
       <A x={200} y={6831} className="whitespace-nowrap font-body font-normal text-[#d4d4d4]" style={{ fontSize: fs(12, 9), lineHeight: u(40) }}>
-        Finism Solutions Pvt Ltd • <a href="mailto:contact@finismsolutions.com" className="underline-offset-4 transition-colors hover:text-[#ffd166] hover:underline">contact@finismsolutions.com</a> © 2026
+        Finism Solutions Pvt Ltd • <a href="mailto:contact@finismsolutions.com" onClick={openContact} className="underline-offset-4 transition-colors hover:text-[#ffd166] hover:underline">contact@finismsolutions.com</a> © 2026
       </A>
       <A x={1490} y={6210} w={230} h={230} reveal><PlanBadge /></A>
       </motion.div>

@@ -4,12 +4,40 @@ import { AnimatePresence, motion } from 'motion/react'
 import PageHero from '../components/PageHero'
 import { ease } from '../components/Reveal'
 import { readiness, type Answers } from '../readiness'
+import { MAIL, sendForm } from '../components/web3forms'
 
 const qs: { key: keyof Answers; title: string; opts: [string, string][] }[] = [
   { key: 'stage', title: 'Where are you today?', opts: [['exploring', 'Exploring whether a GCC fits'], ['planning', 'Planning to set one up'], ['running', 'Already running a centre']] },
   { key: 'size', title: 'How large do you expect the centre to be?', opts: [['small', 'Under 50 people'], ['mid', '50 to 150'], ['large', '150 or more']] },
   { key: 'focus', title: 'What matters most right now?', opts: [['talent', 'Talent and capacity'], ['case', 'The business case'], ['control', 'Control and service quality']] },
 ]
+
+// optional: the visitor leaves an email to get the summary; it goes (with the answers and result) to Finism's inbox
+function SummaryByEmail({ answers, result }: { answers: Record<string, string>; result: Record<string, string> }) {
+  const [email, setEmail] = useState('')
+  const [bot, setBot] = useState(false)
+  const [state, setState] = useState<'idle' | 'sending' | 'done' | 'fail' | 'bad'>('idle')
+  if (state === 'done') return <p className="mt-6 rounded-xl bg-white px-4 py-3 text-sm text-ink">Sent. We will email you the summary.</p>
+  const send = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!/^\S+@\S+\.\S+$/.test(email)) return setState('bad')
+    setState('sending')
+    try { await sendForm('Readiness Check summary request', { ...answers, ...result, Email: email }, email, bot); setState('done') } catch { setState('fail') }
+  }
+  return (
+    <form noValidate onSubmit={send} className="mt-6 border-t border-purple/15 pt-5">
+      <input type="checkbox" name="botcheck" checked={bot} onChange={(e) => setBot(e.target.checked)} tabIndex={-1} autoComplete="off" aria-hidden className="hidden" />
+      <label htmlFor="rc-email" className="text-sm text-deep">Want the summary? Email only if you do.</label>
+      <div className="mt-2 flex gap-2">
+        <input id="rc-email" type="email" value={email} onChange={(e) => { setEmail(e.target.value); if (state !== 'sending') setState('idle') }} placeholder="you@yourcompany.com" autoComplete="email" aria-invalid={state === 'bad'}
+          className="min-w-0 flex-1 rounded-full border border-hairline bg-white px-4 py-2.5 text-[15px] outline-none transition-colors focus:border-purple" />
+        <button type="submit" disabled={state === 'sending'} className="shrink-0 rounded-full border border-purple/30 px-5 py-2.5 text-[15px] font-medium text-purple transition-colors hover:border-purple disabled:opacity-60">{state === 'sending' ? 'Sending…' : 'Send'}</button>
+      </div>
+      {state === 'bad' && <p role="alert" className="mt-2 text-sm text-red-600">Enter a valid email</p>}
+      {state === 'fail' && <p role="alert" className="mt-2 text-sm text-red-600">Couldn't send just now. Please try again, or email {MAIL}.</p>}
+    </form>
+  )
+}
 
 export default function ReadinessCheck() {
   const [a, setA] = useState<Partial<Answers>>({})
@@ -81,6 +109,9 @@ export default function ReadinessCheck() {
                       <Link key={n.to} to={n.to} className={`rounded-full px-6 py-3.5 text-center text-[15px] font-medium ${i === 0 ? 'bg-purple text-white transition-colors duration-300 hover:bg-cta hover:text-deep' : 'border border-purple/30 text-purple'}`}>{n.label}</Link>
                     ))}
                   </div>
+                  <SummaryByEmail
+                    answers={Object.fromEntries(qs.map((qq) => [qq.title, qq.opts.find(([v]) => v === a[qq.key])?.[1] ?? '']))}
+                    result={{ Result: res.review ? 'Review the centre you run today.' : `Models to look at first: ${res.models.join(', ')}`, ...(res.note ? { Note: res.note } : {}), 'Settle first': res.settle }} />
                 </motion.div>
               )}
             </AnimatePresence>
