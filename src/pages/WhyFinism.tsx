@@ -1,9 +1,9 @@
-import { Fragment, useRef, useState } from 'react'
-import { motion } from 'motion/react'
+import { useState } from 'react'
 import CtaBand from '../components/CtaBand'
-import Reveal, { ease } from '../components/Reveal'
-import { brain } from '../content'
+import Reveal from '../components/Reveal'
+import Brain from './why/Brain'
 import founderImg from '../assets/why/founder.jpg'
+import lamarImg from '../assets/why/lamar.jpg'
 import glowA from '../assets/why/glow-a.svg'
 import glowB from '../assets/why/glow-b.svg'
 import heroGrid from '../assets/insights/grid.svg'
@@ -13,7 +13,6 @@ const exp = [
   ['Setup and Build', 'Greenfield builds: HR and finance policy, employer branding, IT and workspace set-up, hiring, transition.'],
   ['Run', 'Steady-state operations across talent, HR, finance, workspace, IT and employer branding.'],
 ]
-const perks = [['Faster', 'Weeks of work in days.'], ['More consistent', 'A proven method, not one person’s memory.'], ['Leaner', 'Less manual work, lower cost.']]
 
 // Leadership (Figma 309:137 and the page around it): two panels side by side. The open one is 1334 of the 1520 row, the
 // other a 166-wide tab showing its name on its side; click the tab to swap. Each panel's contents are laid out at full
@@ -28,25 +27,25 @@ const OPEN = 1334, TAB = 166, GAP = 20
 const Name = ({ n, dot = '#6d3fc0' }: { n: string; dot?: string }) => <><span className="font-body" style={{ color: dot }}>.</span>{n}</>
 
 // the glass card on Charu's panel: two soft purple glows, role, name, bio
-function Glass({ big }: { big: boolean }) {
+function Glass({ big, role = 'Founder', name = 'Charu', bio = BIO }: { big: boolean; role?: string; name?: string; bio?: string }) {
   const s = (n: number, min: number) => (big ? u(n) : `${min}px`)
   return (
     <div className="relative h-full overflow-hidden rounded-[20px] border-2 border-white/10 bg-white/[.08]" style={big ? undefined : { padding: 24 }}>
       <img aria-hidden alt="" src={glowA} className="pointer-events-none absolute max-w-none" style={{ width: s(1312.6, 900), left: s(-646, -440), top: s(-624, -430) }} />
       <img aria-hidden alt="" src={glowB} className="pointer-events-none absolute max-w-none" style={{ width: s(1228, 840), left: s(93, 60), top: s(-98, 20) }} />
       <div className={big ? 'absolute inset-0' : 'relative'} style={big ? { padding: `${u(45)} ${u(30)}` } : undefined}>
-        <p className="font-sans font-medium uppercase text-white" style={{ fontSize: s(20, 15) }}>Founder</p>
-        <h2 className="!font-sans font-bold leading-[1.1] !tracking-normal !text-white" style={{ fontSize: s(96, 60) }}><Name n="Charu" /></h2>
-        <p className="font-body font-medium leading-[1.55] text-white" style={big ? { position: 'absolute', left: u(30), top: u(252), width: u(522), fontSize: u(16) } : { marginTop: 20, fontSize: 15 }}>{BIO}</p>
+        <p className="font-sans font-medium uppercase text-white" style={{ fontSize: s(20, 15) }}>{role}</p>
+        <h2 className="!font-sans font-bold leading-[1.1] !tracking-normal !text-white" style={{ fontSize: s(96, 60) }}><Name n={name} /></h2>
+        <p className="font-body font-medium leading-[1.55] text-white" style={big ? { position: 'absolute', left: u(30), top: u(252), width: u(522), fontSize: u(16) } : { marginTop: 20, fontSize: 15 }}>{bio}</p>
       </div>
     </div>
   )
 }
 
-function Exp({ big }: { big: boolean }) {
+function Exp({ big, name = 'Charu' }: { big: boolean; name?: string }) {
   return (
     <>
-      <h3 className={`!font-sans font-semibold !tracking-normal !text-white ${big ? 'absolute' : 'mt-8 text-[26px]'}`} style={big ? { fontSize: u(36), left: u(25), top: u(518) } : undefined}>Charu’s GCC experience</h3>
+      <h3 className={`!font-sans font-semibold !tracking-normal !text-white ${big ? 'absolute' : 'mt-8 text-[26px]'}`} style={big ? { fontSize: u(36), left: u(25), top: u(518) } : undefined}>{name}’s GCC experience</h3>
       <div className={big ? 'absolute flex' : 'mt-4 grid gap-3 sm:grid-cols-3'} style={big ? { left: u(25), top: u(579), gap: u(18) } : undefined}>
         {exp.map(([t, d]) => (
           <div key={t} className="bg-white" style={big ? { width: u(416), height: u(167), borderRadius: u(15), boxShadow: CARD_SHADOW, padding: `${u(25)} ${u(20)}` } : { borderRadius: 15, boxShadow: CARD_SHADOW, padding: 20 }}>
@@ -59,23 +58,63 @@ function Exp({ big }: { big: boolean }) {
   )
 }
 
-const PURPLE = 'linear-gradient(170deg, #3b1f70 0%, #5a33a8 45%, #6d3fc0 80%, #a98ddd 120%)'
-
-// Lamar's panel (no photograph or profile yet): role, name, the wireframe's placeholder line
+// Lamar's panel: the same design and content as Charu's (photograph, glass card, experience row)
+// ponytail: Lamar shows Charu's bio and experience, as asked, until his own copy arrives
+const LAMAR = { role: 'Senior Vice President, Client Partnerships', name: 'Lamar', bio: BIO }
 function LamarBody({ big }: { big: boolean }) {
-  return (
-    <div className={big ? 'absolute inset-0' : 'p-6'} style={big ? { padding: `${u(70)} ${u(55)}` } : undefined}>
-      <p className="font-sans font-medium uppercase text-white/85" style={{ fontSize: big ? u(20) : 15 }}>Senior Vice President, Client Partnerships</p>
-      <h2 className="!font-sans font-bold leading-[1.1] !tracking-normal !text-white" style={{ fontSize: big ? u(96) : 60 }}><Name n="Lamar" dot="#ffd166" /></h2>
-      <p className="font-body font-medium leading-[1.55] text-white/85" style={{ fontSize: big ? u(16) : 15, marginTop: big ? u(24) : 16 }}>Profile to be added.</p>
+  if (!big) return (
+    <div className="p-4 sm:p-6">
+      <img alt="Lamar, Senior Vice President, Client Partnerships" src={lamarImg} loading="lazy" decoding="async" className="aspect-[4/3] w-full rounded-[20px] object-cover object-[68%_30%]" />
+      <div className="-mt-16 sm:-mt-24"><Glass big={false} {...LAMAR} /></div>
+      <Exp big={false} name="Lamar" />
     </div>
+  )
+  return (
+    <>
+      <img alt="Lamar, Senior Vice President, Client Partnerships" src={lamarImg} loading="lazy" decoding="async" className="absolute object-cover object-[72%_30%]" style={{ left: u(544), top: u(-63), width: u(961), height: u(750) }} />
+      <div className="absolute" style={{ left: u(25), top: u(25), width: u(695), height: u(457) }}><Glass big {...LAMAR} /></div>
+      <Exp big name="Lamar" />
+    </>
   )
 }
 
+// the closed strips are purple (white dot); an open panel is black
+const TAB_BG = 'linear-gradient(170deg, #3b1f70 0%, #5a33a8 45%, #6d3fc0 80%, #a98ddd 120%)'
 const people = [
   { name: 'Charu', bg: '#1c1c1c', dot: '#6d3fc0' },
-  { name: 'Lamar', bg: PURPLE, dot: '#ffffff' },
+  { name: 'Lamar', bg: '#1c1c1c', dot: '#6d3fc0' },
 ]
+
+// Leadership on desktop: Lamar's panel is a door. Closed, only its left strip (his name) shows at the right end of the
+// row; opening, it slides left over Charu's panel, which fades out beneath while Charu's own strip appears at the left.
+// Closing runs the same in reverse. Only Lamar's transform and the fades animate (compositor only).
+function Doors({ open, setOpen }: { open: number; setOpen: (i: number) => void }) {
+  const lamar = open === 1
+  const slide = 'transform .9s cubic-bezier(.65,0,.35,1)'
+  const label = (i: number) => <span className="!font-sans font-bold text-white [writing-mode:vertical-rl] rotate-180" style={{ fontSize: u(48), lineHeight: 1 }}><Name n={people[i].name} dot="#ffffff" /></span>
+  const tab = (i: number, show: boolean, extra: React.CSSProperties) => (
+    <button type="button" onClick={() => setOpen(i)} onMouseEnter={() => setOpen(i)} aria-expanded={!show} aria-label={`Show ${people[i].name}`} tabIndex={show ? 0 : -1}
+      className="absolute inset-y-0 flex cursor-pointer items-start justify-center"
+      style={{ width: u(TAB), paddingTop: u(50), opacity: show ? 1 : 0, pointerEvents: show ? 'auto' : 'none', transition: `opacity ${show ? '.45s .35s' : '.25s'} ease`, ...extra }}>{label(i)}</button>
+  )
+  return (
+    <div className="relative overflow-hidden" style={{ height: u(771), borderRadius: u(40) }}>
+      {/* Charu's panel */}
+      <div aria-hidden={lamar} className="absolute inset-y-0 left-0 overflow-hidden" style={{ width: u(OPEN), borderRadius: u(40), background: people[0].bg, opacity: lamar ? 0 : 1, transition: `opacity ${lamar ? '.55s .15s' : '.5s'} ease` }}>
+        <img alt="Charu, founder of Finism" src={founderImg} loading="lazy" decoding="async" className="absolute object-cover" style={{ left: u(544), top: u(-63), width: u(961), height: u(750) }} />
+        <div className="absolute" style={{ left: u(25), top: u(25), width: u(695), height: u(457) }}><Glass big /></div>
+        <Exp big />
+      </div>
+      {/* Charu's strip, when Lamar is open */}
+      {tab(0, lamar, { left: 0, borderRadius: u(40), background: TAB_BG })}
+      {/* Lamar's door */}
+      <div className="absolute inset-y-0 overflow-hidden will-change-transform" style={{ left: u(TAB + GAP), width: u(OPEN), borderRadius: u(40), background: people[1].bg, transform: lamar ? 'none' : `translateX(${u(OPEN - TAB)})`, transition: slide }}>
+        <div aria-hidden={!lamar} className="absolute inset-0" style={{ opacity: lamar ? 1 : 0, transition: `opacity ${lamar ? '.5s .35s' : '.25s'} ease` }}><LamarBody big /></div>
+        {tab(1, !lamar, { left: 0, borderRadius: u(40), background: TAB_BG })}
+      </div>
+    </div>
+  )
+}
 
 function Leadership() {
   const [open, setOpen] = useState(0)
@@ -86,35 +125,10 @@ function Leadership() {
         <Reveal className="mt-6 lg:mt-[2vw]">
           {/* desktop: the open panel and the other's tab */}
           <div className="hidden [container-type:inline-size] lg:block">
-            {/* the swap is a cross-fade with a short slide: the open panel and the closed tab are separate layers and
-                only opacity and transform change, so it runs on the compositor (no layout, no repaint) */}
-            <div className="relative overflow-hidden" style={{ height: u(771) }}>
-              {people.map((p, i) => {
-                const on = open === i
-                const tr = (o: boolean) => `opacity ${o ? '.6s .12s' : '.35s'} ease-out, transform .85s cubic-bezier(.22,1,.36,1)`
-                return (
-                  <Fragment key={p.name}>
-                    {/* the open panel */}
-                    <div aria-hidden={!on} className="absolute inset-y-0 overflow-hidden will-change-[transform,opacity]"
-                      style={{ left: i ? u(TAB + GAP) : 0, width: u(OPEN), borderRadius: u(40), background: p.bg, opacity: on ? 1 : 0, transform: on ? 'none' : `translateX(${u(i ? 140 : -140)})`, pointerEvents: on ? 'auto' : 'none', transition: tr(on) }}>
-                      {i === 0 ? (
-                        <>
-                          <img alt="Charu, founder of Finism" src={founderImg} loading="lazy" decoding="async" className="absolute object-cover" style={{ left: u(544), top: u(-63), width: u(961), height: u(750) }} />
-                          <div className="absolute" style={{ left: u(25), top: u(25), width: u(695), height: u(457) }}><Glass big /></div>
-                          <Exp big />
-                        </>
-                      ) : <LamarBody big />}
-                    </div>
-                    {/* the closed tab: the name on its side */}
-                    <button type="button" onClick={() => setOpen(i)} aria-expanded={on} aria-label={`Show ${p.name}`} tabIndex={on ? -1 : 0}
-                      className="absolute inset-y-0 flex cursor-pointer items-start justify-center will-change-[transform,opacity] hover:brightness-110"
-                      style={{ left: i ? u(OPEN + GAP) : 0, width: u(TAB), paddingTop: u(50), borderRadius: u(40), background: p.bg, opacity: on ? 0 : 1, transform: on ? `translateX(${u(i ? 80 : -80)})` : 'none', pointerEvents: on ? 'none' : 'auto', transition: tr(!on) }}>
-                      <span className="!font-sans font-bold text-white [writing-mode:vertical-rl] rotate-180" style={{ fontSize: u(48), lineHeight: 1 }}><Name n={p.name} dot={p.dot} /></span>
-                    </button>
-                  </Fragment>
-                )
-              })}
-            </div>
+            {/* the open panel widens as the other narrows. motion animates the width change with transforms (no
+                layout or repaint per frame) and counter-scales the contents, so nothing stretches. Contents are laid
+                out at the open width and clipped by the panel. */}
+            <Doors open={open} setOpen={setOpen} />
           </div>
           {/* phones and tablets: both, stacked */}
           <div className="flex flex-col gap-4 lg:hidden">
@@ -123,7 +137,7 @@ function Leadership() {
               <div className="-mt-16 sm:-mt-24"><Glass big={false} /></div>
               <Exp big={false} />
             </div>
-            <div className="overflow-hidden rounded-[28px]" style={{ background: PURPLE }}><LamarBody big={false} /></div>
+            <div className="overflow-hidden rounded-[28px] bg-[#1c1c1c]"><LamarBody big={false} /></div>
           </div>
         </Reveal>
       </div>
@@ -145,42 +159,14 @@ function Hero() {
 }
 
 export default function WhyFinism() {
-  const flow = useRef<HTMLDivElement>(null)
   return (
     <>
       <div className="bg-[#f4f1fb]">
         <Hero />
         <Leadership />
+        <Brain />
       </div>
 
-      <section className="bg-ink px-6 py-28 text-white">
-        <div className="mx-auto max-w-6xl">
-          <Reveal>
-            <p className="eyebrow !text-teal">How we work</p>
-            <h2 className="mt-5 max-w-3xl text-[clamp(2rem,4.4vw,3.4rem)] font-normal leading-[1.1] !text-white">The GCC Brain is the method <em className="!text-teal">behind everything we build.</em></h2>
-            <p className="mt-6 max-w-2xl text-lg text-white/70">AI workflows draft the first version of each task in hours. A Finism practitioner checks and shapes every output with you. It is not a product you log into. It is how we work.</p>
-          </Reveal>
-
-          <div ref={flow} className="relative mt-16 grid gap-4 md:grid-cols-4">
-            <svg aria-hidden className="absolute left-0 top-9 hidden h-1 w-full md:block" preserveAspectRatio="none" viewBox="0 0 100 1">
-              <motion.line x1="4" x2="96" y1="0.5" y2="0.5" stroke="#2CC7C2" strokeWidth="0.5" vectorEffect="non-scaling-stroke" strokeDasharray="4 6"
-                initial={{ pathLength: 0 }} whileInView={{ pathLength: 1 }} viewport={{ once: true, margin: '-20%' }} transition={{ duration: 1.6, ease }} />
-            </svg>
-            {brain.map(([t, d], n) => (
-              <Reveal key={t} delay={0.2 + n * 0.25}>
-                <div className="relative h-full rounded-2xl border border-white/10 bg-ink p-6">
-                  <span className="grid h-8 w-8 place-items-center rounded-full bg-teal text-sm font-medium text-ink">{n + 1}</span>
-                  <h3 className="mt-5 text-xl font-medium !text-white">{t}</h3>
-                  <p className="mt-2 text-sm text-white/65">{d}</p>
-                </div>
-              </Reveal>
-            ))}
-          </div>
-          <div className="mt-12 grid gap-6 border-t border-white/10 pt-8 md:grid-cols-3">
-            {perks.map(([t, d]) => <div key={t}><p className="font-sans text-2xl text-teal">{t}</p><p className="mt-1 text-white/65">{d}</p></div>)}
-          </div>
-        </div>
-      </section>
 
       <section className="px-6 pt-24">
         <div className="mx-auto grid max-w-6xl gap-10 md:grid-cols-2">

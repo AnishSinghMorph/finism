@@ -105,7 +105,7 @@ export default function HeroStack() {
       <div className="relative text-center">
         <motion.p {...enter(0.1)} className="font-body text-[12px] font-semibold uppercase tracking-[.22em] text-[#b69af0]">Solutions / Operating models</motion.p>
         <motion.h1 {...enter(0.2)} className="mt-4 !font-sans font-bold !tracking-normal !text-white" style={{ fontSize: 'clamp(36px, 3.7vw, 64px)', lineHeight: 1.1 }}>
-          Choose the model that fits your{' '}
+          Choose the model that<br className="hidden sm:block" />{' '}fits your{' '}
           <span className="bg-clip-text text-transparent" style={{ backgroundImage: 'linear-gradient(100deg, #fff 0%, #e3d8ff 22%, #a98ddd 55%, #6d3fc0 100%)' }}>objectives</span>
         </motion.h1>
         <motion.p {...enter(0.35)} className="mx-auto mt-5 max-w-[30em] font-body text-[17px] leading-[1.55] text-white/80 lg:text-[18px]">No model is best for everyone. Compare them on control, speed and investment.</motion.p>
