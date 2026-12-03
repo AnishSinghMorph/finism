@@ -48,10 +48,14 @@ export default function Insights() {
             ['Research and events', 'Original research and invite-only roundtables.', 'See what is new', '/insights/research'],
           ].map(([t, d, a, to], n) => (
             <Reveal key={t} delay={n * 0.1}>
-              <Link to={to} className="group block h-full rounded-3xl bg-pale p-8 transition-shadow hover:shadow-[0_24px_50px_-28px_rgba(109,63,192,.5)]">
-                <h2 className="text-3xl font-medium">{t}</h2>
-                <p className="mt-3 text-muted">{d}</p>
-                <span className="mt-8 inline-block text-[15px] font-medium text-purple">{a} <span aria-hidden className="inline-block transition-transform group-hover:translate-x-1.5">→</span></span>
+              {/* Figma frames 77 / 78: the brand gradient ("Fin tri grade"), white type, the link's arrow in a white circle */}
+              <Link to={to} className="group flex h-full min-h-[240px] flex-col rounded-[20px] bg-[linear-gradient(129.5deg,#3b1f70_7%,#6d3fc0_70.7%,#a98ddd_98%)] p-8 transition-[transform,box-shadow] duration-500 hover:-translate-y-1 hover:shadow-[0_30px_60px_-30px_rgba(59,31,112,.8)] lg:min-h-[283px] lg:px-10 lg:pt-10">
+                <h2 className="!font-sans font-normal leading-tight !tracking-normal !text-white" style={{ fontSize: 'clamp(30px, 2.5vw, 40px)' }}>{t}</h2>
+                <p className="mt-4 max-w-[30em] font-body text-[17px] leading-snug text-white lg:text-[19px]">{d}</p>
+                <span className="mt-auto inline-flex items-center gap-3 pt-8 font-body text-[15px] font-medium text-white">
+                  {a}
+                  <span aria-hidden className="grid h-7 w-7 place-items-center rounded-full bg-white text-[13px] text-deep transition-transform duration-300 group-hover:rotate-45">↗</span>
+                </span>
               </Link>
             </Reveal>
           ))}

@@ -17,7 +17,7 @@ export default function Faq() {
       <section className="px-6">
         <div className="mx-auto max-w-4xl"><Accordion items={faq} /></div>
       </section>
-      <CtaBand title="Still have a question? Tell us where you are and what you are trying to build. We will prepare an initial business assessment at no cost, based on the information you share." label="Request a Business Case" to="/plan-your-gcc/business-case" />
+      <CtaBand title="Still have a question?" body="Tell us where you are and what you are trying to build. We will prepare an initial business assessment at no cost, based on the information you share." label="Request a Business Case" to="/plan-your-gcc/business-case" />
     </>
   )
 }
