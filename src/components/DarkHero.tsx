@@ -11,9 +11,9 @@ const ease = [0.22, 1, 0.36, 1] as const
 // the block: background and the glow/grid live here (not in the hero), so nothing clips them into a hard edge.
 // The glow is a plain radial gradient (the design's blurred 2283px circle, centre far above the page): cheap to paint.
 // fade: where the black gives way to purple (Solutions' tall hero needs the design's 70vw; shorter heroes less)
-export function DarkBlock({ children, fade = 'max(70vw, 980px)' }: { children: ReactNode; fade?: string }) {
+export function DarkBlock({ children, fade = 'max(70vw, 980px)', round = true }: { children: ReactNode; fade?: string; round?: boolean }) {
   return (
-    <div className="relative overflow-clip rounded-b-[40px] bg-[#241640]">
+    <div className={`relative overflow-clip bg-[#241640] ${round ? 'rounded-b-[40px]' : ''}`}>
       <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0" style={{ height: fade, background: 'linear-gradient(180deg, #000 0%, #000 62%, #100a1d 71%, #180f2b 81%, rgba(31,19,56,.84) 88%, rgba(36,22,64,0) 100%)' }} />
       <motion.div aria-hidden className="pointer-events-none absolute left-1/2 rounded-full"
         style={{ width: 'max(170vw, 1400px)', aspectRatio: '1', top: 'calc(max(170vw, 1400px) * -0.71)', x: '-50%', background: 'radial-gradient(closest-side, #5b3899 0%, #5b3899 50%, rgba(91,56,153,.82) 62%, rgba(75,45,128,.45) 78%, rgba(59,31,112,.12) 90%, rgba(59,31,112,0) 100%)' }}

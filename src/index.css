@@ -78,3 +78,11 @@ html.lenis, html.lenis body { height: auto; }
 .brain-pulse { animation: brain-pulse 2.6s ease-in-out infinite; transform-box: view-box; }
 @keyframes brain-drift { 0%, 100% { transform: translate(-35%, -15%) } 33% { transform: translate(45%, 15%) } 66% { transform: translate(-5%, 50%) } }
 .brain-drift { animation: brain-drift 10s ease-in-out infinite; opacity: .8; }
+/* Why Finism, GCC Brain: the glow behind the glass brain breathes */
+@keyframes brain-breathe { 0%, 100% { opacity: .55; transform: scale(.96) } 50% { opacity: 1; transform: scale(1.04) } }
+.brain-breathe { animation: brain-breathe 5s ease-in-out infinite; }
+/* Insights opening: the head floats a little; sparks drift down into it (transform + opacity only) */
+@keyframes head-float { 0%, 100% { transform: translateY(0) } 50% { transform: translateY(-8px) } }
+.head-float { animation: head-float 6s ease-in-out infinite; }
+@keyframes spark { 0% { transform: translate(var(--dx, 0px), -190px) scale(1); opacity: 0 } 20% { opacity: 1 } 80% { opacity: .9 } 100% { transform: translate(0, 0) scale(.3); opacity: 0 } }
+.spark { animation: spark 4s ease-out infinite; will-change: transform, opacity; }

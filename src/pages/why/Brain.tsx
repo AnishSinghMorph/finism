@@ -1,14 +1,12 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { motion, useInView } from 'motion/react'
 import { rich } from '../../components/rich'
 import { brain } from '../../content'
-import brainSvg from '../../assets/why/brain.svg'
-import { ROUTES } from './brainRoutes'
+import BrainLive from './BrainLive'
 
 // "The GCC Brain" (Figma 332:215): a white 1796 x 1174 panel on the lavender page. The brain drawing sits in the middle;
 // four purple cards (gold titles) are joined to points on it by thin elbow lines; the three gains run along the foot.
 // Desktop scales the design as one piece (u(n) = design px of the 1796 panel); below lg it stacks.
-const BRAIN: string | null = brainSvg // the design's drawing (Figma, 601 x 497)
 
 const u = (n: number) => `calc(${n} * 100cqw / 1796)`
 const ease = [0.22, 1, 0.36, 1] as const
@@ -18,10 +16,10 @@ const gains = [['Faster', 'Weeks of work in days.'], ['More consistent', 'A prov
 // the cards in brain order (Your information, How it connects, Our GCC knowledge, The AI workflow), design px:
 // card top-left, the point on the brain, and the elbow the line turns at
 const SPOTS = [
-  { card: [142, 331], dot: [668, 474], elbow: [593, 400], from: [465, 400] },
-  { card: [203, 708], dot: [777, 701], elbow: [696, 784], from: [526, 784] },
-  { card: [1335, 358], dot: [1115, 480], elbow: [1162, 431], from: [1335, 431] },
-  { card: [1251, 776], dot: [1081, 768], elbow: [1160, 847], from: [1251, 847] },
+  { card: [142, 331], dot: [685, 535], elbow: [590, 440], from: [465, 440] },
+  { card: [203, 708], dot: [760, 698], elbow: [674, 784], from: [526, 784] },
+  { card: [1335, 358], dot: [1080, 537], elbow: [1186, 431], from: [1335, 431] },
+  { card: [1251, 776], dot: [1025, 793], elbow: [1079, 847], from: [1251, 847] },
 ] as const
 const CARD_W = 323, CARD_H = 145
 const CARD = 'rounded-[14px] border border-white/40 bg-[linear-gradient(160deg,rgba(160,130,214,.95),rgba(132,98,196,.95))] shadow-[0_24px_40px_-18px_rgba(59,31,112,.45)]'
@@ -33,70 +31,23 @@ const Card = ({ t, d, style, on = false }: { t: string; d: string; style?: React
   </div>
 )
 
-const Slot = ({ className = '' }: { className?: string }) =>
-  BRAIN ? <img alt="" src={BRAIN} className={className} /> : <div aria-hidden className={`rounded-[40%] border border-dashed border-[#a98ddd]/60 ${className}`} />
-
 // the light that runs from a card to its point: [x keyframes, y keyframes, times], even speed over both legs
 const run = (s: { from: readonly number[]; elbow: readonly number[]; dot: readonly number[] }) => {
   const a = Math.hypot(s.elbow[0] - s.from[0], s.elbow[1] - s.from[1]), b = Math.hypot(s.dot[0] - s.elbow[0], s.dot[1] - s.elbow[1])
   return { cx: [s.from[0], s.elbow[0], s.dot[0]], cy: [s.from[1], s.elbow[1], s.dot[1]], times: [0, a / (a + b), 1] }
 }
-const BX = 596, BY = 384, BW = 601, BH = 497 // the brain's box, design px
+const BX = 556, BY = 406, BW = 680, BH = 453 // the brain image's box (3:2), design px
 const TRAVEL = 0.75 // seconds for a signal to reach the brain
-// phones: the brain in a 601 x 677 box (90 of room above and below for the lines); points are the desktop ones moved
+// phones: the brain in a BW x MH box (PAD of room above and below for the lines); points are the desktop ones moved
 // into it. Lines leave the card stack above (top edge) or below (bottom edge), drop straight, then angle to the point.
 const PAD = 90, MH = BH + PAD * 2
 const md = (i: number) => [SPOTS[i].dot[0] - BX, SPOTS[i].dot[1] - BY + PAD] as const
 const MSPOTS = [
-  { from: [150, 0], elbow: [150, 110], dot: md(0) },
-  { from: [150, MH], elbow: [150, 520], dot: md(1) },
-  { from: [450, 0], elbow: [450, 110], dot: md(2) },
-  { from: [450, MH], elbow: [450, 560], dot: md(3) },
+  { from: [BW * 0.25, 0], elbow: [BW * 0.25, PAD + BH * 0.12], dot: md(0) },
+  { from: [BW * 0.25, MH], elbow: [BW * 0.25, PAD + BH * 0.95], dot: md(1) },
+  { from: [BW * 0.75, 0], elbow: [BW * 0.75, PAD + BH * 0.12], dot: md(2) },
+  { from: [BW * 0.75, MH], elbow: [BW * 0.75, PAD + BH * 0.95], dot: md(3) },
 ] as const
-
-// the neurons: small glossy teal orbs (built like the Finism ball: body, rim light, glint) that travel the brain's own
-// outlines without stopping, a few per route at different points. SVG motion along the drawing's paths.
-const NEURON_RUNS = ROUTES.flatMap((d, i) => {
-  const dur = 5 + d.length / 650 // longer outlines take longer, so every orb moves at a similar pace
-  const n = d.length > 4000 ? 2 : 1
-  return [...Array(n).keys()].map((k) => ({ d, dur, begin: -((k / n) * dur + i * 0.7) }))
-})
-function Neurons() {
-  const id = useId().replace(/:/g, '')
-  return (
-    <svg aria-hidden className="pointer-events-none absolute inset-0 h-full w-full overflow-visible" viewBox={`0 0 ${BW} ${BH}`}>
-      <defs>
-        <radialGradient id={`${id}b`} cx=".36" cy=".3" r=".75"><stop offset="0" stopColor="#c9fffb" /><stop offset=".3" stopColor="#2cc7c2" /><stop offset=".7" stopColor="#13908c" /><stop offset="1" stopColor="#0a4f4c" /></radialGradient>
-        <radialGradient id={`${id}r`} r=".5"><stop offset=".72" stopColor="#9ff5f0" stopOpacity="0" /><stop offset=".92" stopColor="#9ff5f0" stopOpacity=".35" /><stop offset="1" stopColor="#d4fffc" stopOpacity=".75" /></radialGradient>
-        <radialGradient id={`${id}g`} r=".5"><stop offset="0" stopColor="#2cc7c2" stopOpacity=".45" /><stop offset="1" stopColor="#2cc7c2" stopOpacity="0" /></radialGradient>
-      </defs>
-      {NEURON_RUNS.map((r, i) => (
-        <g key={i}>
-          <circle r="16" fill={`url(#${id}g)`} />
-          <circle r="6.5" fill={`url(#${id}b)`} />
-          <circle r="6.5" fill={`url(#${id}r)`} />
-          <circle cx="-2.2" cy="-2.5" r="1.7" fill="#fff" fillOpacity=".9" />
-          <animateMotion dur={`${r.dur}s`} begin={`${r.begin}s`} repeatCount="indefinite" path={r.d} />
-        </g>
-      ))}
-    </svg>
-  )
-}
-
-// the light in the brain's own lines: the drawing (as a flat stencil) masks a teal ripple from the point a signal lands
-function Lit({ stencil, step }: { stencil: string | null; step: number }) {
-  if (!stencil) return null
-  const sp = step >= 0 ? SPOTS[step] : null
-  return (
-    <div aria-hidden className="absolute inset-0 overflow-hidden [transform:translateZ(0)]" style={{ maskImage: `url(${stencil})`, WebkitMaskImage: `url(${stencil})`, maskSize: '100% 100%', WebkitMaskSize: '100% 100%' }}>
-      {sp && (
-        <motion.div key={step} className="absolute aspect-square w-[95%] rounded-full bg-[radial-gradient(circle,rgba(44,199,194,.55)_0%,rgba(44,199,194,.15)_30%,#2cc7c2_42%,#7fe9e4_47%,#8b5cf6_55%,rgba(109,63,192,0)_66%)] will-change-transform"
-          style={{ left: `${((sp.dot[0] - BX) / BW) * 100 - 47.5}%`, top: `${((sp.dot[1] - BY) / BH) * 100 - (47.5 * BW) / BH}%` }}
-          initial={{ scale: 0, opacity: 0 }} animate={{ scale: [0.05, 1.9], opacity: [0, 1, 0] }} transition={{ duration: 1.9, delay: TRAVEL - 0.05, ease: 'easeOut', opacity: { duration: 1.9, delay: TRAVEL - 0.05, times: [0, 0.15, 1] } }} />
-      )}
-    </div>
-  )
-}
 
 // phones, one column: the stretch of a far card's line seen between two stacked cards (it passes behind the near one)
 const Gap = ({ x, on }: { x: number; on: boolean }) => (
@@ -122,21 +73,7 @@ export default function Brain() {
     return () => { clearTimeout(t); clearInterval(id) }
   }, [inView, hold]) // eslint-disable-line react-hooks/exhaustive-deps
   const sp = step >= 0 ? SPOTS[step] : null
-  // the stencil as a flat image: an SVG mask is redrawn every frame the light moves; a bitmap is drawn once
-  const [stencil, setStencil] = useState<string | null>(null)
-  useEffect(() => {
-    if (!rich || !BRAIN) return
-    let url = ''
-    const img = new Image()
-    img.onload = () => {
-      const c = document.createElement('canvas')
-      c.width = BW * 2; c.height = BH * 2
-      c.getContext('2d')?.drawImage(img, 0, 0, c.width, c.height)
-      c.toBlob((b) => { if (b) { url = URL.createObjectURL(b); setStencil(url) } })
-    }
-    img.src = BRAIN
-    return () => { if (url) URL.revokeObjectURL(url) }
-  }, [])
+  const at = sp ? ([(sp.dot[0] - BX) / BW, (sp.dot[1] - BY) / BH] as [number, number]) : null // where the signal lands, on the image
   return (
     <section ref={box} className="px-4 pb-24 sm:px-6 lg:px-[3.2vw]">
       <div className="mx-auto max-w-[1796px] rounded-[28px] bg-white lg:rounded-[40px]">
@@ -148,12 +85,10 @@ export default function Brain() {
             <p className="font-body leading-[1.6] text-[#726887]" style={{ fontSize: u(18), marginTop: u(28) }}>{INTRO}</p>
           </div>
 
-          {/* the brain: it rises into view, and a lit layer (the drawing used as a stencil) carries light through its lines */}
+          {/* the brain: it rises into view; electricity runs through it (BrainLive) */}
           <motion.div className="absolute" style={{ left: u(BX), top: u(BY), width: u(BW), height: u(BH) }}
             variants={{ h: { clipPath: 'inset(140% -40% -40% -40%)' }, s: { clipPath: 'inset(-40% -40% -40% -40%)', transition: { duration: 1.5, ease } } }}>
-            <Slot className="relative h-full w-full object-contain" />
-            <Lit stencil={stencil} step={step} />
-            {rich && <Neurons />}
+            <BrainLive fire={step} at={at} active={inView} tilt />
           </motion.div>
 
           {/* lines and points */}
@@ -204,11 +139,9 @@ export default function Brain() {
               below; each card has its own line from the stack to its point, and the signal runs along it */}
           {/* on one column the far card's line shows in the gap between the two cards, so it reads as its own */}
           <div className="mt-8 grid sm:grid-cols-2 sm:gap-3"><Card on={step === 0} t={brain[0][0]} d={brain[0][1]} style={{ padding: 20 }} /><Gap x={MSPOTS[0].from[0]} on={step === 0} /><Card on={step === 2} t={brain[2][0]} d={brain[2][1]} style={{ padding: 20 }} /></div>
-          <div className="relative mx-auto aspect-[601/677] w-full max-w-[420px]">
+          <div className="relative mx-auto w-full max-w-[460px]" style={{ aspectRatio: `${BW} / ${MH}` }}>
             <div className="absolute inset-x-0" style={{ top: `${(PAD / MH) * 100}%`, height: `${(BH / MH) * 100}%` }}>
-              <Slot className="h-full w-full object-contain" />
-              <Lit stencil={stencil} step={step} />
-            {rich && <Neurons />}
+              <BrainLive fire={step} at={at} active={inView} />
             </div>
             <svg aria-hidden className="absolute inset-0 h-full w-full overflow-visible" viewBox={`0 0 ${BW} ${MH}`}>
               {MSPOTS.map((m, i) => (
