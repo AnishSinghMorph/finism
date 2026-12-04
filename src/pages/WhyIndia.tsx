@@ -11,12 +11,16 @@ import cRight from '../assets/why/cards-right.svg'
 import { rich } from '../components/rich'
 import { india } from '../content'
 
+import pic1 from '../assets/why/india-1.webp'
+import pic2 from '../assets/why/india-2.webp'
+import pic3 from '../assets/why/india-3.webp'
+
 const N = india.length
+const PICS = [pic1, pic2, pic3] // talent, ecosystem, policy
 
 // One reason, as a white card: the big number on the left; on the right the title, a picture and the line.
 // Cards stick one after another, each only a sliver lower than the last, so the next slides up and covers the one
 // before completely (just its top edge shows, as a stack). A covered card sinks back slightly as the next arrives.
-// ponytail: the purple panel stands in for each card's picture until the photos arrive
 function Card({ n, t, d, progress }: { n: number; t: string; d: string; progress: MotionValue<number> }) {
   const scale = useTransform(progress, [n / N, (n + 1) / N], [1, n === N - 1 ? 1 : 0.96])
   return (
@@ -26,7 +30,7 @@ function Card({ n, t, d, progress }: { n: number; t: string; d: string; progress
         <p className="!font-sans leading-none text-black" style={{ fontSize: 'clamp(60px, 7.4vw, 124px)' }}>0{n + 1}</p>
         <div>
           <h2 className="!font-sans font-normal leading-[1.15] !tracking-normal text-deep" style={{ fontSize: 'clamp(28px, 2.7vw, 46px)' }}>{t}</h2>
-          <div aria-hidden className="mt-5 aspect-[470/264] w-full max-w-[470px] rounded-[16px] bg-[#46307f]" />
+          <img src={PICS[n]} alt="" loading="lazy" decoding="async" className="mt-5 aspect-[470/264] w-full max-w-[470px] rounded-[16px] bg-[#46307f] object-cover" />
           <p className="mt-5 max-w-[420px] font-body text-[16px] leading-snug text-black md:text-[17px]">{d}</p>
         </div>
       </motion.article>

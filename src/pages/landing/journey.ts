@@ -6,8 +6,8 @@ export const view = { u: 1, vhd: 1080, holds: true, left: 0 } // pixels per desi
 // HOLDS: stretches of scroll during which the page stays put while the story keeps moving, so each scene plays out with its
 // section fully on screen. A hold of `len` design units adds exactly `len` to the page and to the timeline, so P (real scroll
 // position) is the timeline everywhere; `at` is where in the design (page y at the viewport centre) the section is centred.
-export const HOLDS = [{ at: 1600, len: 620 }, { at: 2830, len: 560 }, { at: 3700, len: 1300 }, { at: 4760, len: 700 }, { at: 5500, len: 1000 }] as const
-export const PAGE_H = 6890 // the Figma's 6090 plus the scale scene inserted after Why India
+export const HOLDS = [{ at: 1600, len: 620 }, { at: 2830, len: 560 }, { at: 3700, len: 1300 }, { at: 4760, len: 700 }, { at: 5500, len: 0 }] as const
+export const PAGE_H = 6450 // the Figma's 6090 plus the scale scene inserted after Why India (now a short band)
 export const HOLD_TOTAL = HOLDS.reduce((a, h) => a + h.len, 0)
 // P at which hold k begins (the scene is centred and the page stops moving)
 export const holdStart = (k: number) => HOLDS[k].at + HOLDS.slice(0, k).reduce((a, h) => a + h.len, 0)
@@ -84,7 +84,7 @@ export const jPhoto = (P: number) => ({ a: win(P, 4900, 4980) * (1 - win(P, 5200
 
 // ---- India: one orb becomes three nodes, then they reunite ----
 export const NODE = [{ x: 766.5, y: 4547.5 }, { x: 1279.5, y: 4545.5 }, { x: 1279.5, y: 4806.5 }]
-const FOOT = { x: 1510.4, y: 6634.9, r: 7.4 } // the dot of the footer wordmark
+const FOOT = { x: 1510.4, y: 6194.9, r: 7.4 } // the dot of the footer wordmark
 export { win }
 
 export type OrbS = { x: number; y: number; r: number; sx: number; sy: number; spin: number; vis: number; glow: number; glass?: number }

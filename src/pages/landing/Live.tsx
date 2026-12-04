@@ -202,7 +202,7 @@ export function tabActive(P: MotionValue<number>, which: 0 | 1) {
 
 // small helper for the first closing pill: a soft glow when the orb settles beside it
 export function ctaGlow(P: MotionValue<number>) {
-  return useJ(P, (p) => { const t = win(p, 7660, 7760); return `0 0 0 ${5 * t}px rgba(255,209,102,${0.25 * t}), 0 0 ${30 * t}px rgba(255,209,102,${0.4 * t})` }, 'none') // eslint-disable-line react-hooks/rules-of-hooks
+  return useJ(P, (p) => { const t = win(p, 6720, 6820); return `0 0 0 ${5 * t}px rgba(255,209,102,${0.25 * t}), 0 0 ${30 * t}px rgba(255,209,102,${0.4 * t})` }, 'none') // eslint-disable-line react-hooks/rules-of-hooks
 }
 void sm; void R; void u
 

@@ -1,9 +1,9 @@
 import { Link } from 'react-router-dom'
-import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { motion, useAnimationFrame, useMotionValue, useMotionValueEvent, useScroll, useTransform, type MotionValue } from 'motion/react'
 import { CoreCircle, Deck, GLOW, SPHERE } from './Live'
 import { CH_IMG, OfficePlan } from './Scenes'
-import { STAGES } from './copy'
+import ScaleRow from './ScaleRow'
 import { PlanBadge, SITEMAP } from './brand'
 import { WordmarkSheen } from './Scenes'
 import { CORE, view } from './journey'
@@ -249,50 +249,12 @@ function IndiaOpen({ i, className = '', style, border, children }: { i: number; 
 
 // Enterprise-grade delivery, sized to your scale (phone): the same 3D sphere field as desktop, full width, the section
 // pins and scroll moves it one centre -> five centres -> one globe; the 01/02/03 list and its line follow.
-const ScaleCanvasM = lazy(() => import('./ScaleCanvasM'))
-// while the 3D field's code loads: a soft shimmering sphere where it will appear
-function FieldShimmer() {
-  return <div aria-hidden className="shimmer-dark absolute left-1/2 top-1/2 aspect-square w-[58%] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-70" />
-}
-
+// ENTERPRISE-GRADE DELIVERY, SIZED TO YOUR SCALE: the heading and the moving row of centres (the middle of it, larger)
 function ScaleM() {
-  const ref = useRef<HTMLElement>(null)
-  const { scrollYProgress: t } = useScroll({ target: ref, offset: ['start end', 'end end'] })
-  const u2 = useTransform(t, (v) => Math.min(1, (v - 0.22) / 0.78)) // 0 when the section reaches the top (negative while it scrolls in)
-  // three.js loads once the section is a screen or two away and then stays (no GL context churn); it only renders
-  // frames while the section is actually on screen
-  const [near, setNear] = useState(false), [seen, setSeen] = useState(false)
-  useEffect(() => {
-    const el = ref.current; if (!el) return
-    const pre = new IntersectionObserver(([en]) => { if (en.isIntersecting) { setNear(true); pre.disconnect() } }, { rootMargin: '1500px 0px' })
-    const vis = new IntersectionObserver(([en]) => setSeen(en.isIntersecting))
-    pre.observe(el); vis.observe(el)
-    return () => { pre.disconnect(); vis.disconnect() }
-  }, [])
-  const w = (a: number, b: number) => (v: number) => { const x = Math.min(1, Math.max(0, (v - a) / (b - a))); return x * x * (3 - 2 * x) }
-  const e = [useTransform(u2, (v) => (rich ? 1 - w(0.34, 0.46)(v) : 1)), useTransform(u2, (v) => (rich ? w(0.34, 0.46)(v) * (1 - w(0.64, 0.76)(v)) : 0)), useTransform(u2, (v) => (rich ? w(0.64, 0.76)(v) : 0))]
-  const closing = useTransform(u2, (v) => (rich ? w(0.86, 0.97)(v) : 1))
   return (
-    <section ref={ref} className="relative bg-ink" style={{ height: rich ? '380vh' : 'auto' }}>
-      <div className={rich ? 'sticky top-0 flex flex-col overflow-hidden sm:justify-center px-[max(24px,calc((100%-880px)/2))]' : 'px-[max(24px,calc((100%-880px)/2))] py-14'} style={{ height: rich ? '100dvh' : 'auto', paddingTop: rich ? 'max(84px, 10dvh)' : undefined }}>
-        <h2 className="!font-sans font-medium !tracking-normal leading-[1.15]" style={{ fontSize: 'clamp(26px, 7.6vw, 34px)' }}><span className="!text-white">Enterprise-grade delivery, sized </span><span className="!text-purple">to your scale</span></h2>
-        <div className="relative -mx-6 mt-2" style={{ height: 'min(46dvh, 100vw)' }}>
-          {near ? (
-            <Suspense fallback={<FieldShimmer />}><ScaleCanvasM prog={u2} run={seen} /></Suspense>
-          ) : <FieldShimmer />}
-        </div>
-        <div className="mt-1">
-          {STAGES.map((st, i) => (
-            <motion.div key={st.t} className="flex items-baseline gap-3" style={{ opacity: useTransform(e[i], (v) => 0.32 + 0.68 * v) }}>
-              <span className="tabular-nums font-body text-[12px] font-medium text-[#ffd166]">0{i + 1}</span>
-              <span className="font-sans text-[22px] font-medium leading-[1.5] text-white">{st.t}</span>
-            </motion.div>
-          ))}
-        </div>
-        <motion.div className="mt-4" style={{ opacity: closing }}>
-          <Link to="/solutions/who-we-help" className="inline-flex items-center gap-2 font-sans text-[16px] font-medium text-[#ffd166]"><span className="h-2 w-2 rounded-full bg-[#ffd166]" />Who We Help <span aria-hidden>→</span></Link>
-        </motion.div>
-      </div>
+    <section className="relative bg-ink px-5 py-16">
+      <h2 className="text-center !font-sans font-medium !tracking-normal leading-[1.2]" style={{ fontSize: 'clamp(26px, 7.6vw, 34px)' }}><span className="!text-white">Enterprise-grade delivery,</span><br /><span className="!text-[#b9a2ec]">sized to your scale</span></h2>
+      <div className="-mx-5 mt-8"><ScaleRow span={940} /></div>
     </section>
   )
 }
