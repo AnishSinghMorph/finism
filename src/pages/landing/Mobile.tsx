@@ -421,7 +421,7 @@ export default function Mobile() {
           <motion.div className="absolute rounded-full" style={{ right: '-10%', top: '40%', width: '70vw', height: '70vw', background: 'radial-gradient(circle closest-side, rgba(255,209,102,.13), rgba(255,209,102,0))' }} animate={rich ? { x: [0, -18, 0] } : undefined} transition={{ duration: 13, repeat: Infinity, ease: 'easeInOut' }} />
         </div>
         <div className="relative border-t border-white/15 pt-12">
-          <motion.h2 {...rise} className="!font-sans font-medium !tracking-normal leading-[1.2]" style={{ fontSize: 'clamp(28px, 8vw, 36px)' }}><span className="bg-clip-text !text-transparent" style={{ backgroundImage: 'linear-gradient(90deg, #f9f8f5 0%, #f9f8f5 45%, #cdb8ff 80%, #ffd166 100%)' }}>Ready to build a centre that keeps delivering?</span></motion.h2>
+          <motion.h2 {...rise} className="!font-sans font-medium !tracking-normal leading-[1.2]" style={{ fontSize: 'clamp(28px, 8vw, 36px)' }}><span className="!text-white">Ready to build a centre that</span> <span className="!text-[#b9a2ec]">keeps delivering?</span></motion.h2>
           <motion.div {...rise} className="mt-7 flex flex-col gap-3 sm:flex-row">
             {[['/plan-your-gcc/readiness-check', 'Readiness Check', 'bg-[#ffd166] text-ink', IMG.arrowDark], ['/plan-your-gcc/business-case', 'Business Case', 'border border-solid border-white/70 text-white', IMG.arrowWhite], ['/plan-your-gcc/strategy-session', 'Strategy Session', 'border border-solid border-white/70 text-white', IMG.arrowWhite]].map(([to, l, c, a]) => (
               <Link key={l} to={to} className={`flex h-12 items-center justify-center gap-2 rounded-full sm:flex-1 font-body text-[15px] font-semibold ${c}`}>{l}<img alt="" src={a} className="h-4 w-4" /></Link>

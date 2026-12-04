@@ -14,21 +14,20 @@ const CTAS = [
   ['/plan-your-gcc/strategy-session', 'Strategy Session', 'border border-solid border-white/70 text-white hover:bg-white/10', IMG.arrowWhite],
 ] as const
 
+export const FOOT_BG = 'radial-gradient(ellipse 55% 70% at 62% 108%, rgba(91,56,153,.85) 0%, rgba(91,56,153,.35) 45%, rgba(91,56,153,0) 75%), radial-gradient(ellipse 60% 80% at 100% 0%, rgba(59,31,112,.35), rgba(59,31,112,0) 70%), linear-gradient(160deg, #1d1133 0%, #241640 45%, #2c1a4f 100%)'
 export default function Footer() {
   return (
     <footer className="relative overflow-hidden bg-ink text-white">
-      <div aria-hidden className="pointer-events-none absolute inset-0">
-        <motion.div className="absolute rounded-full" style={{ left: '-15%', top: '-20%', width: 'max(70vw, 600px)', aspectRatio: '1', background: 'radial-gradient(circle closest-side, rgba(109,63,192,.45), rgba(109,63,192,0))' }} animate={rich ? { x: [0, 40, 0], y: [0, 24, 0] } : undefined} transition={{ duration: 16, repeat: Infinity, ease: 'easeInOut' }} />
-        <motion.div className="absolute rounded-full" style={{ right: '-20%', bottom: '-30%', width: 'max(60vw, 520px)', aspectRatio: '1', background: 'radial-gradient(circle closest-side, rgba(169,141,221,.22), rgba(169,141,221,0))' }} animate={rich ? { x: [0, -30, 0], y: [0, -18, 0] } : undefined} transition={{ duration: 19, repeat: Infinity, ease: 'easeInOut' }} />
-        <motion.div className="absolute rounded-full" style={{ right: '8%', top: '20%', width: 'max(30vw, 300px)', aspectRatio: '1', background: 'radial-gradient(circle closest-side, rgba(255,209,102,.12), rgba(255,209,102,0))' }} animate={rich ? { x: [0, -20, 0] } : undefined} transition={{ duration: 13, repeat: Infinity, ease: 'easeInOut' }} />
-      </div>
+      {/* the design's lighting (Frame 84): deep ink, darkest at the top left, a soft #5B3899 light rising from the lower
+          middle-right; static (no drifting glows) */}
+      <div aria-hidden className="pointer-events-none absolute inset-0" style={{ background: FOOT_BG }} />
 
       <div className="relative mx-auto max-w-[1520px] px-6 pb-8 pt-16 sm:px-10 lg:pt-24">
         {/* closing question, CTAs, seal */}
         <div className="flex items-start justify-between gap-8">
           <div className="min-w-0">
             <motion.h2 {...rise} className="!font-sans font-medium !tracking-normal leading-[1.15]" style={{ fontSize: 'clamp(28px, 3.4vw, 50px)' }}>
-              <span className="bg-clip-text !text-transparent" style={{ backgroundImage: 'linear-gradient(90deg, #f9f8f5 0%, #f9f8f5 45%, #cdb8ff 80%, #ffd166 100%)' }}>Ready to build a centre that <br className="hidden sm:block" />keeps delivering?</span>
+              <span className="text-white">Ready to build a centre that</span> <br className="hidden sm:block" /><span className="text-[#b9a2ec]">keeps delivering?</span>
             </motion.h2>
             <motion.div {...rise} className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
               {CTAS.map(([to, l, c, a]) => (

@@ -9,13 +9,13 @@ import { india } from '../content'
 const N = india.length
 
 // One reason, as a white card: the big number on the left; on the right the title, a picture and the line.
-// Cards stick one after another, each a little lower than the last, so the next slides up over it and the
-// earlier ones stay peeking above (number and title). A covered card sinks back slightly as the next arrives.
+// Cards stick one after another, each only a sliver lower than the last, so the next slides up and covers the one
+// before completely (just its top edge shows, as a stack). A covered card sinks back slightly as the next arrives.
 // ponytail: the purple panel stands in for each card's picture until the photos arrive
 function Card({ n, t, d, progress }: { n: number; t: string; d: string; progress: MotionValue<number> }) {
   const scale = useTransform(progress, [n / N, (n + 1) / N], [1, n === N - 1 ? 1 : 0.96])
   return (
-    <div className="sticky" style={{ top: `calc(96px + ${n} * clamp(72px, 7.6vw, 112px))` }}>
+    <div className="sticky" style={{ top: `calc(96px + ${n} * 14px)` }}>
       <motion.article style={rich ? { scale, transformOrigin: '50% 0%' } : undefined}
         className="grid gap-6 rounded-[24px] border border-hairline bg-white px-7 py-9 shadow-[0_-18px_40px_-24px_rgba(36,22,64,.25)] md:grid-cols-2 md:px-[8%] md:py-[clamp(34px,3.4vw,56px)] lg:rounded-[32px]">
         <p className="!font-sans leading-none text-black" style={{ fontSize: 'clamp(60px, 7.4vw, 124px)' }}>0{n + 1}</p>

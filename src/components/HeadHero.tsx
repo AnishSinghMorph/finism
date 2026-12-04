@@ -40,7 +40,7 @@ export default function HeadHero({ title, intro, img, imgW = 734, imgH = 1485, l
         <motion.h1 {...enter(0.15)} className="!font-sans font-bold !tracking-normal !text-white" style={{ fontSize: 'clamp(34px, 3.906vw, 75px)', lineHeight: 1.1 }}>
           {title}
         </motion.h1>
-        <motion.p {...enter(0.35)} className="mx-auto mt-[max(16px,1.4vw)] max-w-[684px] font-body text-[17px] text-white lg:text-[clamp(17px,1.042vw,20px)]">{intro}</motion.p>
+        <motion.p {...enter(0.35)} className="mx-auto mt-[max(12px,0.8vw)] max-w-[684px] font-body text-[17px] text-white lg:text-[clamp(17px,1.042vw,20px)]">{intro}</motion.p>
       </div>
       {(img || layers || art) && (<>
       {/* the head, rising from the bottom edge */}
