@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { motion, motionValue, useMotionValueEvent, useScroll, useTransform, type MotionValue } from 'motion/react'
 import { rich } from '../../components/rich'
 import { jumpTo } from '../../components/useSmoothScroll'
@@ -44,6 +44,10 @@ export function useViewSync(root: React.RefObject<HTMLDivElement | null>) {
 const px = (v: number) => `calc(var(--u) * ${v})`
 
 // ---------- the hero's bowl, which stretches downward and becomes the orbit, then a horizontal trajectory ----------
+// the sphere: the design's radial gradient (centre 1141.5,442, radius 1841 of the 2283 circle), as CSS so it is not an
+// SVG re-rasterised at every scale while the bowl moves
+export const SPHERE = 'radial-gradient(80.64% 80.64% at 50% 19.36%, #000 78.12%, #3b1f70 92.02%, #6d3fc0 100%)'
+export const GLOW = 'radial-gradient(circle closest-side, rgba(91,56,153,1) 0%, rgba(91,56,153,.995) 64.1%, rgba(91,56,153,.964) 70.4%, rgba(91,56,153,.885) 75.1%, rgba(91,56,153,.726) 79.7%, rgba(91,56,153,.5) 84.4%, rgba(91,56,153,.274) 89.1%, rgba(91,56,153,.115) 93.8%, rgba(91,56,153,.036) 98.4%, rgba(91,56,153,0) 100%)'
 export function Surface({ P }: { P: MotionValue<number> }) {
   const S = (p: number) => surface(p)
   const x = useJ(P, (p) => `${(S(p).cx - 1141.5) * view.u}px`, '0px')
@@ -55,13 +59,29 @@ export function Surface({ P }: { P: MotionValue<number> }) {
   return (
     <>
       <motion.div aria-hidden className="pointer-events-none absolute left-0 top-0" style={{ width: px(2283), height: px(2283), x, y, scaleX: sx, scaleY: sy, transformOrigin: '50% 0' }}>
-        <motion.img alt="" src={IMG.heroGlow} className="absolute max-w-none" style={{ left: px(-210.8), top: px(-210.8), width: px(2704.6), height: px(2704.6), opacity: hero }} />
-        <motion.img alt="" src={IMG.heroSphere} className="absolute inset-0 h-full w-full max-w-none" style={{ opacity: hero }} />
+        {/* the glow: the design's ellipse (r 1141.5, #5B3899) under a 105px Gaussian blur, drawn as the same falloff in a
+            gradient. As an SVG filter it was re-blurred on every scroll frame while the bowl moved. */}
+        <motion.div className="absolute rounded-full" style={{ left: px(-210.8), top: px(-210.8), width: px(2704.6), height: px(2704.6), opacity: hero, background: GLOW }} />
+        <motion.div className="absolute inset-0 rounded-full" style={{ opacity: hero, background: SPHERE }} />
         <motion.div className="absolute inset-0" style={{ opacity: ring, rotate: rot }}><img alt="" src={IMG.ringDashed} className="h-full w-full max-w-none" /></motion.div>
       </motion.div>
       <motion.div aria-hidden className="pointer-events-none absolute left-0 z-[45] w-full" style={{ top: lineY, height: 2, opacity: line, background: 'linear-gradient(90deg, transparent, rgba(169,141,221,.7) 18%, rgba(109,63,192,.85) 50%, rgba(169,141,221,.7) 82%, transparent)' }} />
     </>
   )
+}
+
+// ---------- the orb (journey.ts orbs()[0]): a glossy purple ball fixed to the screen, placed from the scroll ----------
+// Plain CSS (.bead), moved with transforms only: no WebGL canvas, nothing drawn while the page is still. Its screen
+// position is its design position carried by the holds: x = o.x * u + left, y = o.y * u + holdPx(sy) - sy.
+const BEAD = 100 // the element's own size; it is scaled to the orb's radius (always down, so it stays crisp)
+export function OrbBead({ P }: { P: MotionValue<number> }) {
+  const g = useTransform(P, (p) => {
+    const q = orbs(p)[0], sy = (p - view.vhd / 2) * view.u, r = q.r * view.u
+    return { x: q.x * view.u + view.left - r, y: q.y * view.u + holdPx(sy) - sy - r, k: (2 * r) / BEAD, a: r < 0.4 ? 0 : q.vis }
+  })
+  const x = useTransform(g, (v) => v.x), y = useTransform(g, (v) => v.y), scale = useTransform(g, (v) => v.k), opacity = useTransform(g, (v) => v.a)
+  if (!rich) return null
+  return <motion.div aria-hidden className="bead pointer-events-none fixed left-0 top-0 z-[46]" style={{ width: BEAD, height: BEAD, x, y, scale, opacity, transformOrigin: '0 0' }} />
 }
 
 // ---------- the finism circle: it is the orb once the orb has landed in it ----------
@@ -72,7 +92,7 @@ export function CoreCircle({ P }: { P: MotionValue<number> }) {
   const shock = useJ(P, (p) => win(p, LAND + 2, LAND + 130), 1)
   return (
     <>
-      <motion.div aria-hidden id="orb-core" className="pointer-events-none absolute" style={{ left: px(CORE.x - 187), top: px(CORE.y - 187), width: px(374), height: px(374), opacity: op, scale, filter: bright }}>
+      <motion.div aria-hidden id="orb-core" className="pointer-events-none absolute" style={{ left: px(CORE.x - 187), top: px(CORE.y - 187), width: px(374), height: px(374), opacity: op, scale, filter: bright, willChange: 'transform' }}>
         <img alt="" src={IMG.circleCore} className="absolute max-w-none" style={{ left: px(-1), top: px(-5), width: px(398), height: px(388) }} />
       </motion.div>
       {rich && (
@@ -184,7 +204,7 @@ export function tabActive(P: MotionValue<number>, which: 0 | 1) {
 export function ctaGlow(P: MotionValue<number>) {
   return useJ(P, (p) => { const t = win(p, 7660, 7760); return `0 0 0 ${5 * t}px rgba(255,209,102,${0.25 * t}), 0 0 ${30 * t}px rgba(255,209,102,${0.4 * t})` }, 'none') // eslint-disable-line react-hooks/rules-of-hooks
 }
-void sm; void orbs; void R; void u
+void sm; void R; void u
 
 // the whole canvas is carried down by the holds so a scene stays on screen while its beats play
 export function useCanvasShift() {
@@ -207,24 +227,35 @@ export function useSort(P: MotionValue<number>, which: 0 | 1) {
 // ---------- the capability deck (Figma "What makes Finism different" stack) ----------
 const DECK_CARD = { w: 687, h: 304 }
 const STACK_ROT = [0, -4, 2.5, -3], QUEUE_ROT = [4, 4, -4, 4]
-const GLASS_PILL = 'backdrop-blur-[8.7px] bg-[rgba(109,63,192,0.4)] border border-solid border-[rgba(255,255,255,0.38)]'
+const PILL = 'bg-[rgba(109,63,192,0.4)] border border-solid border-[rgba(255,255,255,0.38)]'
 const WHITE_SHADOW = '-3px 12px 27px rgba(0,0,0,.1), -11px 48px 49px rgba(0,0,0,.09), -26px 108px 67px rgba(0,0,0,.05), -46px 192px 79px rgba(0,0,0,.01)'
 export type DeckItem = { n: string; t: string; d: string }
-// the bar fills with gold liquid as you scroll: a rising level with a moving wave on top, and a soft glow once it is full
+// the bar fills with gold liquid as you scroll: a rising level with a moving wave on top, and a soft glow once it is full.
+// The wave and bubbles exist only while the bar is filling (no endless animations the rest of the time), and move by
+// transform only. No frosted glass on the bar: on a 40px pill it was invisible, yet re-blurred every frame the cards moved.
 const WAVE = 'M0 10 Q 10 0 20 10 T 40 10 T 60 10 T 80 10 V 20 H 0 Z'
+const filling = (f: number) => rich && f > 0.01 && f < 0.99
 function LiquidBar({ fill }: { fill: MotionValue<number> }) {
   const h = useTransform(fill, (f) => `${f * 100}%`)
   const glow = useTransform(fill, (f) => (f > 0.98 ? '0 0 18px rgba(255,209,102,.75), inset 0 0 8px rgba(255,255,255,.4)' : '0 0 0 rgba(0,0,0,0)'))
-  const waveOn = useTransform(fill, (f) => (f > 0.01 && f < 0.99 ? 1 : 0))
+  const [live, setLive] = useState(() => filling(fill.get()))
+  useMotionValueEvent(fill, 'change', (f) => { const on = filling(f); setLive((l) => (l === on ? l : on)) })
   return (
-    <motion.div className={`absolute overflow-hidden ${GLASS_PILL}`} style={{ left: px(8), top: px(7), width: px(40), height: px(290), borderRadius: px(34.5), boxShadow: glow }}>
+    <motion.div className={`absolute overflow-hidden ${PILL}`} style={{ left: px(8), top: px(7), width: px(40), height: px(290), borderRadius: px(34.5), boxShadow: glow }}>
       <motion.div className="absolute inset-x-0 bottom-0 overflow-visible" style={{ height: h, background: 'linear-gradient(180deg, #ffe39a 0%, #ffd166 45%, #f4b73f 100%)' }}>
-        <motion.svg aria-hidden viewBox="0 0 80 20" preserveAspectRatio="none" className="absolute left-0 max-w-none" style={{ top: px(-11), width: '200%', height: px(12), opacity: waveOn }}
-          animate={rich ? { x: ['0%', '-50%'] } : undefined} transition={{ duration: 1.4, repeat: Infinity, ease: 'linear' }}>
-          <path d={WAVE} fill="#ffe39a" />
-        </motion.svg>
-        <motion.span aria-hidden className="absolute rounded-full bg-white/60" style={{ left: '30%', width: px(5), height: px(5), opacity: waveOn }} animate={rich ? { bottom: ['5%', '85%'], opacity: [0, 0.9, 0] } : undefined} transition={{ duration: 1.8, repeat: Infinity, ease: 'easeOut' }} />
-        <motion.span aria-hidden className="absolute rounded-full bg-white/50" style={{ left: '58%', width: px(3.5), height: px(3.5), opacity: waveOn }} animate={rich ? { bottom: ['0%', '70%'], opacity: [0, 0.8, 0] } : undefined} transition={{ duration: 1.3, repeat: Infinity, ease: 'easeOut', delay: 0.6 }} />
+        {live && (<>
+          <motion.svg aria-hidden viewBox="0 0 80 20" preserveAspectRatio="none" className="absolute left-0 max-w-none" style={{ top: px(-11), width: '200%', height: px(12) }}
+            animate={{ x: ['0%', '-50%'] }} transition={{ duration: 1.4, repeat: Infinity, ease: 'linear' }}>
+            <path d={WAVE} fill="#ffe39a" />
+          </motion.svg>
+          {/* bubbles: each rides a layer the height of the liquid, so a translate in % of that layer is a rise through it */}
+          <motion.div aria-hidden className="absolute inset-0" animate={{ y: ['-5%', '-85%'], opacity: [0, 0.9, 0] }} transition={{ duration: 1.8, repeat: Infinity, ease: 'easeOut' }}>
+            <span className="absolute bottom-0 rounded-full bg-white/60" style={{ left: '30%', width: px(5), height: px(5) }} />
+          </motion.div>
+          <motion.div aria-hidden className="absolute inset-0" animate={{ y: ['0%', '-70%'], opacity: [0, 0.8, 0] }} transition={{ duration: 1.3, repeat: Infinity, ease: 'easeOut', delay: 0.6 }}>
+            <span className="absolute bottom-0 rounded-full bg-white/50" style={{ left: '58%', width: px(3.5), height: px(3.5) }} />
+          </motion.div>
+        </>)}
       </motion.div>
     </motion.div>
   )
@@ -246,6 +277,7 @@ function DeckCard({ item, i, d, c, P }: { item: DeckItem; i: number; d: MotionVa
   // j > 0: still in the queue below the stack (j = 1 is the next one up); j <= 0: on the stack, -j cards deep
   const j = useTransform(d, (v) => i - v)
   const arrive = useTransform(j, (v) => Math.min(1, Math.max(0, 1 - v)))
+  const darkVis = useTransform(arrive, (a) => (a > 0.999 ? 'hidden' : 'visible')) // under a fully white face: nothing to draw
   const y = useTransform([j, c], ([v, k]: number[]) => (v > 0 ? 430 * v : 14 * Math.min(3, -v)) * view.u * (1 - k))
   const rotate = useTransform(j, (v) => {
     if (v >= 1) return QUEUE_ROT[i]
@@ -255,10 +287,10 @@ function DeckCard({ item, i, d, c, P }: { item: DeckItem; i: number; d: MotionVa
   const scale = useTransform([j, c], ([v, k]: number[]) => (v > 0 ? 1 + 0.04 * Math.sin(Math.PI * Math.min(1, v)) : 1 - 0.035 * Math.min(3, -v)) * (1 - 0.75 * k))
   const opacity = useTransform([j, c], ([v, k]: number[]) => (v > 1 ? Math.max(0, 2 - v) : 1) * (1 - k))
   return (
-    <motion.div className="absolute z-[45]" style={{ left: px(CORE.x - DECK_CARD.w / 2), top: px(CORE.y - DECK_CARD.h / 2), width: px(DECK_CARD.w), height: px(DECK_CARD.h), zIndex: 45 + i, y, rotate, scale, opacity }}>
-      <div className="absolute inset-0 border border-solid border-[rgba(255,255,255,0.1)] bg-[rgba(255,255,255,0.05)] backdrop-blur-[2.4px]" style={{ borderRadius: px(20) }}>
+    <motion.div className="absolute z-[45]" style={{ left: px(CORE.x - DECK_CARD.w / 2), top: px(CORE.y - DECK_CARD.h / 2), width: px(DECK_CARD.w), height: px(DECK_CARD.h), zIndex: 45 + i, y, rotate, scale, opacity, willChange: 'transform' }}>
+      <motion.div className="absolute inset-0 border border-solid border-[rgba(255,255,255,0.1)] bg-[rgba(255,255,255,0.05)] backdrop-blur-[2.4px]" style={{ borderRadius: px(20), visibility: darkVis }}>
         <DeckFace item={item} white={false} fill={fill} />
-      </div>
+      </motion.div>
       <motion.div className="absolute inset-0 bg-white" style={{ borderRadius: px(20), boxShadow: WHITE_SHADOW, opacity: arrive }}>
         <DeckFace item={item} white fill={fill} />
       </motion.div>

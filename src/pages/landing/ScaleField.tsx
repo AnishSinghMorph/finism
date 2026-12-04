@@ -1,0 +1,149 @@
+// The scale scene's 3D field (three.js), in its own chunk so the landing page never waits for three.js to show.
+// ~2.6k lit spheres in the site's colours re-form as the section holds: one centre -> the same centre repeated five
+// times from one blueprint -> one structured globe; one gold sphere stays fixed at the centre throughout.
+import { useEffect, useMemo, useRef } from 'react'
+import { Canvas, useFrame, useThree } from '@react-three/fiber'
+import { Color, type Group, type InstancedMesh } from 'three'
+import type { MotionValue } from 'motion/react'
+import { HOLDS, holdStart, win } from './journey'
+import { rich } from '../../components/rich'
+
+const K = 4 // index of this scene's hold in HOLDS
+const N = 2600
+
+// ---------- the shapes (computed once) ----------
+// One unit = a centre: a small core (the team) inside a tilted ring (its operating model). The story:
+//   01 one centre            -> one unit
+//   02 a portfolio           -> the same unit repeated five times (one blueprint), gold threads from the centre to each
+//   03 an enterprise         -> everything becomes one structured globe; the gold becomes its equator
+// Gold particles are "senior attention": they always run from the gold centre to the work.
+const PALETTE: [number, number, number, number][] = [
+  // r, g, b, share: one purple family (deep -> lavender -> lilac) so the shape reads as one body; gold is reserved for
+  // the threads / equator ("senior attention") and is the only accent
+  [0.36, 0.2, 0.66, 0.42], [0.55, 0.38, 0.85, 0.3], [0.78, 0.69, 0.97, 0.18], [0.0, 0.0, 0.0, 0.0], [1.0, 0.78, 0.33, 0.1], [1.0, 0.9, 0.7, 0.0],
+]
+function gauss() { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v) }
+// a centre: a torus of spheres whose thickness swells and thins around the ring (a sweeping, living band, like
+// fluid), with a few spheres trailing off the thin side. lastW carries that "fullness" out to the sizing below.
+let lastW = 1
+function unit(scale: number, _r: number, tilt: number): [number, number, number] {
+  const a = Math.random() * Math.PI * 2
+  const w = 0.5 + 0.5 * Math.sin(a + 0.6) // 0 thin .. 1 full
+  lastW = w
+  const ring = 100 * scale, tube = Math.abs(gauss()) * (5 + 21 * w) * scale, tp = Math.random() * Math.PI * 2
+  const trail = w < 0.3 && Math.random() < 0.35 ? (1 + Math.random() * 0.35) : 1 // spray off the thin side
+  const rad = (ring + Math.cos(tp) * tube) * trail
+  const x = Math.cos(a) * rad, z = Math.sin(a) * rad, y = Math.sin(tp) * tube
+  return [x, y * Math.cos(tilt) - z * Math.sin(tilt), y * Math.sin(tilt) + z * Math.cos(tilt)]
+}
+// every particle is a real lit sphere (instanced), sized from tiny to large, like a physical swarm
+function buildData() {
+  const S = new Float32Array(N * 3), Ac = new Float32Array(N * 3), B = new Float32Array(N * 3), C = new Float32Array(N * 3)
+  const R = new Float32Array(N), size = new Float32Array(N), col = new Float32Array(N * 3)
+  const hubs = Array.from({ length: 5 }, (_, k) => { const a = -Math.PI / 2 + (k / 5) * Math.PI * 2; return [Math.cos(a) * 300, Math.sin(a) * 190, Math.sin(a * 2) * 70] })
+  for (let i = 0; i < N; i++) {
+    const r = Math.random(); R[i] = r
+    let pick = Math.random(), c = PALETTE[0]
+    for (const p of PALETTE) { if (pick < p[3]) { c = p; break } pick -= p[3] }
+    const gold = c === PALETTE[4] || c === PALETTE[5]
+    col.set([c[0], c[1], c[2]], i * 3)
+    // sizes: mostly small, some medium, a few large (a power curve), gold threads stay fine
+    size[i] = gold ? 1.8 + Math.random() * 1.6 : 2.2 + Math.pow(Math.random(), 2.6) * 9
+    S.set([(Math.random() - 0.5) * 1800, (Math.random() - 0.5) * 820, (Math.random() - 0.5) * 600], i * 3)
+    Ac.set(unit(1.5, gold ? 0.9 : Math.random(), 0.95), i * 3)
+    if (!gold) size[i] = 1.2 + Math.pow(Math.random(), 2.2) * (3 + 9 * lastW)
+    const h = hubs[i % 5]
+    if (gold) { const t = Math.random(); B.set([h[0] * t + gauss() * 2, h[1] * t + gauss() * 2, h[2] * t + gauss() * 2], i * 3) }
+    else { const p = unit(0.8, Math.random(), 0.95); B.set([h[0] + p[0], h[1] + p[1], h[2] + p[2]], i * 3) }
+    let x: number, y: number, z: number
+    if (gold) { const a = Math.random() * Math.PI * 2; x = Math.cos(a) * 278; y = gauss() * 3; z = Math.sin(a) * 278 }
+    else if (r < 0.45) { const lat = (Math.floor(Math.random() * 9) - 4) / 5 * (Math.PI / 2), a = Math.random() * Math.PI * 2; x = Math.cos(lat) * Math.cos(a) * 262; y = Math.sin(lat) * 262; z = Math.cos(lat) * Math.sin(a) * 262 }
+    else { const zz = 1 - 2 * Math.random(), ph = Math.random() * Math.PI * 2, sq = Math.sqrt(1 - zz * zz), rad = 262 + gauss() * 7; x = sq * Math.cos(ph) * rad; y = zz * rad; z = sq * Math.sin(ph) * rad }
+    C.set([x, y, z], i * 3)
+  }
+  return { S, A: Ac, B, C, R, size, col }
+}
+
+const sstep = (t: number) => t * t * (3 - 2 * t)
+const stag = (t: number, r: number) => { const d = r * 0.3; return sstep(Math.min(1, Math.max(0, (t - d) / 0.7))) }
+
+// lite: phones draw the same field with lower-poly spheres (same look at that size, a fraction of the triangles)
+export function Field({ P, prog, lite = false }: { P: MotionValue<number>; prog?: MotionValue<number>; lite?: boolean }) {
+  const data = useMemo(buildData, [])
+  const mesh = useRef<InstancedMesh>(null)
+  const { gl, scene, camera } = useThree()
+  const group = useRef<Group>(null)
+  const cur = useRef({ t0: 0, t1: 0, t2: 0, rot: 0 })
+  useEffect(() => {
+    const m = mesh.current; if (!m) return
+    const c = new Color()
+    for (let i = 0; i < N; i++) { c.setRGB(data.col[i * 3], data.col[i * 3 + 1], data.col[i * 3 + 2]); m.setColorAt(i, c) }
+    if (m.instanceColor) m.instanceColor.needsUpdate = true
+    // then compile the shaders in the background (after the colours, which change the shader), so the first frame on
+    // screen does not freeze the page while they compile (that froze it for over a second)
+    gl.compileAsync(scene, camera).catch(() => {})
+  }, [data, gl, scene, camera])
+  useFrame(({ clock }, dt) => {
+    const m = mesh.current; if (!m) return
+    const p = P.get(), K0 = holdStart(K), T = (p - K0) / HOLDS[K].len, time = clock.elapsedTime
+    const u2 = prog?.get() ?? 0 // phone: the section's own scroll progress
+    const target = !rich ? { t0: 1, t1: 1, t2: 1, rot: 0 }
+      : prog ? { t0: win(u2, -0.2, -0.02), t1: win(u2, 0.34, 0.52), t2: win(u2, 0.64, 0.82), rot: Math.max(0, u2) * 1.1 }
+      : { t0: win(p, K0 - 1100, K0 - 380), t1: win(T, 0.26, 0.48), t2: win(T, 0.58, 0.82), rot: T * 1.1 }
+    const k = 1 - Math.exp(-dt * 5), c = cur.current
+    c.t0 += (target.t0 - c.t0) * k; c.t1 += (target.t1 - c.t1) * k; c.t2 += (target.t2 - c.t2) * k; c.rot += (target.rot - c.rot) * k
+    const e = m.instanceMatrix.array as Float32Array
+    const { S, A: Ac, B, C, R, size } = data
+    for (let i = 0; i < N; i++) {
+      const r = R[i], a = stag(c.t0, r), b = stag(c.t1, r), cc = stag(c.t2, r), j = i * 3
+      let x = S[j] + (Ac[j] - S[j]) * a, y = S[j + 1] + (Ac[j + 1] - S[j + 1]) * a, z = S[j + 2] + (Ac[j + 2] - S[j + 2]) * a
+      x += (B[j] - x) * b; y += (B[j + 1] - y) * b; z += (B[j + 2] - z) * b
+      x += (C[j] - x) * cc; y += (C[j + 1] - y) * cc; z += (C[j + 2] - z) * cc
+      // a soft arc while travelling, and a slow breathing drift
+      const lift = (Math.sin(Math.PI * b) + Math.sin(Math.PI * cc)) * 30 * (r - 0.5), len = Math.hypot(x, y, z) || 1
+      x += (x / len) * lift + Math.sin(time * 0.7 + r * 40) * 1.4
+      y += (y / len) * lift + Math.cos(time * 0.6 + r * 31) * 1.4
+      z += (z / len) * lift + Math.sin(time * 0.5 + r * 23) * 1.4
+      const sc = size[i] * (0.25 + 0.75 * a), o = i * 16
+      e[o] = sc; e[o + 1] = 0; e[o + 2] = 0; e[o + 3] = 0
+      e[o + 4] = 0; e[o + 5] = sc; e[o + 6] = 0; e[o + 7] = 0
+      e[o + 8] = 0; e[o + 9] = 0; e[o + 10] = sc; e[o + 11] = 0
+      e[o + 12] = x; e[o + 13] = y; e[o + 14] = z; e[o + 15] = 1
+    }
+    m.instanceMatrix.needsUpdate = true
+    // rings always face the viewer (a gentle sway only); only the globe turns all the way round, where it reads well
+    if (group.current) { group.current.rotation.y = Math.sin(time * 0.18) * 0.22 * (1 - c.t2) + c.t2 * (time * 0.07); group.current.rotation.x = 0.18 }
+  })
+  return (
+    <>
+      {/* depth: the far side of each shape sinks into the section's colour; strong key light gives each sphere a lit side and a shadow side */}
+      <fog attach="fog" args={['#241640', 1180, 1780]} />
+      <ambientLight intensity={0.18} color="#cdb8ff" />
+      <hemisphereLight args={['#efe8ff', '#1a1030', 0.45]} />
+      <directionalLight position={[-600, 800, 900]} intensity={3.2} color="#ffffff" />
+      <directionalLight position={[700, -200, -600]} intensity={1.6} color="#a98ddd" />
+      <pointLight position={[0, 0, 0]} intensity={3} distance={460} decay={1.3} color="#ffd166" />
+      <group ref={group}>
+        <instancedMesh ref={mesh} args={[undefined, undefined, N]} frustumCulled={false}>
+          <sphereGeometry args={lite ? [1, 10, 7] : [1, 20, 14]} />
+          <meshStandardMaterial roughness={0.32} metalness={0.1} />
+        </instancedMesh>
+        {/* the constant: one gold sphere at the centre of every shape */}
+        <mesh>
+          <sphereGeometry args={[16, 40, 30]} />
+          <meshStandardMaterial color="#ffd166" emissive="#ffb84a" emissiveIntensity={1.4} roughness={0.25} metalness={0.2} fog={false} />
+        </mesh>
+      </group>
+    </>
+  )
+}
+
+
+// the desktop canvas: it draws frames only while the section is near the screen (`run`)
+export default function ScaleCanvas({ P, run }: { P: MotionValue<number>; run: boolean }) {
+  return (
+    <Canvas frameloop={run ? 'always' : 'never'} dpr={[1, 2]} gl={{ alpha: true, antialias: true }} camera={{ position: [0, 0, 1400], fov: 30, near: 10, far: 4000 }} style={{ position: 'absolute', inset: 0 }}>
+      <Field P={P} />
+    </Canvas>
+  )
+}

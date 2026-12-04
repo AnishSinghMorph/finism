@@ -2,12 +2,12 @@ import { useRef, useState } from 'react'
 import { AnimatePresence, motion, useMotionValueEvent, useScroll, useTransform, type MotionValue } from 'motion/react'
 import { rich } from '../../components/rich'
 import { matrix, stages } from '../../content'
-import talentImg from '../../assets/solutions/cap-talent.jpg'
-import workspaceImg from '../../assets/solutions/cap-workspace.jpg'
-import infrastructureImg from '../../assets/solutions/cap-infrastructure.jpg'
-import operationsImg from '../../assets/solutions/cap-operations.jpg'
-import consultingImg from '../../assets/solutions/cap-consulting.jpg'
-import governanceImg from '../../assets/solutions/cap-governance.jpg'
+import talentImg from '../../assets/solutions/cap-talent.webp'
+import workspaceImg from '../../assets/solutions/cap-workspace.webp'
+import infrastructureImg from '../../assets/solutions/cap-infrastructure.webp'
+import operationsImg from '../../assets/solutions/cap-operations.webp'
+import consultingImg from '../../assets/solutions/cap-consulting.webp'
+import governanceImg from '../../assets/solutions/cap-governance.webp'
 
 // "Six capabilities run across all three stages" (Figma "Solutions", node 254:205): one card per capability, a black and
 // white photograph on the left with the purple orb in its corner, the purple panel on the right (number, name, what it

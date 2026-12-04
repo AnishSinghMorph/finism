@@ -104,7 +104,8 @@ export function ScrollCard({ index, children, className = '' }: { index: number;
 }
 
 function FullCard({ index, progress, n, soft, variant, align, className, inner, children }: { align: Align; variant: Variant; inner: string; index: number; progress: MotionValue<number>; n: number; soft: boolean; className: string; children: ReactNode }) {
-  // spin: the cards sit on an imaginary drum; the front one tips away (blurring out) as the next tips in from below.
+  // spin: the cards sit on an imaginary drum; the front one tips away (fading out) as the next tips in from below. No blur:
+  // a blur on a full-width card is re-computed every scroll frame.
   // stack: a physical pile; cards behind are smaller, lower and veiled, the front one is sharp and dominant.
   const spin = variant === 'spin'
   const k = soft ? 0.6 : 1
@@ -115,8 +116,6 @@ function FullCard({ index, progress, n, soft, variant, align, className, inner, 
   const scale = useTransform(pos, P, spin ? [0.85, 0.9, 0.96, 1, 0.96, 0.9, 0.85] : [0.88, 0.93, 0.965, 1, 0.985, 0.95, 0.92].map((v) => 1 - (1 - v) * k))
   const opacity = useTransform(pos, P, spin ? [0, 0.2, 0.7, 1, 0.7, 0.2, 0] : [0, 1, 1, 1, 1, 1, 0])
   const veil = useTransform(pos, P, spin ? [0, 0, 0, 0, 0, 0, 0] : [0.9, 0.5, 0.12, 0, 0.18, 0.55, 0.9]) // stack: pale film over cards further back
-  const blurPx = useTransform(pos, P, (spin ? [14, 10, 4.5, 0, 4.5, 10, 14] : [0, 0, 0, 0, 0, 0, 0]).map((v) => (soft ? v * 0.5 : v)))
-  const filter = useTransform(blurPx, (b) => (b < 0.05 ? 'none' : `blur(${b.toFixed(2)}px)`))
   const z = useTransform(pos, (v) => Math.round(200 - Math.abs(v) * 100 + (v < 0 ? 40 : 0)))
 
   // pointer material: ±1.5° and a barely-there highlight, only on a fine pointer
@@ -129,7 +128,7 @@ function FullCard({ index, progress, n, soft, variant, align, className, inner, 
 
   return (
     <motion.div style={{ zIndex: z }} className={`pointer-events-none absolute inset-0 grid grid-cols-[minmax(0,1fr)] ${align === 'left' ? 'content-center justify-items-start pl-[max(1.5rem,5vw)]' : align === 'bottom' ? 'content-end justify-items-center px-3 pb-6' : 'place-items-center px-4 md:px-6'}`}>
-      <motion.div style={{ y, scale, opacity, filter, rotateX, transformPerspective: 1400 }} className={`pointer-events-auto will-change-transform ${align === 'left' ? 'w-[min(44vw,34rem)]' : align === 'bottom' ? 'w-[min(94vw,34rem)]' : 'w-[min(94vw,58rem)]'}`}>
+      <motion.div style={{ y, scale, opacity, rotateX, transformPerspective: 1400 }} className={`pointer-events-auto will-change-transform ${align === 'left' ? 'w-[min(44vw,34rem)]' : align === 'bottom' ? 'w-[min(94vw,34rem)]' : 'w-[min(94vw,58rem)]'}`}>
         <motion.div
           style={{ rotateX: rotX, rotateY: rotY, transformPerspective: 1200 }}
           onPointerMove={(e) => {

@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { motion, useAnimationFrame, useMotionValue, useMotionValueEvent, useScroll, useTransform, type MotionValue } from 'motion/react'
-import { CoreCircle, Deck } from './Live'
+import { CoreCircle, Deck, GLOW, SPHERE } from './Live'
 import { CH_IMG, OfficePlan } from './Scenes'
 import { STAGES } from './copy'
 import { PlanBadge, SITEMAP } from './brand'
@@ -101,8 +101,8 @@ function DeckScene() {
         <div aria-hidden className="pointer-events-none fixed inset-0 z-[44] overflow-hidden">
         <motion.div className="absolute" style={box}>
           <motion.div className="absolute" style={{ inset: '-9.23%', opacity: rimOp, mixBlendMode: 'screen', WebkitMaskImage: cut, maskImage: cut }}>
-            <img alt="" src={IMG.heroGlow} className="absolute inset-0 h-full w-full max-w-none" />
-            <img alt="" src={IMG.heroSphere} className="absolute max-w-none" style={{ left: '7.79%', top: '7.79%', width: '84.42%', height: '84.42%' }} />
+            <div className="absolute inset-0 rounded-full" style={{ background: GLOW }} />
+            <div className="absolute rounded-full" style={{ left: '7.79%', top: '7.79%', width: '84.42%', height: '84.42%', background: SPHERE }} />
           </motion.div>
           <motion.img alt="" src={IMG.circleCore} className="absolute max-w-none" style={{ opacity: solidOp, left: `${-1 / 3.74}%`, top: `${-5 / 3.74}%`, width: `${398 / 3.74}%`, height: `${388 / 3.74}%` }} />
         </motion.div>
@@ -175,7 +175,7 @@ function JourneyM() {
   const cap = useTransform(t, (v) => (rich ? w(0.84, 0.95)(v) : 1))
   const draw = useTransform(t, (v) => (rich ? Math.min(1, v / 0.22) : 1)), labels = useTransform(draw, (d) => Math.max(0, (d - 0.7) / 0.3))
   const blue = useTransform([a2, a3] as MotionValue<number>[], ([b, c]: number[]) => 1 - 0.55 * b - 0.45 * c)
-  const ghost = useTransform(a2, (b) => `grayscale(1) blur(${(1 - b) * 6}px) brightness(${0.75 + 0.15 * b})`)
+  const soft = useTransform(a2, (b) => 1 - b) // a soft grey copy fades off a sharp one: fixed filters, only opacity moves
   const clip2 = useTransform(a2, (b) => `circle(${b * 150}% at 50% 55%)`), clip3 = useTransform(a3, (c) => `circle(${c * 150}% at 50% 55%)`)
   const e1 = useTransform(a2, (b) => 1 - b), e2 = useTransform([a2, a3] as MotionValue<number>[], ([b, c]: number[]) => b * (1 - c))
   const on = [e1, e2, a3], STAGE = ['Exploring', 'Setting up', 'Already running']
@@ -201,7 +201,8 @@ function JourneyM() {
         </div>
         {/* story panel */}
         <Link to="/plan-your-gcc/strategy-session" className="relative mx-4 mt-3 block overflow-hidden rounded-[18px] border border-solid border-[#ffd166] bg-[#241640]" style={{ height: 'min(42dvh, max(360px, 60vw))' }}>
-          <motion.img alt="" src={phoneImg(CH_IMG[0])} loading="lazy" decoding="async" onLoad={loaded} className="shimmer-dark absolute inset-0 h-full w-full max-w-none object-cover" style={{ filter: ghost, scale: 1.08 }} />
+          <motion.img alt="" src={phoneImg(CH_IMG[0])} loading="lazy" decoding="async" onLoad={loaded} className="shimmer-dark absolute inset-0 h-full w-full max-w-none object-cover" style={{ filter: 'grayscale(1) brightness(.9)', scale: 1.08 }} />
+          <motion.img alt="" src={phoneImg(CH_IMG[0])} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full max-w-none object-cover" style={{ filter: 'grayscale(1) blur(6px) brightness(.75)', scale: 1.08, opacity: soft, willChange: 'opacity' }} />
           <motion.div aria-hidden className="absolute inset-0" style={{ opacity: blue, background: 'linear-gradient(rgba(59,31,112,.55), rgba(36,22,64,.55))' }}>
             <div className="absolute inset-0" style={{ backgroundImage: 'linear-gradient(rgba(205,184,255,.22) 1px, transparent 1px), linear-gradient(90deg, rgba(205,184,255,.22) 1px, transparent 1px)', backgroundSize: '22px 22px' }} />
             <OfficePlan draw={draw} labels={labels} />
@@ -300,7 +301,15 @@ function OrbRider() {
   // read every frame (not on scroll events): the circle's own scale updates in the same frame, so reading on scroll
   // would use last frame's size
   const st = useMotionValue({ x: 0, y: 0, r: 0, o: 0 })
-  useAnimationFrame(() => st.set(calc(window.scrollY)))
+  // ...but only while something moves: it keeps going a few frames after the scroll settles (the circle's scale
+  // catches up), then rests, so a still page costs nothing (it read layout every frame before)
+  const idle = useRef({ sy: -1, w: 0, h: 0, quiet: 0 })
+  useAnimationFrame(() => {
+    const q = idle.current, sy = window.scrollY
+    if (sy !== q.sy || window.innerWidth !== q.w || window.innerHeight !== q.h) { q.sy = sy; q.w = window.innerWidth; q.h = window.innerHeight; q.quiet = 0 }
+    else if (++q.quiet > 8) return
+    st.set(calc(sy))
+  })
   const calc = (sy: number) => {
     if (!rich) return { x: 0, y: 0, r: 0, o: 0 }
     const deck = document.querySelector('[data-deck]') as HTMLElement | null, core = document.getElementById('orb-core'), end = document.getElementById('dot-end')
@@ -310,8 +319,8 @@ function OrbRider() {
     // one object: in the same frame the orb appears, the deck's circle is hidden (and shown again if you scroll back)
     if (sy >= t0) {
       if (!orbFrom.set) { const c0 = core.getBoundingClientRect(); orbFrom.x = c0.left + c0.width / 2; orbFrom.y = c0.top + c0.height / 2; orbFrom.r = c0.width / 2; orbFrom.set = true }
-      core.style.visibility = 'hidden'
-    } else { orbFrom.set = false; core.style.visibility = '' }
+      if (core.style.visibility !== 'hidden') core.style.visibility = 'hidden'
+    } else { orbFrom.set = false; if (core.style.visibility) core.style.visibility = '' }
     if (sy < t0) return { x: 0, y: 0, r: 0, o: 0 }
     const cx = orbFrom.x, cy = orbFrom.y
     const lane = { x: vw - 12, y: vh * (0.25 + 0.5 * Math.min(1, Math.max(0, (sy - t0) / Math.max(1, document.documentElement.scrollHeight - vh - t0)))) }

@@ -4,7 +4,7 @@ import InsightBanner from '../components/InsightBanner'
 import { rich } from '../components/rich'
 import { offers } from '../content'
 // ponytail: placeholder banner photograph until the real one arrives; swap the import
-import bg from '../assets/insights/insights-bg.jpg'
+import bg from '../assets/insights/insights-bg.webp'
 import grid from '../assets/insights/grid.svg'
 
 const rows: [string, 'job' | 'give' | 'get' | 'next'][] = [['Its job', 'job'], ['You provide', 'give'], ['You receive', 'get'], ['What happens next', 'next']]

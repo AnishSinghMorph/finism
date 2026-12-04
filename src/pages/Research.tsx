@@ -7,9 +7,9 @@ import pChart from '../assets/insights/research-panel-chart.svg'
 import pCal from '../assets/insights/research-panel-cal.svg'
 import Reveal from '../components/Reveal'
 import CtaBand from '../components/CtaBand'
-import card1 from '../assets/insights/research-card-1.jpg'
-import card2 from '../assets/insights/research-card-2.jpg'
-import card3 from '../assets/insights/research-card-3.jpg'
+import card1 from '../assets/insights/research-card-1.webp'
+import card2 from '../assets/insights/research-card-2.webp'
+import card3 from '../assets/insights/research-card-3.webp'
 
 // Placeholder items until Finism supplies research and event details.
 const items = [

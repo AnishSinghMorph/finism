@@ -76,7 +76,9 @@ export function JourneyScene({ P }: { P: MotionValue<number> }) {
   const cap = useJ(P, (p) => win(T(p), 0.8, 0.94), 1)
   const drift = useJ(P, (p) => cl((T(p) + 0.6) / 2.2), 0.5)
   const phY = useTransform(drift, (d) => U(lerp(16, -16, d)))
-  const ghost = useTransform(sharp, (t) => `grayscale(1) blur(${(1 - t) * 7}px) brightness(${0.75 + 0.15 * t})`)
+  // the room comes into focus: a soft grey copy fades off a sharp grey one (both filters fixed, so only opacity moves;
+  // an animated blur would re-blur the whole photo every frame)
+  const soft = useTransform(sharp, (t) => 1 - t)
   const colour = useTransform(alive, (t) => `circle(${t * 150}% at 50% 55%)`)
   const buildClip = useTransform(sharp, (t) => `circle(${t * 150}% at 50% 55%)`)
   const capY = useTransform(cap, (t) => U((1 - t) * 18))
@@ -130,7 +132,8 @@ export function JourneyScene({ P }: { P: MotionValue<number> }) {
         <motion.div className="absolute inset-0 z-[6]" style={{ borderRadius: u(20), boxShadow: s2.ring }} />
         <Link to="/plan-your-gcc/strategy-session" className="absolute inset-0 z-10" aria-label={journeyCopy[2].link} />
         {/* 01 the idea: an empty floor, grey and out of focus */}
-        <motion.img alt="" src={CH_IMG[0]} loading="lazy" decoding="async" onLoad={loaded} className="shimmer-dark absolute inset-0 h-full w-full max-w-none object-cover" style={{ y: phY, scale: 1.08, filter: ghost }} />
+        <motion.img alt="" src={CH_IMG[0]} loading="lazy" decoding="async" onLoad={loaded} className="shimmer-dark absolute inset-0 h-full w-full max-w-none object-cover" style={{ y: phY, scale: 1.08, filter: 'grayscale(1) brightness(.9)', willChange: 'transform' }} />
+        <motion.img alt="" src={CH_IMG[0]} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full max-w-none object-cover" style={{ y: phY, scale: 1.08, opacity: soft, filter: 'grayscale(1) blur(7px) brightness(.75)', willChange: 'transform, opacity' }} />
         {/* 02 the build: the team forms; the picture opens out from the centre, still in grey */}
         <motion.img alt="" src={CH_IMG[1]} loading="lazy" className="absolute inset-0 h-full w-full max-w-none object-cover" style={{ y: phY, scale: 1.08, clipPath: buildClip, filter: 'grayscale(1) brightness(.85)' }} />
         {/* the drawing: a blueprint grid and the room's outline, thinning as the build happens */}

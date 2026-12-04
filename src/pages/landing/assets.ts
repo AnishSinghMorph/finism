@@ -1,14 +1,12 @@
 // Assets exported from the Figma landing design (node 36:4), stored locally.
-import bandTalent from '../../assets/landing/band-talent.jpg'
-import bandBusiness from '../../assets/landing/band-business.jpg'
-import bandControl from '../../assets/landing/band-control.jpg'
-import bandIntegration from '../../assets/landing/band-integration.jpg'
-import bandSuccess from '../../assets/landing/band-success.jpg'
-import journeyPhoto from '../../assets/landing/journey-photo.jpg'
-import indiaPhoto from '../../assets/landing/india-photo.jpg'
+import bandTalent from '../../assets/landing/band-talent.webp'
+import bandBusiness from '../../assets/landing/band-business.webp'
+import bandControl from '../../assets/landing/band-control.webp'
+import bandIntegration from '../../assets/landing/band-integration.webp'
+import bandSuccess from '../../assets/landing/band-success.webp'
+import journeyPhoto from '../../assets/landing/journey-photo.webp'
+import indiaPhoto from '../../assets/landing/india-photo.webp'
 import diffBg from '../../assets/landing/diff-bg.svg'
-import heroGlow from '../../assets/landing/hero-ellipse-a.svg'
-import heroSphere from '../../assets/landing/hero-ellipse-b.svg'
 import logoNav from '../../assets/landing/logo-nav.svg'
 import arrowInk from '../../assets/landing/arrow-up-right-ink.svg'
 import headline from '../../assets/landing/headline.svg'
@@ -37,7 +35,7 @@ import logoBig from '../../assets/landing/logo-big.svg'
 import arrowDark from '../../assets/landing/arrow-up-right-dark.svg'
 
 export const A = {
-  bandTalent, bandBusiness, bandControl, bandIntegration, bandSuccess, journeyPhoto, indiaPhoto, diffBg, heroGlow, heroSphere, logoNav, arrowInk,
+  bandTalent, bandBusiness, bandControl, bandIntegration, bandSuccess, journeyPhoto, indiaPhoto, diffBg, logoNav, arrowInk,
   headline, chipDotA, chipDotB, circleCore, ringDashed, logoCore, deckGrip, ringDot, cursor, arrowCircle, arrowWhite, arrowCircleBig, arrowGlyphBig,
   arrowRightWhite, arrowRightMuted, docOutline, docLines, globeVector, globeGroup, divider, dotPurple, dotWhite, logoBig, arrowDark,
 }

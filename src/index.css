@@ -70,7 +70,7 @@ html.lenis, html.lenis body { height: auto; }
 @media (prefers-reduced-motion: reduce) { .shimmer, .shimmer-dark { animation: none; } }
 
 /* the purple orb that carries the Solutions story (path -> hand-off -> blueprint): small, glossy, lit from top-left */
-.bead { border-radius: 9999px; background: radial-gradient(circle at 32% 28%, rgba(255,255,255,.95) 0, rgba(255,255,255,.6) 6%, rgba(255,255,255,0) 13%), radial-gradient(circle closest-side, rgba(168,140,242,0) 72%, rgba(168,140,242,.35) 92%, rgba(196,178,252,.7) 100%), radial-gradient(circle at 35% 30%, #7a52dc 0%, #5a33a8 30%, #36206e 70%, #241248 100%); } /* the landing page's ball (JourneyOrb shader): lit body, lavender rim glow, white highlight */
+.bead { border-radius: 9999px; background: radial-gradient(circle at 32% 28%, rgba(255,255,255,.95) 0, rgba(255,255,255,.6) 6%, rgba(255,255,255,0) 13%), radial-gradient(circle closest-side, rgba(168,140,242,0) 72%, rgba(168,140,242,.35) 92%, rgba(196,178,252,.7) 100%), radial-gradient(circle at 35% 30%, #7a52dc 0%, #5a33a8 30%, #36206e 70%, #241248 100%); } /* also the landing page's travelling orb (landing/Live.tsx OrbBead): lit body, lavender rim glow, white highlight */
 
 
 /* Why Finism, GCC Brain: the points on the brain breathe (transform + opacity only) */

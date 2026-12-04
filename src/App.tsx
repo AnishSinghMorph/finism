@@ -1,16 +1,13 @@
 import { lazy, Suspense, useEffect, useLayoutEffect } from 'react'
 import { Route, Routes, useLocation } from 'react-router-dom'
 import { motion } from 'motion/react'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Nav from './components/Nav'
 import Footer from './components/Footer'
 import ContactDialog from './components/ContactDialog'
 import { jumpTo, useSmoothScroll } from './components/useSmoothScroll'
 import { pages } from './routes'
 import { guides } from './content'
-import { rich } from './components/rich'
 import Home from './pages/Home'
-import { useWide } from './pages/landing/layout'
 import Stub from './pages/Stub'
 
 const Services = lazy(() => import('./pages/Services'))
@@ -45,8 +42,6 @@ const built: Record<string, React.ComponentType> = {
   '/plan-your-gcc/strategy-session': StrategySession,
 }
 
-const Dot3D = lazy(() => import('./components/Dot3D'))
-
 // For now the site is the landing page only: links to other pages do nothing (the logo still returns home and the
 // email link still opens mail). Flip to false when the inner pages are ready.
 const LANDING_ONLY = false
@@ -54,10 +49,6 @@ const LANDING_ONLY = false
 export default function App() {
   useSmoothScroll()
   const location = useLocation()
-  const wide = useWide()
-  // pages that carry their own orb skip the global one: the phone landing (OrbRider), the dark Solutions pages and Who We Help (its own orb motifs)
-  // the travelling 3D orb belongs to the landing page (desktop) only; inner pages show it sitting in the footer logo
-  const dot = rich && location.pathname === '/' && wide
 
   useEffect(() => {
     if (!LANDING_ONLY) return
@@ -70,13 +61,12 @@ export default function App() {
     return () => document.removeEventListener('click', stop, true)
   }, [])
 
-  // New route: back to top (through Lenis, which otherwise carries the old position over) and let ScrollTrigger
-  // re-measure; once more after the lazy page has painted
+  // New route: back to top (through Lenis, which otherwise carries the old position over); once more after the lazy
+  // page has painted
   useLayoutEffect(() => {
     if ('scrollRestoration' in history) history.scrollRestoration = 'manual'
     jumpTo(0)
     const raf = requestAnimationFrame(() => jumpTo(0))
-    ScrollTrigger.refresh()
     // ponytail: client-side titles only; add pre-rendering if per-page SEO snippets matter.
     const t = pages.find((p) => p.path === location.pathname)?.title ?? guides.find((g) => location.pathname.endsWith(g.slug))?.title
     document.title = t ? `${t} — Finism` : 'Finism — Build your Global Capability Centre. Right, the first time.'
@@ -104,7 +94,6 @@ export default function App() {
         </Suspense>
       </motion.main>
       {location.pathname !== '/' && <Footer />}
-      {dot && <Suspense fallback={null}><Dot3D /></Suspense>}
       <ContactDialog />
     </>
   )

@@ -8,7 +8,7 @@ import { openContact } from '../../components/web3forms'
 import { A as IMG } from './assets'
 import { A, u, fs, FIG_SHADOW, useUnit } from './u'
 import { deck, questions } from './copy'
-import { Deck, HOLD_TOTAL, CoreCircle, RowShift, Surface, useCanvasShift, useJ, useP, useScanState, useViewSync } from './Live'
+import { Deck, HOLD_TOTAL, CoreCircle, OrbBead, RowShift, Surface, useCanvasShift, useJ, useP, useScanState, useViewSync } from './Live'
 import { PAGE_H, orbs, surface, view } from './journey'
 import { FooterFx, IndiaScene, JourneyScene, WordmarkSheen } from './Scenes'
 import ScaleScene from './ScaleScene'
@@ -143,7 +143,8 @@ export default function Desktop() {
   return (
     <div className="w-full overflow-x-clip bg-pale">
     <div ref={root} id="journey-root" className="landing relative mx-auto" style={{ width: 'min(100%, 213vh)', height: u(PAGE_H + (rich ? HOLD_TOTAL : 0)), ['--u' as string]: 'calc(min(100vw, 213vh) / 1920)' }}>
-      <motion.div className="absolute left-0 top-0 w-full" style={{ y: shift, height: u(PAGE_H) }}>
+      {/* its own layer: during a hold the whole canvas is carried down against the scroll, so it is moved, not repainted */}
+      <motion.div className="absolute left-0 top-0 w-full" style={{ y: shift, height: u(PAGE_H), willChange: 'transform' }}>
       {/* ---------- backgrounds (below the 3D orb) ---------- */}
       <A z={false} y={4260} h={2630} w={1920} className="rounded-t-[40px] bg-ink" style={{ left: 'calc((100% - 100vw) / 2)', width: '100vw', borderTopLeftRadius: u(40), borderTopRightRadius: u(40) }} />
       <FooterFx />
@@ -239,6 +240,7 @@ export default function Desktop() {
       </A>
       <A x={1490} y={6210} w={230} h={230} reveal><PlanBadge /></A>
       </motion.div>
+      <OrbBead P={P} />
     </div>
     </div>
   )

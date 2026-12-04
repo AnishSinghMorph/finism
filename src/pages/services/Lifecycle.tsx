@@ -94,9 +94,10 @@ function DesktopPath() {
   const { scrollYProgress: t } = useScroll({ target: box, offset: ['start 50%', 'end 50%'] })
   const len = useTransform(t, (v) => (rich ? v : 1))
   const [act, setAct] = useState(-1)
+  const total = useRef(0) // the path never changes: measure its length once, not on every scroll frame
   useMotionValueEvent(len, 'change', (v) => {
     const p = path.current, d = dot.current; if (!p || !d) return
-    const L = v * p.getTotalLength(), pt = p.getPointAtLength(L)
+    const L = v * (total.current ||= p.getTotalLength()), pt = p.getPointAtLength(L)
     d.setAttribute('transform', `translate(${pt.x} ${pt.y})`)
     d.style.opacity = v > 0.002 && v < 0.999 ? '1' : '0' // at the very end the hand-off dot takes over
     const a = activeAt(L); setAct((o) => (o === a ? o : a))
@@ -181,11 +182,17 @@ export function HandOff() {
     const root = document.documentElement
     if (!rich) return
     let raf = 0
+    // the visible path end and deck orb (desktop and phone layouts each have one): looked up once and again on resize,
+    // not on every scroll frame (that forced a layout per frame)
+    let end: HTMLElement | undefined, bp: HTMLElement | undefined, dot = '', op = ''
+    const find = () => {
+      end = [...document.querySelectorAll<HTMLElement>('[data-path-end]')].find((n) => n.offsetParent)
+      bp = [...document.querySelectorAll<HTMLElement>('[data-cap-dot]')].find((n) => n.offsetParent)
+    }
     const tick = () => {
       raf = 0
       const d = el.current
-      const end = [...document.querySelectorAll<HTMLElement>('[data-path-end]')].find((n) => n.offsetParent)
-      const bp = [...document.querySelectorAll<HTMLElement>('[data-cap-dot]')].find((n) => n.offsetParent)
+      if (!end || !bp) find()
       if (!d || !end || !bp) return
       const vh = window.innerHeight, a = end.getBoundingClientRect(), b = bp.getBoundingClientRect()
       const sec = bp.closest('[data-cap]') as HTMLElement | null
@@ -198,13 +205,17 @@ export function HandOff() {
       const x = ax + (bx - ax) * s * s, y = ay + (by - ay) * (1 - (1 - s) * (1 - s))
       const live = s > 0 && s < 1
       d.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`
-      d.style.opacity = live ? '1' : '0'
-      root.style.setProperty('--cap-dot', s >= 1 ? '1' : '0')
+      const o = live ? '1' : '0'
+      if (o !== op) { d.style.opacity = o; op = o }
+      // a custom property on <html> restyles the whole page, so it is written only when it actually changes
+      const v = s >= 1 ? '1' : '0'
+      if (v !== dot) { root.style.setProperty('--cap-dot', v); dot = v }
     }
     const on = () => { if (!raf) raf = requestAnimationFrame(tick) }
+    const resize = () => { find(); on() }
     tick()
-    window.addEventListener('scroll', on, { passive: true }); window.addEventListener('resize', on)
-    return () => { cancelAnimationFrame(raf); window.removeEventListener('scroll', on); window.removeEventListener('resize', on); root.style.removeProperty('--cap-dot') }
+    window.addEventListener('scroll', on, { passive: true }); window.addEventListener('resize', resize)
+    return () => { cancelAnimationFrame(raf); window.removeEventListener('scroll', on); window.removeEventListener('resize', resize); root.style.removeProperty('--cap-dot') }
   }, [])
   return (
     <div ref={el} aria-hidden className="bead pointer-events-none fixed left-0 top-0 z-40 h-4 w-4 opacity-0" />
