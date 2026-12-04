@@ -9,7 +9,7 @@ import iconEnt from '../../assets/landing/scale-enterprise.webp'
 // middle and takes the gold core, and the label underneath changes (Mid and Small -> PE-backed -> Enterprise).
 // Sizes are in the design's 1920 frame and scale with the row's width (cqw). Transform and opacity only.
 const LABELS = ['Mid and Small', 'PE-backed', 'Enterprise']
-const ICONS = [null, iconPe, iconEnt] // drawn in the gold core (blended into it); none yet for Mid and Small
+const ICONS = [iconEnt, iconPe, iconEnt] // drawn in the gold core (blended into it); Mid and Small shares the buildings icon
 // slot 0 is the centre; each slot: distance from the centre, outer diameter, inner diameter (design px of 1920)
 const SLOT = [
   { x: 0, d: 253, c: 115 }, { x: 254, d: 163, c: 74 }, { x: 432, d: 99, c: 48 },
