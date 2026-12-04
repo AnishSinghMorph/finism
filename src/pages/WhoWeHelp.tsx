@@ -15,7 +15,7 @@ export default function WhoWeHelp() {
       <DarkBlock fade="0px" round={false}>
         <HeadHero title={<>Enterprise-grade delivery,<br className="hidden sm:block" /> <Glow>sized to your scale.</Glow></>}
           intro="For mid and small-scale companies, PE-backed portfolios and large enterprises. These groups overlap, so start from your situation."
-          art={{ node: <Suspense fallback={null}><FieldArt /></Suspense>, className: 'bottom-[-2%] w-[min(100vw,520px)] sm:w-[min(50vw,740px)]', height: 'h-[800px] sm:h-[max(54vw,860px)]' }} />
+          art={{ node: <Suspense fallback={null}><FieldArt /></Suspense>, className: 'bottom-[-2%] w-[min(100vw,520px)] sm:w-[min(50vw,740px)]', height: 'h-[700px] sm:h-[max(46vw,740px)]' }} />
       </DarkBlock>
       <Profiles />
       <Router />
