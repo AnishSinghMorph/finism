@@ -5,7 +5,7 @@ import { jumpTo } from '../../components/useSmoothScroll'
 import { rich } from '../../components/rich'
 import { segments } from '../../content'
 
-// The three groups, in one light grey panel: the chosen group's card (the "Fin tri grade" gradient: its risk in gold,
+// The three groups, in one white panel with a soft shadow: the chosen group's card (the "Fin tri grade" gradient: its risk in gold,
 // its need in white, the next step), and the three groups as tabs underneath, each with a bar. The bar of the open tab
 // fills as you scroll: the section holds on screen while the three groups play through (each a third of the scroll),
 // then the page moves on. Picking a tab scrolls to that group.
@@ -31,8 +31,8 @@ export default function Profiles() {
 
   return (
     <section ref={track} className="relative bg-white" style={{ height: rich ? '300svh' : 'auto' }}>
-      <div className={`${rich ? 'sticky top-0 flex h-[100svh] flex-col justify-center' : ''} px-4 py-16 sm:px-8 lg:px-[max(2.5rem,calc(50%-47.5rem))] lg:py-10`}>
-      <div className="rounded-[28px] bg-[#f6f5f9] px-5 pb-10 pt-12 sm:px-10 lg:rounded-[40px] lg:px-[5%] lg:pb-14 lg:pt-16">
+      <div className={`${rich ? 'sticky top-0' : ''} px-4 pb-10 pt-24 sm:px-8 lg:px-[max(2.5rem,calc(50%-47.5rem))] lg:pt-28`}>
+      <div className="rounded-[28px] border border-[#eae9f4] bg-white shadow-[0_2px_6px_rgba(36,22,64,.04),0_24px_60px_-20px_rgba(59,31,112,.18)] px-5 pb-10 pt-12 sm:px-10 lg:rounded-[40px] lg:px-[5%] lg:pb-14 lg:pt-16">
         {/* the card */}
         <div className="mx-auto max-w-[600px]">
           <AnimatePresence mode="wait" initial={false}>
