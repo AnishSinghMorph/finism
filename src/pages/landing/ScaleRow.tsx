@@ -12,10 +12,9 @@ const LABELS = ['Mid and Small', 'PE-backed', 'Enterprise']
 const ICONS = [iconEnt, iconPe, iconEnt] // drawn in the gold core (blended into it); Mid and Small shares the buildings icon
 // slot 0 is the centre; each slot: distance from the centre, outer diameter, inner diameter (design px of 1920)
 const SLOT = [
-  { x: 0, d: 253, c: 115 }, { x: 254, d: 163, c: 74 }, { x: 432, d: 99, c: 48 },
-  { x: 558, d: 64, c: 29 }, { x: 650, d: 29, c: 14 }, { x: 720, d: 0, c: 0 },
+  { x: 0, d: 253, c: 115 }, { x: 300, d: 163, c: 74 }, { x: 470, d: 0, c: 0 },
 ]
-const M = 11 // circles in the loop (slots -5..5; the outermost are size 0, where a circle wraps round unseen)
+const M = 5 // circles in the loop: three on show (slots -1..1); at slots ±2 a circle has shrunk to nothing and wraps round unseen
 const D = SLOT[0].d
 const cq = (n: number, span: number) => `${(n / span) * 100}cqw`
 
@@ -33,14 +32,14 @@ export default function ScaleRow({ span = 1920, every = 1.9 }: { span?: number; 
   return (
     <div ref={box} className="relative w-full overflow-hidden [container-type:inline-size]" style={{ height: cq(420, span) }}>
       {Array.from({ length: M }, (_, id) => {
-        const k = (((id - step) % M) + M) % M - 5 // this circle's slot, -5..5
+        const k = (((id - step) % M) + M) % M - 2 // this circle's slot, -2..2
         const s = SLOT[Math.abs(k)], centre = k === 0
-        const wrap = Math.abs(k) === 5 // at the very edge (size 0): jump across without animating
+        const wrap = Math.abs(k) === 2 // off the row (size 0): jump across without animating
         return (
           <motion.div key={id} aria-hidden className="absolute left-1/2 top-[38%] rounded-full"
             style={{ width: cq(D, span), height: cq(D, span), marginLeft: cq(-D / 2, span), marginTop: cq(-D / 2, span) }}
             initial={false}
-            animate={{ x: `${(Math.sign(k) * s.x / span) * 100}cqw`, scale: s.d / D, backgroundColor: centre ? '#4e3589' : '#3a2768' }}
+            animate={{ x: `${(Math.sign(k) * s.x / span) * 100}cqw`, scale: s.d / D, opacity: s.d ? 1 : 0, backgroundColor: centre ? '#4e3589' : '#3a2768' }}
             transition={wrap ? { duration: 0 } : { duration: 0.65, ease: [0.65, 0, 0.35, 1] }}>
             {/* the inner circle: grey for the others, the gold core for the focused one */}
             <motion.span className="absolute left-1/2 top-1/2 rounded-full" style={{ width: '45.5%', height: '45.5%', x: '-50%', y: '-50%', background: 'rgba(205,184,255,.16)' }} />
