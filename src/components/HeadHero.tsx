@@ -21,7 +21,7 @@ const POPS: [number, number, number, number, string][] = [
 // sways on its own over `base` (the head). pops: little question marks keep popping up around it.
 type Layers = { top: string; base: string; cut: number }
 // art: any other illustration (its own layers and motion), with its wrapper's width classes; no sparks
-type Art = { node: ReactNode; className: string }
+type Art = { node: ReactNode; className: string; height?: string }
 export default function HeadHero({ title, intro, img, imgW = 734, imgH = 1485, layers, art, pops = false }: { title: ReactNode; intro: string; img?: string; imgW?: number; imgH?: number; layers?: Layers; art?: Art; pops?: boolean }) {
   // the head rises in once its picture has loaded; the sparks and pops start only after that, so nothing appears
   // before the head does
@@ -32,7 +32,7 @@ export default function HeadHero({ title, intro, img, imgW = 734, imgH = 1485, l
   useEffect(() => { const t = setTimeout(() => setLoaded(true), art ? 50 : 2500); return () => clearTimeout(t) }, [art]) // never wait longer than this (inline art is ready at once)
   const enter = (d: number) => (rich ? { initial: { opacity: 0, y: 24 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.9, delay: d, ease } } : {})
   return (
-    <section className={`relative overflow-hidden px-6 text-center ${art ? 'h-[520px] sm:h-[max(44vw,700px)]' : img || layers ? 'h-[clamp(760px,190vw,840px)] sm:h-[max(50vw,760px)]' : 'pb-24 lg:pb-[7vw]'}`}>
+    <section className={`relative overflow-hidden px-6 text-center ${art ? art.height ?? 'h-[520px] sm:h-[max(44vw,700px)]' : img || layers ? 'h-[clamp(760px,190vw,840px)] sm:h-[max(50vw,760px)]' : 'pb-24 lg:pb-[7vw]'}`}>
       {/* as the design: the purple deepens to near black at the foot and in the lower corners */}
       <div aria-hidden className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(12,7,22,0)_35%,rgba(12,7,22,.55)_75%,rgba(10,6,18,.92)_100%)]" />
       <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_75%_90%_at_50%_30%,rgba(12,7,22,0)_55%,rgba(10,6,18,.6)_100%)]" />
