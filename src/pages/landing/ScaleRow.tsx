@@ -1,12 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
 import { motion, useInView } from 'motion/react'
 import { rich } from '../../components/rich'
+import iconPe from '../../assets/landing/scale-pe.webp'
+import iconEnt from '../../assets/landing/scale-enterprise.webp'
 
 // ENTERPRISE-GRADE DELIVERY, SIZED TO YOUR SCALE (design: a row of centres, the focused one large with the gold core).
 // The row moves on its own: every few seconds every circle steps one place to the left, the next one grows into the
 // middle and takes the gold core, and the label underneath changes (Mid and Small -> PE-backed -> Enterprise).
 // Sizes are in the design's 1920 frame and scale with the row's width (cqw). Transform and opacity only.
 const LABELS = ['Mid and Small', 'PE-backed', 'Enterprise']
+const ICONS = [null, iconPe, iconEnt] // drawn in the gold core (blended into it); none yet for Mid and Small
 // slot 0 is the centre; each slot: distance from the centre, outer diameter, inner diameter (design px of 1920)
 const SLOT = [
   { x: 0, d: 253, c: 115 }, { x: 254, d: 163, c: 74 }, { x: 432, d: 99, c: 48 },
@@ -42,7 +45,9 @@ export default function ScaleRow({ span = 1920, every = 1.9 }: { span?: number; 
             {/* the inner circle: grey for the others, the gold core for the focused one */}
             <motion.span className="absolute left-1/2 top-1/2 rounded-full" style={{ width: '45.5%', height: '45.5%', x: '-50%', y: '-50%', background: 'rgba(205,184,255,.16)' }} />
             <motion.span className="absolute left-1/2 top-1/2 rounded-full" style={{ width: '45.5%', height: '45.5%', x: '-50%', y: '-50%', background: 'radial-gradient(circle at 38% 34%, #ffe6a6, #f7cf6e 60%, #e9b94e)' }}
-              initial={false} animate={{ opacity: centre ? 1 : 0, scale: centre ? 1 : 0.6 }} transition={{ duration: 0.5, delay: centre ? 0.25 : 0, ease: [0.22, 1, 0.36, 1] }} />
+              initial={false} animate={{ opacity: centre ? 1 : 0, scale: centre ? 1 : 0.6 }} transition={{ duration: 0.5, delay: centre ? 0.25 : 0, ease: [0.22, 1, 0.36, 1] }}>
+              {centre && ICONS[((step % 3) + 3) % 3] && <img src={ICONS[((step % 3) + 3) % 3]!} alt="" className="absolute left-1/2 top-1/2 h-[46%] w-[46%] -translate-x-1/2 -translate-y-1/2 opacity-75 mix-blend-multiply" />}
+            </motion.span>
           </motion.div>
         )
       })}
