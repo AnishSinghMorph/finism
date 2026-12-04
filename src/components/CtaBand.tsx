@@ -1,15 +1,17 @@
 import { Link } from 'react-router-dom'
 import Reveal from './Reveal'
-import light from '../assets/cta-band.jpg'
 
-// The closing call to action (Figma 396:550): a dark band lit from a bright line along its top edge (the design's own
-// lighting, from its image layer, held to the top centre); the question on the left (with an optional second line), the purple pill on the right with
+// the band's light (design fills: black, #3B1F70, #6D3FC0, #794CC9 and a radial): a soft violet glow from the top
+// centre, deepening to near black at the sides
+const BAND_BG = 'radial-gradient(ellipse 55% 115% at 50% 0%, rgba(121,76,201,.55) 0%, rgba(109,63,192,.28) 42%, rgba(59,31,112,0) 78%), radial-gradient(ellipse 95% 150% at 50% 20%, #3b1f70 0%, #21143a 50%, #130b1f 100%)'
+
+// The closing call to action (Figma 396:550): a dark band with a soft violet glow; the question on the left (with an optional second line), the purple pill on the right with
 // its arrow in a deep purple circle. 1520 wide at the design size, 40px corners.
 export default function CtaBand({ title, body, label, to }: { title: string; body?: string; label: string; to: string }) {
   return (
     <section className="px-4 pb-24 pt-20 sm:px-6 lg:pt-24">
-      <Reveal className="relative mx-auto max-w-[1520px] overflow-hidden rounded-[28px] bg-[#0d0920] lg:rounded-[40px]">
-        <div aria-hidden className="absolute inset-0 bg-cover bg-top bg-no-repeat" style={{ backgroundImage: `url(${light})` }} />
+      <Reveal className="relative mx-auto max-w-[1520px] overflow-hidden rounded-[28px] bg-[#130b1f] lg:rounded-[40px]">
+        <div aria-hidden className="absolute inset-0" style={{ backgroundImage: BAND_BG }} />
         <div className="relative flex flex-col gap-7 px-7 py-10 sm:px-12 md:flex-row md:items-center md:justify-between lg:px-[4.2%] lg:py-12">
           <div className="max-w-[760px]">
             <h2 className="!font-sans font-normal leading-tight !tracking-normal !text-white" style={{ fontSize: 'clamp(24px, 2.1vw, 34px)' }}>{title}</h2>

@@ -16,7 +16,8 @@ const POPS: [number, number, number, number, string][] = [
   [8, 22, 22, 0, '#cdb8ff'], [86, 14, 18, 1.2, '#ffd166'], [30, 4, 16, 2.1, '#a98ddd'], [70, 30, 24, 0.6, '#cdb8ff'], [52, -2, 20, 2.8, '#2cc7c2'], [18, 36, 14, 1.7, '#e3d8ff'],
 ]
 
-// layers: the illustration cut in two at the head's rim (`cut`, a fraction of its height): `top` (what spills out)
+// layers: the illustration cut in two at the head's rim (`cut`, a fraction of its height; each image is clipped to its
+// side, so one drawing can serve as both): `top` (what spills out)
 // sways on its own over `base` (the head). pops: little question marks keep popping up around it.
 type Layers = { top: string; base: string; cut: number }
 // art: any other illustration (its own layers and motion), with its wrapper's width classes; no sparks
@@ -50,8 +51,8 @@ export default function HeadHero({ title, intro, img, imgW = 734, imgH = 1485, l
         <div className={`relative ${rich && !art ? 'head-float' : ''}`}>
           {art ? art.node : layers ? (
             <>
-              <img src={layers.base} alt="" width={imgW} height={imgH} decoding="async" onLoad={onLoad} className="relative block w-full" />
-              <img src={layers.top} alt="" width={imgW} height={imgH} decoding="async" className={`absolute inset-0 block w-full ${rich ? 'marks-sway' : ''}`} style={{ transformOrigin: `50% ${layers.cut * 100}%` }} />
+              <img src={layers.base} alt="" width={imgW} height={imgH} decoding="async" onLoad={onLoad} className="relative block w-full" style={{ clipPath: `inset(${layers.cut * 100}% 0 0 0)` }} />
+              <img src={layers.top} alt="" width={imgW} height={imgH} decoding="async" className={`absolute inset-0 block w-full ${rich ? 'marks-sway' : ''}`} style={{ transformOrigin: `50% ${layers.cut * 100}%`, clipPath: `inset(0 0 ${100 - layers.cut * 100}% 0)` }} />
             </>
           ) : <img src={img} alt="" width={imgW} height={imgH} decoding="async" onLoad={onLoad} className="relative block w-full" />}
           {rich && live && pops && POPS.map(([x, y, sz, d, c], i) => (

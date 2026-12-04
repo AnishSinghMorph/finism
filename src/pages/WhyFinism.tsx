@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
+import { useMotionValueEvent, useScroll } from 'motion/react'
 import CtaBand from '../components/CtaBand'
 import Reveal from '../components/Reveal'
 import Brain from './why/Brain'
@@ -95,7 +96,7 @@ function Doors({ open, setOpen }: { open: number; setOpen: (i: number) => void }
   const slide = 'transform .9s cubic-bezier(.65,0,.35,1)'
   const label = (i: number) => <span className="!font-sans font-bold text-white [writing-mode:vertical-rl] rotate-180" style={{ fontSize: u(48), lineHeight: 1 }}><Name n={people[i].name} dot="#ffffff" /></span>
   const tab = (i: number, show: boolean, extra: React.CSSProperties) => (
-    <button type="button" onClick={() => setOpen(i)} onMouseEnter={() => setOpen(i)} aria-expanded={!show} aria-label={`Show ${people[i].name}`} tabIndex={show ? 0 : -1}
+    <button type="button" onClick={() => setOpen(i)} aria-expanded={!show} aria-label={`Show ${people[i].name}`} tabIndex={show ? 0 : -1}
       className="absolute inset-y-0 flex cursor-pointer items-start justify-center"
       style={{ width: u(TAB), paddingTop: u(50), opacity: show ? 1 : 0, pointerEvents: show ? 'auto' : 'none', transition: `opacity ${show ? '.45s .35s' : '.25s'} ease`, ...extra }}>{label(i)}</button>
   )
@@ -118,18 +119,21 @@ function Doors({ open, setOpen }: { open: number; setOpen: (i: number) => void }
   )
 }
 
+// On desktop the section pins while you scroll through it: Charu's panel shows first, then, halfway, Lamar's door
+// slides open, and the page carries on. The row is sized to fit the screen's height (771 of 1520 tall).
 function Leadership() {
   const [open, setOpen] = useState(0)
+  const track = useRef<HTMLDivElement>(null)
+  const { scrollYProgress } = useScroll({ target: track, offset: ['start start', 'end end'] })
+  useMotionValueEvent(scrollYProgress, 'change', (v) => { if (window.innerWidth >= 1024) setOpen(v > 0.45 ? 1 : 0) })
   return (
     <section className="px-6 pb-28">
-      <div className="mx-auto max-w-[1520px]">
+      <div ref={track} className="mx-auto max-w-[1520px] lg:h-[200vh]">
+        <div className="mx-auto lg:sticky lg:top-24" style={{ maxWidth: 'calc((100svh - 170px) * 1520 / 771)' }}>
         <Reveal><p className="font-body uppercase text-purple" style={{ fontSize: 'clamp(14px, 1.042vw, 20px)' }}>Leadership</p></Reveal>
-        <Reveal className="mt-6 lg:mt-[2vw]">
-          {/* desktop: the open panel and the other's tab */}
+        <Reveal className="mt-5 lg:mt-4">
+          {/* desktop: the open panel and the other's tab, as wide as fits the screen's height */}
           <div className="hidden [container-type:inline-size] lg:block">
-            {/* the open panel widens as the other narrows. motion animates the width change with transforms (no
-                layout or repaint per frame) and counter-scales the contents, so nothing stretches. Contents are laid
-                out at the open width and clipped by the panel. */}
             <Doors open={open} setOpen={setOpen} />
           </div>
           {/* phones and tablets: both, stacked */}
@@ -142,6 +146,7 @@ function Leadership() {
             <div className="overflow-hidden rounded-[28px] bg-[#1c1c1c]"><LamarBody big={false} /></div>
           </div>
         </Reveal>
+        </div>
       </div>
     </section>
   )

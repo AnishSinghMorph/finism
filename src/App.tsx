@@ -5,7 +5,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Nav from './components/Nav'
 import Footer from './components/Footer'
 import ContactDialog from './components/ContactDialog'
-import { useSmoothScroll } from './components/useSmoothScroll'
+import { jumpTo, useSmoothScroll } from './components/useSmoothScroll'
 import { pages } from './routes'
 import { guides } from './content'
 import { rich } from './components/rich'
@@ -70,13 +70,17 @@ export default function App() {
     return () => document.removeEventListener('click', stop, true)
   }, [])
 
-  // New route: back to top and let ScrollTrigger re-measure.
+  // New route: back to top (through Lenis, which otherwise carries the old position over) and let ScrollTrigger
+  // re-measure; once more after the lazy page has painted
   useLayoutEffect(() => {
-    window.scrollTo(0, 0)
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual'
+    jumpTo(0)
+    const raf = requestAnimationFrame(() => jumpTo(0))
     ScrollTrigger.refresh()
     // ponytail: client-side titles only; add pre-rendering if per-page SEO snippets matter.
     const t = pages.find((p) => p.path === location.pathname)?.title ?? guides.find((g) => location.pathname.endsWith(g.slug))?.title
     document.title = t ? `${t} — Finism` : 'Finism — Build your Global Capability Centre. Right, the first time.'
+    return () => cancelAnimationFrame(raf)
   }, [location.pathname])
 
   return (

@@ -1,7 +1,6 @@
 import { DarkBlock } from '../components/DarkHero'
 import HeadHero, { Glow } from '../components/HeadHero'
-import head from '../assets/insights/faq-head-base.webp'
-import marks from '../assets/insights/faq-head-top.webp'
+import head from '../assets/insights/faq-head.svg'
 import Accordion from '../components/Accordion'
 import CtaBand from '../components/CtaBand'
 import { faq } from '../content'
@@ -10,7 +9,7 @@ export default function Faq() {
   return (
     <>
       <DarkBlock fade="0px" round={false}>
-        <HeadHero layers={{ top: marks, base: head, cut: 530 / 1456 }} pops imgW={829} imgH={1456} intro="Straight answers to the questions teams ask before they start."
+        <HeadHero layers={{ top: head, base: head, cut: 250 / 605 }} pops imgW={318} imgH={605} intro="Straight answers to the questions teams ask before they start."
           title={<>Building a GCC,<br />answered <Glow>plainly.</Glow></>} />
       </DarkBlock>
       <div className="h-10 lg:h-14" />
