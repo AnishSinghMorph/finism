@@ -6,7 +6,7 @@ import { rich } from '../../components/rich'
 
 // The scale field from the landing page as the Who We Help opening: with no scroll story here it plays on its own,
 // forming one centre, then the same centre five times, then one globe, and back to one centre, on a loop.
-// Frames are drawn only while it is on screen. (Its own chunk: three.js loads with this page only.)
+// Frames are drawn only while it is on screen. The canvas is wide (3:2) so the five-centre shape never touches its sides. (Its own chunk: three.js loads with this page only.)
 export default function FieldArt() {
   const box = useRef<HTMLDivElement>(null)
   const seen = useInView(box, { margin: '200px' })
@@ -21,8 +21,8 @@ export default function FieldArt() {
     return () => c.stop()
   }, [prog])
   return (
-    <div ref={box} className="relative aspect-square w-full">
-      <Canvas frameloop={run ? 'always' : 'never'} dpr={[1, 1.75]} gl={{ alpha: true, antialias: true }} camera={{ position: [0, 0, 1400], fov: 30, near: 10, far: 4000 }} style={{ position: 'absolute', inset: 0 }}>
+    <div ref={box} className="relative aspect-[3/2] w-full">
+      <Canvas frameloop={run ? 'always' : 'never'} dpr={[1, 1.75]} gl={{ alpha: true, antialias: true }} camera={{ position: [0, 0, 1550], fov: 30, near: 10, far: 4000 }} style={{ position: 'absolute', inset: 0 }}>
         <Field P={P} prog={prog} />
       </Canvas>
     </div>

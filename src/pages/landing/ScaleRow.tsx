@@ -8,7 +8,7 @@ import iconEnt from '../../assets/landing/scale-enterprise.webp'
 // The row moves on its own: every few seconds every circle steps one place to the left, the next one grows into the
 // middle and takes the gold core, and the label underneath changes (Mid and Small -> PE-backed -> Enterprise).
 // Sizes are in the design's 1920 frame and scale with the row's width (cqw). Transform and opacity only.
-const LABELS = ['Mid and Small', 'PE-backed', 'Enterprise']
+const LABELS = ['Mid and Small Scale', 'PE-backed', 'Enterprise']
 const ICONS = [iconEnt, iconPe, iconEnt] // drawn in the gold core (blended into it); Mid and Small shares the buildings icon
 // slot 0 is the centre; each slot: distance from the centre, outer diameter, inner diameter (design px of 1920)
 const SLOT = [

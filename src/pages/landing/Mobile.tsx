@@ -252,9 +252,9 @@ function IndiaOpen({ i, className = '', style, border, children }: { i: number; 
 // ENTERPRISE-GRADE DELIVERY, SIZED TO YOUR SCALE: the heading and the moving row of centres (the middle of it, larger)
 function ScaleM() {
   return (
-    <section className="relative bg-ink px-5 py-16">
+    <section className="relative z-[1] -my-px bg-ink px-5 pb-6 pt-10">{/* -my-px: overlaps its dark neighbours so Safari draws no hairline seam */}
       <h2 className="text-center !font-sans font-medium !tracking-normal leading-[1.2]" style={{ fontSize: 'clamp(26px, 7.6vw, 34px)' }}><span className="!text-white">Enterprise-grade delivery,</span><br /><span className="!text-[#b9a2ec]">sized to your scale</span></h2>
-      <div className="-mx-5 mt-8"><ScaleRow span={940} /></div>
+      <div className="-mx-5 mt-6"><ScaleRow span={1100} /></div>
     </section>
   )
 }
