@@ -1,100 +1,69 @@
-import { useEffect, useState } from 'react'
+import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { AnimatePresence, motion } from 'motion/react'
+import { AnimatePresence, motion, useMotionValueEvent, useScroll, useTransform, type MotionValue } from 'motion/react'
+import { jumpTo } from '../../components/useSmoothScroll'
 import { rich } from '../../components/rich'
 import { segments } from '../../content'
-import { Motif } from './Motif'
 
-// The three groups as tall panels side by side (desktop): the open one is wide and dark, the others narrow with their
-// name set vertically. In the open panel the risk is struck through and the need writes in beneath it. The panels move
-// on by themselves until the visitor hovers or picks one. Phones: the same panels stacked, one open at a time.
+// The three groups, in one light grey panel: the chosen group's card (the "Fin tri grade" gradient: its risk in gold,
+// its need in white, the next step), and the three groups as tabs underneath, each with a bar. The bar of the open tab
+// fills as you scroll: the section holds on screen while the three groups play through (each a third of the scroll),
+// then the page moves on. Picking a tab scrolls to that group.
 
 const ease = [0.22, 1, 0.36, 1] as const
 // the wireframe walkthrough sends the PE operating partner to a Strategy Session; the others: our call
 const NEXT = [{ l: 'Take the Readiness Check', to: '/plan-your-gcc/readiness-check' }, { l: 'Book a Strategy Session', to: '/plan-your-gcc/strategy-session' }, { l: 'Book a Strategy Session', to: '/plan-your-gcc/strategy-session' }]
+const GRAD = 'linear-gradient(129.5deg, #3b1f70 7%, #6d3fc0 70.7%, #a98ddd 98%)'
 
-function Body({ i, wide }: { i: number; wide: boolean }) {
-  const s = segments[i]
-  const [struck, setStruck] = useState(!rich)
-  useEffect(() => { if (!rich) return; setStruck(false); const id = setTimeout(() => setStruck(true), 900); return () => clearTimeout(id) }, [i])
-  return (
-    <motion.div key={i} initial={rich ? { opacity: 0, y: 18 } : false} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.55, delay: wide ? 0.25 : 0, ease }} className="relative">
-      <div className={wide ? 'absolute right-0 top-0 w-[34%] max-w-[240px]' : 'mb-5 w-[70%] max-w-[220px]'}><Motif g={i} d={0.3} /></div>
-      {wide && <>
-        <p className="font-body text-[12px] font-semibold tracking-[.22em] text-[#b69af0]">0{i + 1} <span className="text-white/35">/ 03</span></p>
-        <h3 className="mt-2 max-w-[60%] !font-sans font-semibold !tracking-normal !text-white" style={{ fontSize: 'clamp(30px, 3vw, 50px)', lineHeight: 1.05 }}>{s.name}</h3>
-      </>}
-      <p className={`${wide ? 'mt-8' : 'mt-1'} font-body text-[11px] font-semibold uppercase tracking-[.2em] text-white/45`}>Risk</p>
-      <p className={`mt-2 max-w-[30em] font-sans font-medium leading-[1.35] text-white/70 line-through decoration-2 transition-[text-decoration-color] duration-700 ${struck ? 'decoration-[#e8836f]' : 'decoration-transparent'}`} style={{ fontSize: wide ? 'clamp(18px, 1.4vw, 22px)' : '18px' }}>{s.risk}</p>
-      <motion.div initial={false} animate={{ opacity: struck ? 1 : 0, y: struck ? 0 : 12 }} transition={{ duration: 0.6, delay: struck && rich ? 0.35 : 0, ease }}>
-        <p className="mt-7 font-body text-[11px] font-semibold uppercase tracking-[.2em] text-[#b69af0]">Need</p>
-        <p className="mt-2 max-w-[30em] font-sans font-semibold leading-[1.3] text-white" style={{ fontSize: wide ? 'clamp(20px, 1.7vw, 28px)' : '20px' }}>{s.need}</p>
-        <Link to={NEXT[i].to} className="group mt-7 inline-flex h-12 items-center gap-2 rounded-full bg-[#ffd166] px-6 font-sans text-[15px] font-bold text-deep">{NEXT[i].l}<span aria-hidden className="transition-transform duration-300 group-hover:translate-x-1">→</span></Link>
-      </motion.div>
-    </motion.div>
-  )
+// one tab's bar: empty before its third of the scroll, filling through it, full after
+function Bar({ p, i }: { p: MotionValue<number>; i: number }) {
+  const scaleX = useTransform(p, (v) => Math.min(1, Math.max(0, v * 3 - i)))
+  return <motion.span className="absolute inset-y-0 left-0 w-full origin-left rounded-full bg-[#7c4fd6]" style={{ scaleX }} />
 }
 
 export default function Profiles() {
+  const track = useRef<HTMLElement>(null)
+  const { scrollYProgress: p } = useScroll({ target: track, offset: ['start start', 'end end'] })
   const [a, setA] = useState(0)
-  const [hold, setHold] = useState(false)
-  useEffect(() => {
-    // desktop only: on phones the panels stack, and opening one by itself would move the page under the reader
-    if (!rich || hold || !matchMedia('(min-width: 1024px)').matches) return
-    const id = setInterval(() => setA((x) => (x + 1) % 3), 8000)
-    return () => clearInterval(id)
-  }, [hold])
+  useMotionValueEvent(p, 'change', (v) => { const i = Math.min(2, Math.floor(v * 3)); setA((x) => (x === i ? x : i)) })
+  const go = (i: number) => { const el = track.current; if (!el) return; const top = el.getBoundingClientRect().top + window.scrollY; jumpTo(top + (el.offsetHeight - window.innerHeight) * ((i + 0.5) / 3)) }
+  const s = segments[a]
 
   return (
-    <section className="bg-pale px-5 pb-24 sm:px-8 lg:px-[max(2.5rem,calc(50%-47.5rem))] lg:pb-32">
-      {/* desktop: panels side by side */}
-      <div className="hidden h-[min(640px,78svh)] gap-4 lg:flex" onPointerEnter={() => setHold(true)} onPointerLeave={() => setHold(false)} role="tablist" aria-label="Who we help">
-        {segments.map((s, i) => {
-          const on = a === i
-          return (
-            <motion.div key={s.name} role="tab" tabIndex={0} aria-selected={on} onClick={() => setA(i)} onMouseEnter={() => setA(i)} onFocus={() => setA(i)}
-              className={`relative cursor-pointer overflow-hidden rounded-[32px] transition-[flex-grow,background-color,box-shadow] duration-700 ease-[cubic-bezier(.22,1,.36,1)] ${on ? 'bg-[#241640] shadow-[0_50px_100px_-50px_rgba(36,22,64,.8)]' : 'border border-solid border-[#3b1f70]/10 bg-white hover:bg-[#f9f7fe]'}`}
-              style={{ flexGrow: on ? 3.4 : 1, flexBasis: 0 }}
-              initial={rich ? { opacity: 0, y: 30 } : false} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '0px 0px -10% 0px' }} transition={{ duration: 0.8, delay: i * 0.1, ease }}>
-              {on && <span aria-hidden className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-[radial-gradient(circle,rgba(124,79,214,.45),rgba(124,79,214,0)_70%)]" />}
-              <AnimatePresence mode="wait" initial={false}>
-                {on ? (
-                  <div key="open" className="relative h-full p-10 xl:p-12"><Body i={i} wide /></div>
-                ) : (
-                  <motion.div key="closed" className="flex h-full flex-col justify-between p-7" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }}>
-                    <p className="font-body text-[12px] font-semibold tracking-[.22em] text-purple">0{i + 1}</p>
-                    <p className="self-start whitespace-nowrap font-sans text-[26px] font-semibold text-deep" style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)' }}>{s.name}</p>
-                    <span className="grid h-11 w-11 place-items-center rounded-full border border-solid border-[#3b1f70]/20 text-deep">+</span>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-              {on && rich && !hold && <motion.span aria-hidden key={`bar${a}`} className="absolute inset-x-10 bottom-6 h-[2px] origin-left rounded-full bg-white/30" initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 8, ease: 'linear' }} />}
+    <section ref={track} className="relative bg-white" style={{ height: rich ? '300svh' : 'auto' }}>
+      <div className={`${rich ? 'sticky top-0 flex h-[100svh] flex-col justify-center' : ''} px-4 py-16 sm:px-8 lg:px-[max(2.5rem,calc(50%-47.5rem))] lg:py-10`}>
+      <div className="rounded-[28px] bg-[#f6f5f9] px-5 pb-10 pt-12 sm:px-10 lg:rounded-[40px] lg:px-[5%] lg:pb-14 lg:pt-16">
+        {/* the card */}
+        <div className="mx-auto max-w-[600px]">
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div key={a} role="tabpanel" className="rounded-[24px] px-7 py-8 text-left shadow-[0_30px_60px_-30px_rgba(59,31,112,.55)] sm:rounded-[28px] sm:px-12 sm:py-10" style={{ background: GRAD }}
+              initial={rich ? { opacity: 0, y: 16, scale: 0.985 } : false} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.45, ease }}>
+              <p className="font-body text-[15px] uppercase text-[#ffd166] sm:text-[17px]">Risk</p>
+              <p className="mt-1 font-body text-[19px] leading-snug text-[#ffd166] sm:text-[22px]">{s.risk}</p>
+              <p className="mt-6 font-body text-[15px] uppercase text-white sm:text-[17px]">Need</p>
+              <p className="mt-1 font-body text-[19px] leading-snug text-white sm:text-[22px]">{s.need}</p>
+              <Link to={NEXT[a].to} className="group mt-7 inline-flex h-12 items-center gap-2 rounded-full bg-[#ffd166] px-6 font-sans text-[15px] font-bold text-deep shadow-[0_10px_24px_-12px_rgba(0,0,0,.45)] transition-transform duration-300 hover:-translate-y-0.5 sm:h-14 sm:text-[16px]">
+                {NEXT[a].l}<span aria-hidden className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5">↗</span>
+              </Link>
             </motion.div>
-          )
-        })}
-      </div>
+          </AnimatePresence>
+        </div>
 
-      {/* phones and tablets: stacked */}
-      <div className="flex flex-col gap-3 lg:hidden">
-        {segments.map((s, i) => {
-          const on = a === i
-          return (
-            <div key={s.name} className={`overflow-hidden rounded-[26px] transition-colors duration-500 ${on ? 'bg-[#241640]' : 'border border-solid border-[#3b1f70]/10 bg-white'}`}>
-              <button type="button" aria-expanded={on} onClick={() => { setA(i); setHold(true) }} className="flex w-full items-center gap-4 px-6 py-5 text-left">
-                <span className={`font-body text-[12px] font-semibold tracking-[.2em] ${on ? 'text-[#b69af0]' : 'text-purple'}`}>0{i + 1}</span>
-                <span className={`flex-1 font-sans text-[20px] font-semibold ${on ? 'text-white' : 'text-deep'}`}>{s.name}</span>
-                <span aria-hidden className={`grid h-9 w-9 place-items-center rounded-full border border-solid transition-transform duration-500 ${on ? 'rotate-45 border-white/30 text-white' : 'border-[#3b1f70]/20 text-deep'}`}>+</span>
+        {/* the groups, as tabs with bars */}
+        <div role="tablist" aria-label="Who we help" className="mt-14 grid grid-cols-3 gap-4 sm:gap-10 lg:mt-24 lg:gap-16">
+          {segments.map((g, i) => {
+            const on = a === i
+            return (
+              <button key={g.name} role="tab" aria-selected={on} onClick={() => (rich ? go(i) : setA(i))} className="group flex flex-col justify-start self-start text-left">
+                <span className="relative block h-[6px] overflow-hidden rounded-full bg-[#eae9f4]">
+                  {rich ? <Bar p={p} i={i} /> : on && <span className="absolute inset-0 rounded-full bg-[#7c4fd6]" />}
+                </span>
+                <span className={`mt-4 block font-sans text-[15px] leading-tight transition-colors duration-300 sm:text-[22px] lg:text-[28px] ${on ? 'text-black' : 'text-black/55 group-hover:text-black'}`}>{g.name}</span>
               </button>
-              <AnimatePresence initial={false}>
-                {on && (
-                  <motion.div key="b" initial={{ height: 0 }} animate={{ height: 'auto' }} exit={{ height: 0 }} transition={{ duration: 0.5, ease }} className="overflow-hidden">
-                    <div className="px-6 pb-7"><Body i={i} wide={false} /></div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
-          )
-        })}
+            )
+          })}
+        </div>
+      </div>
       </div>
     </section>
   )
