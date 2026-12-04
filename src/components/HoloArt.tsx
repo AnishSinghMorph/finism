@@ -9,14 +9,14 @@ type Props = {
   w: number; h: number // the drawing's canvas
   base: { src: string; className?: string }[] // static layers, bottom first
   floats: Float[]
-  beam: { x: number; y: number; top: number; width: number } // percent of the canvas: base point, top edge, top width
+  beam?: { x: number; y: number; top: number; width: number } // percent of the canvas: base point, top edge, top width (optional)
   shift?: number // percent: moves the drawing so its subject sits in the middle
 }
 
 export default function HoloArt({ w, h, base, floats, beam, shift = 0 }: Props) {
   return (
     <div className="relative w-full" style={{ aspectRatio: `${w} / ${h}`, transform: shift ? `translateX(${shift}%)` : undefined }}>
-      {rich && (
+      {rich && beam && (
         <div aria-hidden className="holo-beam absolute" style={{ left: `${beam.x - beam.width / 2}%`, width: `${beam.width}%`, top: `${beam.top}%`, height: `${beam.y - beam.top}%`,
           clipPath: 'polygon(47% 100%, 53% 100%, 100% 0, 0 0)', background: 'linear-gradient(0deg, rgba(227,216,255,.5) 0%, rgba(169,141,221,.22) 45%, rgba(169,141,221,0) 100%)' }} />
       )}

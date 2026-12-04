@@ -7,9 +7,13 @@ import founderImg from '../assets/why/founder.webp'
 import lamarImg from '../assets/why/lamar.webp'
 import glowA from '../assets/why/glow-a.svg'
 import glowB from '../assets/why/glow-b.svg'
-import grid from '../assets/insights/grid.svg'
-import whyBanner from '../assets/why/why-banner.webp'
-import InsightBanner from '../components/InsightBanner'
+import { DarkBlock } from '../components/DarkHero'
+import HeadHero, { Glow } from '../components/HeadHero'
+import HoloArt from '../components/HoloArt'
+import pBase from '../assets/why/people-base.svg'
+import pLeft from '../assets/why/people-left.svg'
+import pCentre from '../assets/why/people-centre.svg'
+import pRight from '../assets/why/people-right.svg'
 
 const exp = [
   ['Advisory', 'Business case, target operating model, brownfield transformation across governance, location and organisation.'],
@@ -156,8 +160,12 @@ export default function WhyFinism() {
   return (
     <>
       <div className="bg-[#f4f1fb]">
-        <InsightBanner img={whyBanner} pos="85% 72%" tint="linear-gradient(90deg, rgba(20,12,38,.55) 0%, rgba(20,12,38,.25) 55%, rgba(20,12,38,0) 80%)" grid={grid}
-          line1="Practitioners who have" line2="built and run" accent="GCCs" intro="Meet the senior team behind every build, and the method they bring to yours." className="rounded-b-[28px] lg:rounded-b-[40px]" />
+        {/* the Insights pages' purple opening; the model: the team on its platform, each figure floating on its own beat */}
+        <DarkBlock fade="0px" round={false}>
+          <HeadHero title={<>Practitioners who have<br className="hidden sm:block" /> built and run <Glow>GCCs.</Glow></>} intro="Meet the senior team behind every build, and the method they bring to yours."
+            art={{ node: <HoloArt w={1100} h={521} shift={4.4} base={[{ src: pBase }]} floats={[{ src: pLeft, origin: '25% 80%', delay: -1.4 }, { src: pRight, origin: '67% 80%', delay: -2.8 }, { src: pCentre, origin: '46% 80%', delay: 0 }]} />, className: 'w-[min(90vw,460px)] sm:w-[max(36vw,520px)]' }} />
+        </DarkBlock>
+        <div className="h-10 lg:h-14" />
         <Leadership />
         <Brain />
       </div>

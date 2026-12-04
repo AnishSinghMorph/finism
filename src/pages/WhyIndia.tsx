@@ -3,6 +3,11 @@ import { motion, useScroll, useTransform, type MotionValue } from 'motion/react'
 import { DarkBlock } from '../components/DarkHero'
 import HeadHero, { Glow } from '../components/HeadHero'
 import CtaBand from '../components/CtaBand'
+import HoloArt from '../components/HoloArt'
+import cBase from '../assets/why/cards-base.svg'
+import cLeft from '../assets/why/cards-left.svg'
+import cCentre from '../assets/why/cards-centre.svg'
+import cRight from '../assets/why/cards-right.svg'
 import { rich } from '../components/rich'
 import { india } from '../content'
 
@@ -34,9 +39,10 @@ export default function WhyIndia() {
   const { scrollYProgress } = useScroll({ target: stack, offset: ['start start', 'end end'] })
   return (
     <>
-      {/* the Insights pages' purple opening; illustration to come (art={...}) */}
+      {/* the Insights pages' purple opening; the model: three glass cards floating over their platform */}
       <DarkBlock fade="0px" round={false}>
-        <HeadHero title={<>Where the talent, the ecosystem<br className="hidden sm:block" /> and <Glow>the support</Glow> already are.</>} intro="Three reasons companies place their centres in India." />
+        <HeadHero title={<>Where the talent, the ecosystem<br className="hidden sm:block" /> and <Glow>the support</Glow> already are.</>} intro="Three reasons companies place their centres in India."
+          art={{ node: <HoloArt w={1100} h={446} shift={4.4} base={[{ src: cBase }]} floats={[{ src: cLeft, origin: '17% 90%', delay: -1.6 }, { src: cRight, origin: '74% 90%', delay: -3.1 }, { src: cCentre, origin: '46% 85%', delay: 0 }]} />, className: 'w-[min(90vw,460px)] sm:w-[max(36vw,520px)]' }} />
       </DarkBlock>
       <section className="px-4 pt-14 sm:px-6 lg:pt-20">
         <div ref={stack} className="mx-auto flex max-w-[1520px] flex-col gap-[30vh] pb-[10vh]">
