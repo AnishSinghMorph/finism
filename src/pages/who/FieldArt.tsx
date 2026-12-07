@@ -16,9 +16,14 @@ export default function FieldArt() {
   useEffect(() => setRun(seen), [seen])
   useEffect(() => {
     if (!rich) return
-    // the field's own timing (Field): 0 = one centre, ~.43 = five centres, ~.73 = the globe
-    const c = animate(prog, [-0.2, 0.1, 0.1, 0.56, 0.56, 0.95, 0.95, 0.1], { duration: 16, times: [0, 0.1, 0.24, 0.36, 0.52, 0.64, 0.86, 1], ease: 'easeInOut', repeat: Infinity, repeatType: 'loop' })
-    return () => c.stop()
+    // the field's own timing (Field): 0 = one centre, ~.43 = five centres, ~.73 = the globe. The centre forms once, then
+    // the story plays forward and back again at the same pace (mirrored), holding on each shape: no jump at the seam
+    let loop: ReturnType<typeof animate> | undefined
+    const intro = animate(prog, 0.1, { duration: 1.6, ease: 'easeOut' })
+    intro.then(() => {
+      loop = animate(prog, [0.1, 0.1, 0.56, 0.56, 0.95, 0.95], { duration: 9, times: [0, 0.16, 0.4, 0.6, 0.84, 1], ease: 'easeInOut', repeat: Infinity, repeatType: 'mirror' })
+    })
+    return () => { intro.stop(); loop?.stop() }
   }, [prog])
   return (
     <div ref={box} className="relative aspect-[3/2] w-full">

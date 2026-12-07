@@ -40,7 +40,10 @@ export const CH_IMG = [
   'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1800&q=70', // an open, empty floor
   'https://images.unsplash.com/photo-1568992687947-868a62a9f521?auto=format&fit=crop&w=1800&q=70', // a team forming
 ]
-// architect's floor plan of an office, drawn in thin cream lines (viewBox matches the 1009 x 636 panel)
+
+// architect's floor plan of an office, drawn in thin cream lines over every stage's photograph (viewBox matches the
+// 1009 x 636 panel): the rooms draw themselves first (exploring), the desks follow (setting up), then the desks light
+// gold (running)
 const PLAN_LINES = [
   'M 150 150 H 455 M 515 150 H 860 V 330 M 860 390 V 560 H 610 M 550 560 H 150 V 150', // outer walls, with door openings
   'M 150 300 H 330 V 150 M 330 240 V 300', // meeting room A
@@ -50,16 +53,40 @@ const PLAN_LINES = [
 ]
 const DESKS = [380, 450, 520].flatMap((x) => [[x, 230], [x, 262], [x, 330], [x, 362]] as [number, number][])
   .concat([700, 770].flatMap((x) => [[x, 430], [x, 462], [x, 500]] as [number, number][]))
-export function OfficePlan({ draw, labels }: { draw: MotionValue<number>; labels: MotionValue<number> }) {
+export function OfficePlan({ draw, desks, lit, labels }: { draw: MotionValue<number>; desks: MotionValue<number>; lit: MotionValue<number>; labels: MotionValue<number> }) {
+  const fill = useTransform(lit, (t) => `rgba(255,209,102,${0.75 * t})`)
   return (
-    <svg viewBox="0 0 1009 636" className="absolute inset-0 h-full w-full" fill="none" stroke="rgba(255,241,207,.8)" strokeWidth={1.4} vectorEffect="non-scaling-stroke" aria-hidden>
+    <svg viewBox="0 0 1009 636" className="absolute inset-0 h-full w-full" fill="none" stroke="rgba(255,241,207,.85)" strokeWidth={1.4} vectorEffect="non-scaling-stroke" aria-hidden>
       {PLAN_LINES.map((d) => <motion.path key={d} d={d} vectorEffect="non-scaling-stroke" style={{ pathLength: draw }} />)}
-      {DESKS.map(([x, y]) => <motion.rect key={`${x}-${y}`} x={x} y={y} width={52} height={24} rx={3} vectorEffect="non-scaling-stroke" style={{ pathLength: draw }} />)}
+      {DESKS.map(([x, y]) => <motion.rect key={`${x}-${y}`} x={x} y={y} width={52} height={24} rx={3} vectorEffect="non-scaling-stroke" style={{ pathLength: desks, fill }} />)}
       {[[240, 225], [240, 495], [770, 225]].map(([x, y]) => <motion.circle key={`${x}${y}`} cx={x} cy={y} r={26} vectorEffect="non-scaling-stroke" style={{ pathLength: draw }} />)}
-      <motion.g style={{ opacity: labels }} fill="rgba(255,241,207,.85)" stroke="none" fontFamily="Inter, sans-serif" fontSize={13} letterSpacing={1.6}>
+      <motion.g style={{ opacity: labels }} fill="rgba(255,241,207,.9)" stroke="none" fontFamily="Inter, sans-serif" fontSize={13} letterSpacing={1.6}>
         <text x={162} y={172}>MEETING</text><text x={692} y={172}>LEADERSHIP</text><text x={392} y={212}>TEAM</text>
         <text x={162} y={452}>MEETING</text><text x={608} y={392}>RECEPTION</text>
       </motion.g>
+    </svg>
+  )
+}
+
+// map icons in the globe's rings (globe-group.svg space): the US and India alternate so both show in the card crop
+const MAPS: [string, number, number][] = [[IMG.mapUs, 90.9, 52.3], [IMG.mapIn, 72.2, 186], [IMG.mapUs, 230.3, 118.6], [IMG.mapIn, 211.6, 252.3]]
+function GlobeMaps() {
+  return (
+    <svg viewBox="0 0 304 304" className="absolute inset-0 h-full w-full" aria-hidden>
+      {MAPS.map(([src, cx, cy]) => <g key={`${cx}`}><circle cx={cx} cy={cy} r={12.5} fill="#fff" fillOpacity={0.9} /><image href={src} x={cx - 10.5} y={cy - 10.5} width={21} height={21} /></g>)}
+    </svg>
+  )
+}
+
+// the third box's drawing, in the line style of the globe and the documents: a centre (a building with lit windows)
+// with its results climbing past it
+function RunningArt() {
+  return (
+    <svg viewBox="0 0 210 210" className="h-full w-full" fill="none" stroke="#8b74cf" strokeWidth={6} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <rect x={30} y={52} width={104} height={170} rx={10} fill="rgba(255,255,255,.35)" />
+      {[0, 1, 2].flatMap((c) => [0, 1, 2, 3].map((k) => <rect key={`${c}${k}`} x={46 + c * 28} y={70 + k * 32} width={16} height={18} rx={3} fill={(c + k) % 3 === 0 ? '#ffd166' : 'none'} strokeWidth={4} />))}
+      <path d="M96 176 L132 140 L156 156 L196 104" stroke="#6d3fc0" />
+      <path d="M176 102 H198 V124" stroke="#6d3fc0" />
     </svg>
   )
 }
@@ -70,7 +97,7 @@ function StageBody({ i, on, ink }: { i: number; on: MotionValue<number>; ink: st
     <Follow i={i}>
       <R x={40} y={30} w={440} className={`font-sans font-medium ${ink}`} style={{ fontSize: fs(30, 22), lineHeight: 1.1 }}>{journeyCopy[i].t}</R>
       <R x={40} y={78} w={300} className={`font-sans font-medium ${ink}`} style={{ fontSize: fs(17), lineHeight: 1.3 }}>{journeyCopy[i].d}</R>
-      <R x={40} y={158}><StageLink on={on} text={journeyCopy[i].link} arrow={IMG.arrowRightMuted} color="text-muted" gap={15} /></R>
+      <R x={40} y={136}><StageLink on={on} text={journeyCopy[i].link} arrow={IMG.arrowRightMuted} color="text-muted" gap={15} /></R>
     </Follow>
   )
 }
@@ -78,22 +105,16 @@ function StageBody({ i, on, ink }: { i: number; on: MotionValue<number>; ink: st
 export function JourneyScene({ P }: { P: MotionValue<number> }) {
   const J0 = holdStart(2), JL = HOLDS[2].len
   const T = (p: number) => (p - J0) / JL
-  // three chapters of one story, told on one photograph: an idea (a blueprint over a blurred, grey room), a build
-  // (the room sharpens, the drawing thins out), a running centre (colour opens out from the middle, the caption arrives)
+  // three chapters, one photograph each (an open floor, a team forming, a running centre), crossfading as you scroll,
+  // all under the same drawn floor plan
   const s0 = useSpot(P, T, -0.3, 0.34), s1 = useSpot(P, T, 0.32, 0.66), s2 = useSpot(P, T, 0.64, 1.3)
-  const sharp = useJ(P, (p) => win(T(p), 0.26, 0.48), 1)
-  const draw = useJ(P, (p) => 1 - 0.55 * win(T(p), 0.26, 0.48) - 0.45 * win(T(p), 0.62, 0.8), 0)
-  const alive = useJ(P, (p) => win(T(p), 0.62, 0.84), 1)
+  const pic1 = useJ(P, (p) => win(T(p), 0.27, 0.4), 0), pic2 = useJ(P, (p) => win(T(p), 0.6, 0.73), 1)
+  // the plan over all three: rooms first, desks with the build, desks lit once the centre runs
+  const planDraw = useJ(P, (p) => cl((T(p) + 0.3) / 0.45), 1), planDesks = useJ(P, (p) => win(T(p), 0.3, 0.45), 1), planLit = useJ(P, (p) => win(T(p), 0.62, 0.78), 1)
+  const planLabels = useTransform(planDraw, (t) => Math.max(0, (t - 0.7) / 0.3))
   const drift = useJ(P, (p) => cl((T(p) + 0.6) / 2.2), 0.5)
   const phY = useTransform(drift, (d) => U(lerp(16, -16, d)))
-  // the room comes into focus: a soft grey copy fades off a sharp grey one (both filters fixed, so only opacity moves;
-  // an animated blur would re-blur the whole photo every frame)
-  const soft = useTransform(sharp, (t) => 1 - t)
-  const colour = useTransform(alive, (t) => `circle(${t * 150}% at 50% 55%)`)
-  const buildClip = useTransform(sharp, (t) => `circle(${t * 150}% at 50% 55%)`)
   const stageOn = [s0.v, s1.v, s2.v]
-  const planDraw = useTransform(drift, (d) => Math.min(1, Math.max(0, (d * 2.2 - 0.6 + 0.3) / 0.45))) // fully drawn early in chapter 1
-  const planLabels = useTransform(planDraw, (t) => Math.max(0, (t - 0.7) / 0.3))
   const STAGE = ['Exploring', 'Setting up', 'Already running']
   const prog = (i: number) => useTransform(stageOn[i], (t) => t) // eslint-disable-line react-hooks/rules-of-hooks
   const bars = [useJ(P, (p) => win(T(p), 0, 0.3), 1), useJ(P, (p) => win(T(p), 0.34, 0.62), 1), useJ(P, (p) => win(T(p), 0.66, 0.9), 1)]
@@ -113,7 +134,7 @@ export function JourneyScene({ P }: { P: MotionValue<number> }) {
         <motion.div className="absolute inset-0" style={{ borderRadius: u(21), background: 'rgba(109,63,192,.2)', boxShadow: s0.ring }} />
         <Link to={TO[0]} className="absolute inset-0 z-[3]" aria-label={journeyCopy[0].link} />
         <div className="absolute inset-0" style={{ transformOrigin: `${u(350)} ${u(117)}`, transform: `translate(${u(40)}, ${u(-62)}) scale(.72)` }}>
-          <R x={350} y={117} w={304} h={304}><img alt="" src={IMG.globeGroup} className="h-full w-full max-w-none" /></R>
+          <R x={350} y={117} w={304} h={304}><img alt="" src={IMG.globeGroup} className="h-full w-full max-w-none" /><GlobeMaps /></R>
           <R x={430} y={92.7} w={60.7} h={38.1} style={{ transform: 'rotate(-13.1deg)' }}><img alt="" src={IMG.globeVector} className="h-full w-full max-w-none" /></R>
         </div>
         <StageBody i={0} on={s0.v} ink="text-black" />
@@ -135,28 +156,21 @@ export function JourneyScene({ P }: { P: MotionValue<number> }) {
         <motion.div aria-hidden className="absolute left-0 top-0 z-[2] bg-[#6d3fc0]" style={{ width: u(5), height: cardBar(s2.v) }} />
         <motion.div className="absolute inset-0" style={{ borderRadius: u(21), background: 'rgba(169,141,221,.32)', boxShadow: s2.ring }} />
         <Link to={TO[2]} className="absolute inset-0 z-[3]" aria-label={journeyCopy[2].link} />
-        <img alt="" src={IMG.journeyPhoto} loading="lazy" className="absolute rounded-full border-[3px] border-solid border-white object-cover" style={{ left: u(372), top: u(82), width: u(96), height: u(96) }} />
+        <R x={318} y={26} w={210} h={210}><RunningArt /></R>
         <StageBody i={2} on={s2.v} ink="text-deep" />
       </Open>
 
       {/* the centre itself: idea -> build -> running */}
       <Open x={711} y={3471} w={1009} h={636} i={3} className="group overflow-hidden border border-solid border-[#ffd166] bg-[#241640]">
         <Link to={TO[st]} className="absolute inset-0 z-10" aria-label={journeyCopy[st].link} />
-        {/* 01 the idea: an empty floor, grey and out of focus */}
-        <motion.img alt="" src={CH_IMG[0]} loading="lazy" decoding="async" onLoad={loaded} className="shimmer-dark absolute inset-0 h-full w-full max-w-none object-cover" style={{ y: phY, scale: 1.08, filter: 'grayscale(1) brightness(.9)', willChange: 'transform' }} />
-        <motion.img alt="" src={CH_IMG[0]} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full max-w-none object-cover" style={{ y: phY, scale: 1.08, opacity: soft, filter: 'grayscale(1) blur(7px) brightness(.75)', willChange: 'transform, opacity' }} />
-        {/* 02 the build: the team forms; the picture opens out from the centre, still in grey */}
-        <motion.img alt="" src={CH_IMG[1]} loading="lazy" className="absolute inset-0 h-full w-full max-w-none object-cover" style={{ y: phY, scale: 1.08, clipPath: buildClip, filter: 'grayscale(1) brightness(.85)' }} />
-        {/* the drawing: a blueprint grid and the room's outline, thinning as the build happens */}
-        <motion.div aria-hidden className="absolute inset-0" style={{ opacity: draw, background: 'linear-gradient(rgba(59,31,112,.55), rgba(36,22,64,.55))' }}>
-          <div className="absolute inset-0" style={{ backgroundImage: 'linear-gradient(rgba(205,184,255,.22) 1px, transparent 1px), linear-gradient(90deg, rgba(205,184,255,.22) 1px, transparent 1px)', backgroundSize: `${48 * view.u}px ${48 * view.u}px` }} />
-          {/* an architect's floor plan of the centre: walls with door openings, two meeting rooms, a leadership office,
-              rows of desks (the team), a reception desk; it draws itself as you scroll, labels fade in after */}
-          <OfficePlan draw={planDraw} labels={planLabels} />
-        </motion.div>
-        {/* running: colour opens out from the middle */}
-        <motion.img alt="An office team area" src={IMG.journeyPhoto} loading="lazy" className="absolute max-w-none object-cover" style={{ left: u(-17.5), bottom: 0, width: u(1044), height: u(696), y: phY, scale: 1.08, clipPath: colour }} />
-        
+        {/* one photograph per stage, all treated alike (full colour, the same slow drift); each fades in over the last */}
+        <motion.img alt="" src={CH_IMG[0]} loading="lazy" decoding="async" onLoad={loaded} className="shimmer-dark absolute inset-0 h-full w-full max-w-none object-cover" style={{ y: phY, scale: 1.08, willChange: 'transform' }} />
+        <motion.img alt="" src={CH_IMG[1]} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full max-w-none object-cover" style={{ y: phY, scale: 1.08, opacity: pic1 }} />
+        <motion.img alt="An office team area" src={IMG.journeyPhoto} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full max-w-none object-cover" style={{ y: phY, scale: 1.08, opacity: pic2 }} />
+        <div aria-hidden className="absolute inset-0" style={{ background: 'linear-gradient(rgba(59,31,112,.42), rgba(36,22,64,.48))' }}>
+          <div className="absolute inset-0" style={{ backgroundImage: 'linear-gradient(rgba(205,184,255,.16) 1px, transparent 1px), linear-gradient(90deg, rgba(205,184,255,.16) 1px, transparent 1px)', backgroundSize: `${48 * view.u}px ${48 * view.u}px` }} />
+          <OfficePlan draw={planDraw} desks={planDesks} lit={planLit} labels={planLabels} />
+        </div>
 
         {/* where the story is: a glass label and three progress bars, top left of the frame */}
         <div className="absolute z-[7] flex items-center" style={{ left: u(28), top: u(26), gap: u(14) }}>

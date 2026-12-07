@@ -41,9 +41,9 @@ export function SolutionsHero() {
 const W = 1600, H = 1642
 const PATH = 'M2.5 0 V484.5 A168.5 168.5 0 0 0 171 653 H712.5 A168.25 168.25 0 0 1 712.5 989.5 H171 A168.5 168.5 0 0 0 2.5 1158 V1641.5'
 const CARDS = [
-  { x: 32, y: 303, r: [20, 20, 20, 155], top: 95, side: 38, right: true },
-  { x: 911, y: 642, r: [175, 20, 20, 20], top: 97, side: 72, right: false },
-  { x: 32, y: 1022, r: [155, 20, 20, 20], top: 93, side: 56, right: false },
+  { x: 32, y: 303, r: [20, 20, 20, 155], top: 54, side: 38, right: true },
+  { x: 911, y: 642, r: [175, 20, 20, 20], top: 56, side: 72, right: false },
+  { x: 32, y: 1022, r: [155, 20, 20, 20], top: 52, side: 56, right: false },
 ] as const
 const u = (n: number) => `calc(${n} * 100cqw / ${W})`
 // the stage beside the dot, from how far along the path it is (path units)
@@ -71,10 +71,10 @@ function StageCard({ i, on, seen, right = false, style, className = '' }: { i: n
         ))}
       </ul>
       {/* what the stage ends with */}
-      <p className={`relative mt-[1em] max-w-[30em] font-body leading-[1.35] transition-colors duration-700 ${on ? 'text-black' : 'text-white'}`} style={{ fontSize: 'var(--txt)' }}>
+      <p className={`relative mt-[.7em] max-w-[30em] font-body leading-[1.35] transition-colors duration-700 ${on ? 'text-black' : 'text-white'}`} style={{ fontSize: 'var(--txt)' }}>
         <span className={`mr-[.5em] font-semibold uppercase tracking-[0.08em] ${on ? 'text-[#6d3fc0]' : 'text-[#ffd166]'}`}>Outcome</span>{st.outcome}
       </p>
-      <Link to={st.to} className={`group relative mt-auto flex items-center pt-[.95em] gap-[.5em] font-body font-medium transition-colors duration-700 ${on ? 'text-black' : 'text-white'}`} style={{ fontSize: 'var(--lnk)' }}>
+      <Link to={st.to} className={`group relative mt-auto flex items-center pt-[.75em] gap-[.5em] font-body font-medium transition-colors duration-700 ${on ? 'text-black' : 'text-white'}`} style={{ fontSize: 'var(--lnk)' }}>
         {st.cta}
         <img alt="" src={on ? linkOnLight : linkOnDark} className="h-[1.72em] w-[1.72em] transition-transform duration-300 group-hover:rotate-45" />
       </Link>
@@ -129,7 +129,7 @@ function DesktopPath() {
       </svg>
       {CARDS.map((c, i) => (
         <StageCard key={i} i={i} on={act === i} seen={act > i} right={c.right} className="absolute"
-          style={{ left: u(c.x), top: u(c.y), width: u(612), minHeight: u(318), borderRadius: c.r.map(u).join(' '), paddingTop: u(c.top), paddingBottom: u(26), [c.right ? 'paddingRight' : 'paddingLeft']: u(c.side), [c.right ? 'paddingLeft' : 'paddingRight']: u(40) }} />
+          style={{ left: u(c.x), top: u(c.y), width: u(612), minHeight: u(318), borderRadius: c.r.map(u).join(' '), paddingTop: u(c.top), paddingBottom: u(20), [c.right ? 'paddingRight' : 'paddingLeft']: u(c.side), [c.right ? 'paddingLeft' : 'paddingRight']: u(40) }} />
       ))}
       <i data-path-end aria-hidden className="absolute bottom-0" style={{ left: u(2.5) }} />
     </div>

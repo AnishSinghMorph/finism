@@ -2,7 +2,7 @@
 export const stages = [
   { n: '1', title: 'Strategy and Advisory', body: 'Feasibility, business case, readiness, location, operating model.', outcome: 'A case and model you can defend.', cta: 'Discuss Your GCC Strategy', to: '/plan-your-gcc/strategy-session' },
   { n: '2', title: 'Setup and Launch', body: 'Entity, talent, workspace, technology, security, compliance from day one.', outcome: 'A centre ready to operate.', cta: 'Plan Your GCC Setup', to: '/plan-your-gcc/business-case' },
-  { n: '3', title: 'Operations and Scale', body: 'Finance, HR, filings, governance, attrition, vendor consolidation.', outcome: 'Sustained value that is governed. For existing centres too, whether or not you plan to expand.', cta: 'Discuss GCC Scaling', to: '/plan-your-gcc/strategy-session' },
+  { n: '3', title: 'Operations and Scale', body: 'Finance, HR, filings, governance, attrition, vendor consolidation.', outcome: 'Sustained value that is governed.', cta: 'Discuss GCC Scaling', to: '/plan-your-gcc/strategy-session' },
 ]
 
 export const matrix: [string, string, string, string][] = [

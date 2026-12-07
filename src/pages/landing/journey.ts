@@ -9,6 +9,10 @@ export const view = { u: 1, vhd: 1080, holds: true, left: 0 } // pixels per desi
 export const HOLDS = [{ at: 1600, len: 620 }, { at: 2830, len: 560 }, { at: 3700, len: 1300 }, { at: 4760, len: 700 }, { at: 5500, len: 0 }] as const
 export const PAGE_H = 6890 // the Figma's 6090 plus the scale scene inserted after Why India (now a short band)
 export const HOLD_TOTAL = HOLDS.reduce((a, h) => a + h.len, 0)
+// the hero's own scroll at the very top (design units): the page stays put while the hero plays its intro (Desktop.tsx).
+// The journey timeline (P) starts after it, so nothing below needs to know it exists.
+export const HERO_L = 900
+export const heroLen = () => (view.holds ? HERO_L : 0)
 // P at which hold k begins (the scene is centred and the page stops moving)
 export const holdStart = (k: number) => HOLDS[k].at + HOLDS.slice(0, k).reduce((a, h) => a + h.len, 0)
 export function holdPx(scrollY: number) {

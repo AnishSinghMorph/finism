@@ -4,7 +4,7 @@ import { rich } from '../../components/rich'
 import { jumpTo } from '../../components/useSmoothScroll'
 import { A as IMG } from './assets'
 import { A, R, u, fs, FIG_SHADOW } from './u'
-import { deckC, deckD, deckFill, CORE, CARD_P, CARD_ORDER, CORE_OUT, LAND, MARK, SCANNER_FADE, SCAN, jPhoto, jState, orbs, qLayout, scanA, sm, surface, view, win, holdPx, HOLD_TOTAL } from './journey'
+import { deckC, deckD, deckFill, CORE, CARD_P, CARD_ORDER, CORE_OUT, LAND, MARK, SCANNER_FADE, SCAN, jPhoto, jState, orbs, qLayout, scanA, sm, surface, view, win, holdPx, heroLen, HOLD_TOTAL } from './journey'
 
 // DOM that moves with the orb journey. Everything is a pure function of P (journey.ts); nothing here re-renders on scroll.
 // With reduced motion (`rich` false) the functions are not evaluated and the static design shows.
@@ -13,7 +13,12 @@ import { deckC, deckD, deckFill, CORE, CARD_P, CARD_ORDER, CORE_OUT, LAND, MARK,
 export const viewVer = motionValue(0)
 export function useP(): MotionValue<number> {
   const { scrollY } = useScroll()
-  return useTransform([scrollY, viewVer] as MotionValue<number>[], ([y]: number[]) => y / view.u + view.vhd / 2)
+  return useTransform([scrollY, viewVer] as MotionValue<number>[], ([y]: number[]) => Math.max(0, y / view.u - heroLen()) + view.vhd / 2)
+}
+// 0..1 through the hero's intro scroll (the page is held while it plays)
+export function useHero(): MotionValue<number> {
+  const { scrollY } = useScroll()
+  return useTransform([scrollY, viewVer] as MotionValue<number>[], ([y]: number[]) => (heroLen() ? Math.min(1, Math.max(0, y / view.u / heroLen())) : 1))
 }
 // P -> value, or the static fallback when motion is reduced
 export function useJ<T>(P: MotionValue<number>, fn: (p: number) => T, still: T): MotionValue<T> {
@@ -26,12 +31,12 @@ export function useViewSync(root: React.RefObject<HTMLDivElement | null>) {
     const set = () => {
       // keep the reader at the same point of the story: remember the design position before the size changes
       // (lastU/lastVhd are tracked here; view.* is also written every frame by the orb canvas)
-      const P0 = window.scrollY / lastU + lastVhd / 2
+      const y0 = window.scrollY / lastU, P0 = Math.max(0, y0 - heroLen()) + lastVhd / 2
       const u = el.clientWidth / 1920, vhd = window.innerHeight / u
       const changed = Math.abs(u - lastU) > 1e-4 || Math.abs(vhd - lastVhd) > 0.5
       lastU = u; lastVhd = vhd
       view.u = u; view.left = el.getBoundingClientRect().left; view.vhd = vhd; view.holds = rich
-      if (!first && changed && window.scrollY > 0) jumpTo(Math.max(0, (P0 - vhd / 2) * u))
+      if (!first && changed && window.scrollY > 0) jumpTo(y0 < heroLen() ? y0 * u : (P0 - vhd / 2 + heroLen()) * u)
       first = false
       viewVer.set(viewVer.get() + 1)
     }
@@ -209,7 +214,7 @@ void sm; void R; void u
 // the whole canvas is carried down by the holds so a scene stays on screen while its beats play
 export function useCanvasShift() {
   const { scrollY } = useScroll()
-  return useTransform([scrollY, viewVer] as MotionValue<number>[], ([sy]: number[]) => holdPx(sy))
+  return useTransform([scrollY, viewVer] as MotionValue<number>[], ([sy]: number[]) => { const L = heroLen() * view.u; return holdPx(Math.max(0, sy - L)) + Math.min(sy, L) })
 }
 export { HOLD_TOTAL }
 

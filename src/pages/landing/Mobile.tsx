@@ -25,9 +25,9 @@ const m = (n: number) => `calc(var(--m) * ${n})`
 const phoneImg = (src: string) => src.replace('w=1800', 'w=900')
 // hero canvas: phones a 390-unit portrait canvas (max 640px wide); tablets (>=768px) a wider 768-unit canvas (max 1032px)
 // with the buttons side by side and the tags spread along a bigger sphere's rim. The travelling sphere reads the same numbers.
-const PHONE = { base: 390, cap: 640, H: 830, cy: 488, r: 232, h1: [18, 104, 37], p: [24, 256, 15.5], btn: [24, 462], cap2: 796, btnF: 15.5, tagF: 13,
+const PHONE = { base: 390, cap: 640, H: 880, cy: 488, r: 232, h1: [18, 116, 37], p: [24, 272, 15.5], btn: [24, 424], cap2: 796, btnF: 15.5, tagF: 13,
   tags: [[100, 612, -6], [286, 628, -2], [140, 694, 5], [300, 752, 7]] }
-const TABLET = { base: 768, cap: 1032, H: 1070, cy: 700, r: 340, h1: [90, 140, 56], p: [140, 372, 19], btn: [0, 580], cap2: 1030, btnF: 17, tagF: 15,
+const TABLET = { base: 768, cap: 1032, H: 1130, cy: 700, r: 340, h1: [90, 140, 56], p: [140, 372, 19], btn: [0, 526], cap2: 1030, btnF: 17, tagF: 15,
   tags: [[205, 858, -6], [565, 846, -3], [300, 948, 5], [585, 975, 7]] }
 const heroGeo = () => (window.innerWidth >= 768 ? TABLET : PHONE)
 function HeroBtn({ to, label, cls, arrow }: { to: string; label: string; cls: string; arrow: string }) {
@@ -172,10 +172,7 @@ function JourneyM() {
   const w = (a: number, b: number) => (v: number) => { const x = Math.min(1, Math.max(0, (v - a) / (b - a))); return x * x * (3 - 2 * x) }
   const a2 = useTransform(t, (v) => (rich ? w(0.3, 0.5)(v) : 1)), a3 = useTransform(t, (v) => (rich ? w(0.64, 0.82)(v) : 1))
   const cap = useTransform(t, (v) => (rich ? w(0.84, 0.95)(v) : 1))
-  const draw = useTransform(t, (v) => (rich ? Math.min(1, v / 0.22) : 1)), labels = useTransform(draw, (d) => Math.max(0, (d - 0.7) / 0.3))
-  const blue = useTransform([a2, a3] as MotionValue<number>[], ([b, c]: number[]) => 1 - 0.55 * b - 0.45 * c)
-  const soft = useTransform(a2, (b) => 1 - b) // a soft grey copy fades off a sharp one: fixed filters, only opacity moves
-  const clip2 = useTransform(a2, (b) => `circle(${b * 150}% at 50% 55%)`), clip3 = useTransform(a3, (c) => `circle(${c * 150}% at 50% 55%)`)
+  const planDraw = useTransform(t, (v) => (rich ? Math.min(1, v / 0.22) : 1)), planLabels = useTransform(planDraw, (d) => Math.max(0, (d - 0.7) / 0.3))
   const e1 = useTransform(a2, (b) => 1 - b), e2 = useTransform([a2, a3] as MotionValue<number>[], ([b, c]: number[]) => b * (1 - c))
   const on = [e1, e2, a3], STAGE = ['Exploring', 'Setting up', 'Already running']
   const bars = [useTransform(t, (v) => w(0, 0.3)(v)), useTransform(t, (v) => w(0.34, 0.62)(v)), useTransform(t, (v) => w(0.66, 0.9)(v))]
@@ -202,14 +199,14 @@ function JourneyM() {
         </div>
         {/* story panel */}
         <Link to={TO[st]} aria-label={journeyCopy[st].link} className="relative mx-4 mt-3 block overflow-hidden rounded-[18px] border border-solid border-[#ffd166] bg-[#241640]" style={{ height: 'min(56dvh, max(380px, 80vw))' }}>
-          <motion.img alt="" src={phoneImg(CH_IMG[0])} loading="lazy" decoding="async" onLoad={loaded} className="shimmer-dark absolute inset-0 h-full w-full max-w-none object-cover" style={{ filter: 'grayscale(1) brightness(.9)', scale: 1.08 }} />
-          <motion.img alt="" src={phoneImg(CH_IMG[0])} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full max-w-none object-cover" style={{ filter: 'grayscale(1) blur(6px) brightness(.75)', scale: 1.08, opacity: soft, willChange: 'opacity' }} />
-          <motion.div aria-hidden className="absolute inset-0" style={{ opacity: blue, background: 'linear-gradient(rgba(59,31,112,.55), rgba(36,22,64,.55))' }}>
-            <div className="absolute inset-0" style={{ backgroundImage: 'linear-gradient(rgba(205,184,255,.22) 1px, transparent 1px), linear-gradient(90deg, rgba(205,184,255,.22) 1px, transparent 1px)', backgroundSize: '22px 22px' }} />
-            <OfficePlan draw={draw} labels={labels} />
-          </motion.div>
-          <motion.img alt="" src={phoneImg(CH_IMG[1])} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full max-w-none object-cover" style={{ clipPath: clip2, filter: 'grayscale(1) brightness(.85)' }} />
-          <motion.img alt="An office team area" src={IMG.journeyPhoto} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full max-w-none object-cover" style={{ clipPath: clip3 }} />
+          {/* one photograph per stage, all alike, each fading in over the last */}
+          <img alt="" src={phoneImg(CH_IMG[0])} loading="lazy" decoding="async" onLoad={loaded} className="shimmer-dark absolute inset-0 h-full w-full max-w-none object-cover" />
+          <motion.img alt="" src={phoneImg(CH_IMG[1])} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full max-w-none object-cover" style={{ opacity: a2 }} />
+          <motion.img alt="An office team area" src={IMG.journeyPhoto} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full max-w-none object-cover" style={{ opacity: a3 }} />
+          <div aria-hidden className="absolute inset-0" style={{ background: 'linear-gradient(rgba(59,31,112,.42), rgba(36,22,64,.48))' }}>
+            <div className="absolute inset-0" style={{ backgroundImage: 'linear-gradient(rgba(205,184,255,.16) 1px, transparent 1px), linear-gradient(90deg, rgba(205,184,255,.16) 1px, transparent 1px)', backgroundSize: '22px 22px' }} />
+            <OfficePlan draw={planDraw} desks={a2} lit={a3} labels={planLabels} />
+          </div>
           <div className="absolute inset-0" style={{ background: 'linear-gradient(20deg, rgba(0,0,0,.9) 12%, transparent 62%)' }} />
           <div className="absolute left-3 top-3 flex items-center gap-2">
             <div className="relative h-8 w-[152px] overflow-hidden rounded-full border border-solid border-white/35 bg-white/10 backdrop-blur-md">
@@ -325,7 +322,6 @@ export default function Mobile() {
           <motion.p className="absolute z-[47] text-center font-body text-white/90" style={{ left: m(G.p[0]), right: m(G.p[0]), top: m(G.p[1]), fontSize: m(G.p[2]), lineHeight: 1.5 }}
             initial={rich ? { opacity: 0, y: 18 } : false} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}>
             A launch is a milestone. A centre that keeps delivering business value is the outcome. Finism designs it around your operating objectives and stays accountable from first decision to scale.
-            <span className="mt-[0.6em] block font-medium text-white">Building new or already running a centre, we help it keep delivering.</span>
           </motion.p>
           <motion.div className={`absolute z-[47] flex ${tab ? 'flex-row justify-center' : 'flex-col'}`} style={{ left: m(G.btn[0]), right: m(G.btn[0]), top: m(G.btn[1]), gap: m(tab ? 14 : 10) }}
             initial={rich ? { opacity: 0, y: 18 } : false} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, delay: 0.45, ease: [0.22, 1, 0.36, 1] }}>
@@ -338,6 +334,7 @@ export default function Mobile() {
           ))}
           </motion.div>
           <motion.p className="pointer-events-none absolute inset-x-0 z-[47] text-center font-body font-medium text-[#b9a2ec]" style={{ top: m(G.cap2), fontSize: m(tab ? 16 : 13.5), letterSpacing: "0.02em", opacity: tagFade }}>The challenges we solve</motion.p>
+          <p className="absolute z-[47] text-center font-body font-medium text-muted" style={{ left: m(G.p[0]), right: m(G.p[0]), top: m(G.cap2 + 34), fontSize: m(tab ? 19 : 15), lineHeight: 1.4 }}>Building new or already running a centre, we help it keep delivering.</p>
         </div>
         <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-[22%]" style={{ background: 'linear-gradient(180deg, transparent, #241640)' }} />
       </section>

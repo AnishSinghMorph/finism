@@ -15,7 +15,7 @@ export const questions = [
 export const journeyCopy = [
   { t: 'Exploring', d: 'Find out if a GCC fits and which model to look at first.', link: 'Take the Readiness Check' },
   { t: 'Setting up', d: 'Assess feasibility and plan the build.', link: 'Request a Business Case' },
-  { t: 'Already running a centre', d: 'Optimise, stabilise or scale a centre you run today, whether or not you plan to expand.', link: 'Book a Strategy Session' },
+  { t: 'Already running a centre', d: 'Optimise, stabilise or scale a centre you run today.', link: 'Book a Strategy Session' },
 ]
 export const india = [
   { t: 'Talent availability', d: 'Deep pools of engineering, AI/ML, R&D, finance, analytics and operations talent.' },

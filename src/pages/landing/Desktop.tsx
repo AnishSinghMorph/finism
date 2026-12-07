@@ -7,8 +7,8 @@ import { loaded } from '../../components/shimmer'
 import { A as IMG } from './assets'
 import { A, u, fs, FIG_SHADOW, useUnit } from './u'
 import { deck, questions } from './copy'
-import { Deck, HOLD_TOTAL, CoreCircle, OrbBead, RowShift, Surface, useCanvasShift, useJ, useP, useScanState, useViewSync } from './Live'
-import { PAGE_H, orbs, surface, view } from './journey'
+import { Deck, HOLD_TOTAL, CoreCircle, OrbBead, RowShift, Surface, useCanvasShift, useHero, useJ, useP, useScanState, useViewSync } from './Live'
+import { HERO_L, PAGE_H, orbs, surface, view } from './journey'
 import { FooterFx, IndiaScene, JourneyScene, WordmarkSheen } from './Scenes'
 import ScaleScene from './ScaleScene'
 
@@ -16,6 +16,7 @@ import ScaleScene from './ScaleScene'
 //   #orb-hero  the giant sphere (its lower arc glows in the hero)    #orb-core  the finism circle in "What makes Finism different"
 //   #dot-end   the dot of the big finism logo in the footer, where the orb finally docks
 
+const U = (n: number) => `${n * view.u}px` // design units -> px, for values computed per frame
 const glass = 'backdrop-blur-[8.7px] bg-[rgba(109,63,192,.4)] border-[1.5px] border-solid border-white/[.38]'
 const chipShadow = '0 184px 52px rgba(0,0,0,0), 0 118px 47px rgba(0,0,0,.01), 0 66px 40px rgba(0,0,0,.05), 0 29px 29px rgba(0,0,0,.09), 0 7px 16px rgba(0,0,0,.1)'
 
@@ -37,7 +38,7 @@ function useNudge(cx: number, cy: number) {
   }, [cx, cy, nx, ny])
   return { x: sx, y: sy }
 }
-function Chip({ cx, cy, w, rot, text, dot, depth, P, i = 0 }: { cx: number; cy: number; w: number; rot: number; text: string; dot: string; depth: number; P: MotionValue<number>; i?: number }) {
+function Chip({ cx, cy, w, rot, text, dot, depth, P, show, i = 0 }: { cx: number; cy: number; w: number; rot: number; text: string; dot: string; depth: number; P: MotionValue<number>; show: MotionValue<number>; i?: number }) {
   // the problem tags drift away as the hero is left behind, and give very slightly when the orb lands or rolls near them
   const bump = (p: number) => {
     const o = orbs(p)[0]; if (!o || p > 1500) return { x: 0, y: 0 }
@@ -57,7 +58,8 @@ function Chip({ cx, cy, w, rot, text, dot, depth, P, i = 0 }: { cx: number; cy: 
   const nudge = useNudge(cx, cy)
   const enter = useMotionValue(rich ? 0 : 1)
   useEffect(() => { if (rich) { const c = animate(enter, 1, { delay: 0.6 + i * 0.12, duration: 1.1, ease: [0.22, 1, 0.36, 1] }); return () => c.stop() } }, [enter, i])
-  const glassOp = useTransform([o, enter] as MotionValue<number>[], ([a, b]: number[]) => a * b)
+  const glassOp = useTransform([o, enter, show] as MotionValue<number>[], ([a, b, c]: number[]) => a * b * c)
+  const rise = useTransform(show, (t) => U((1 - t) * 40)) // they come up into place as the hero's intro shows them
   return (
     <A x={cx - w / 2} y={cy - 27.5} w={w} h={55} style={nudge}>
       {/* entrance (once) and float (forever) are separate layers: a looping keyframe list that starts at the entrance
@@ -67,12 +69,12 @@ function Chip({ cx, cy, w, rot, text, dot, depth, P, i = 0 }: { cx: number; cy: 
       <motion.div className="h-full w-full"
         animate={rich ? { y: [0, -10, 0], x: [0, i % 2 ? 5 : -5, 0] } : undefined}
         transition={{ y: { duration: 5.2 + i * 0.7, repeat: Infinity, ease: 'easeInOut', delay: 1.7 + i * 0.12 }, x: { duration: 5.6 + i * 0.5, repeat: Infinity, ease: 'easeInOut', delay: 1.7 + i * 0.3 } }}>
-      <div className="flex h-full w-full items-center justify-center">
+      <motion.div className="flex h-full w-full items-center justify-center" style={{ y: rise }}>
       <motion.div style={{ x, y, opacity: glassOp, rotate: rot, boxShadow: chipShadow, borderRadius: u(34.5), paddingLeft: u(26), paddingRight: u(26), gap: u(12) }} className={`${glass} inline-flex h-full shrink-0 items-center`}>
         <img alt="" src={dot} style={{ width: u(9), height: u(9) }} />
         <span className="whitespace-nowrap font-body font-normal text-white" style={{ fontSize: fs(20) }}>{text}</span>
       </motion.div>
-      </div>
+      </motion.div>
       </motion.div>
       </motion.div>
     </A>
@@ -138,10 +140,24 @@ export default function Desktop() {
   const [active, setActive] = useState(0) // the active question card: the first until the scan moves on
   useScanState(P, (i) => setActive((a) => (a === i ? a : i)))
   const shift = useCanvasShift()
+  // THE HERO'S INTRO, played by scroll while the page is held (journey.ts HERO_L). The sphere stays put throughout.
+  //   1. on load: the headline, its paragraph and the buttons, large
+  //   2. scrolling: they settle to size, "The challenges we solve" grows in as a large label and the four tags rise in
+  //   3. scrolling on: the tags and the label leave, and the closing line, below the sphere, lights up (white, a gold rule draws
+  //      under it); then the journey (the bowl and the orb) carries on as before
+  const H = useHero()
+  const ph = (a: number, b: number) => (t: number) => { const x = Math.min(1, Math.max(0, (t - a) / (b - a))); return x * x * (3 - 2 * x) }
+  const pa = useTransform(H, ph(0.04, 0.42)), pb = useTransform(H, ph(0.56, 0.94))
+  const textScale = useTransform(pa, (t) => 1.12 - 0.34 * t) // settles well below its load size
+  const tagsOn = useTransform([pa, pb] as MotionValue<number>[], ([a, b]: number[]) => (rich ? a * (1 - b) : 1))
+  const labelScale = useTransform(pa, (t) => 0.7 + 0.3 * t)
+  const lineLift = useTransform(pb, (t) => U(20 * t)), lineScale = useTransform(pb, (t) => 1 + 0.32 * t), lineGlow = useTransform(pb, (t) => (rich ? t : 0))
+  const lineGrey = useTransform(lineGlow, (t) => 1 - t)
+  const lineOn = useTransform(pb, (t) => (rich ? t : 1)) // hidden until the last step of the intro
 
   return (
     <div className="w-full overflow-x-clip bg-pale">
-    <div ref={root} id="journey-root" className="landing relative mx-auto" style={{ width: 'min(100%, 213vh)', height: u(PAGE_H + (rich ? HOLD_TOTAL : 0)), ['--u' as string]: 'calc(min(100vw, 213vh) / 1920)' }}>
+    <div ref={root} id="journey-root" className="landing relative mx-auto" style={{ width: 'min(100%, 213vh)', height: u(PAGE_H + (rich ? HOLD_TOTAL + HERO_L : 0)), ['--u' as string]: 'calc(min(100vw, 213vh) / 1920)' }}>
       {/* its own layer: during a hold the whole canvas is carried down against the scroll, so it is moved, not repainted */}
       <motion.div className="absolute left-0 top-0 w-full" style={{ y: shift, height: u(PAGE_H), willChange: 'transform' }}>
       {/* ---------- backgrounds (below the 3D orb) ---------- */}
@@ -154,15 +170,15 @@ export default function Desktop() {
 
       {/* ---------- hero ---------- */}
       {heroGo && (<>
+      <motion.div className="absolute inset-0" style={{ scale: textScale, transformOrigin: `${u(960)} ${u(200)}` }}>
       <A x={260} y={222} w={1400} reveal delay={0.08} className="text-center">
         <h1 className="!font-sans font-bold !tracking-[-0.015em]" style={{ fontSize: fs(66, 38), lineHeight: 1.1 }}>
           <span className="block bg-clip-text !text-transparent" style={{ backgroundImage: 'linear-gradient(90deg, #d9cdf3 0%, #ffffff 50%, #ece6fa 100%)' }}>Build your Global Capability Centre,</span>
           <span className="block bg-clip-text !text-transparent" style={{ backgroundImage: 'linear-gradient(90deg, #b7a2e0 0%, #d6caf1 60%, #c4b2ea 100%)' }}>right the first time.</span>
         </h1>
       </A>
-      <A x={420} y={392} w={1080} className="text-center font-body font-normal text-white/90" style={{ fontSize: fs(21), lineHeight: 1.45 }} reveal delay={0.25}>
+      <A x={420} y={404} w={1080} className="text-center font-body font-normal text-white/90" style={{ fontSize: fs(21), lineHeight: 1.45 }} reveal delay={0.25}>
         A launch is a milestone. A centre that keeps delivering business value is the outcome. Finism designs it around your operating objectives and stays accountable from first decision to scale.
-        <span className="mt-[0.55em] block font-medium text-white">Building new or already running a centre, we help it keep delivering.</span>
       </A>
       <A x={0} y={536} w={1920} h={53} reveal delay={0.35}>
         <div className="flex h-full items-center justify-center" style={{ gap: u(16) }}>
@@ -170,11 +186,23 @@ export default function Desktop() {
           <PillBtn to="/plan-your-gcc/strategy-session" label="Optimise an existing centre" fill="border border-solid border-white/45 bg-white/[.08]" labelColor="#fff" arrow={IMG.arrowWhite} />
         </div>
       </A>
-      <Chip P={P} cx={336.07} cy={694.68} w={268} rot={-5.7} text="Fragmented delivery" dot={IMG.chipDotA} depth={90} i={0} />
-      <Chip P={P} cx={1632.5} cy={674.5} w={279} rot={-1.05} text="Unclear accountability" dot={IMG.chipDotB} depth={70} i={1} />
-      <Chip P={P} cx={1326.5} cy={827.5} w={227} rot={7.07} text="Difficulty scaling" dot={IMG.chipDotB} depth={110} i={2} />
-      <Chip P={P} cx={594} cy={827.5} w={392} rot={-7.07} text="Not delivering what was planned" dot={IMG.chipDotA} depth={100} i={3} />
-      <A x={0} y={636} w={1920} reveal delay={0.5} className="flex items-center justify-center font-body font-medium uppercase text-[#b9a2ec]" style={{ fontSize: fs(15, 10), letterSpacing: "0.14em", gap: u(14) }}><span className="h-px bg-[#b9a2ec]/50" style={{ width: u(40) }} />The challenges we solve<span className="h-px bg-[#b9a2ec]/50" style={{ width: u(40) }} /></A>
+      </motion.div>
+      <Chip P={P} cx={336.07} cy={694.68} w={268} rot={-5.7} text="Fragmented delivery" show={tagsOn} dot={IMG.chipDotA} depth={90} i={0} />
+      <Chip P={P} cx={1632.5} cy={674.5} w={279} rot={-1.05} text="Unclear accountability" show={tagsOn} dot={IMG.chipDotB} depth={70} i={1} />
+      <Chip P={P} cx={1326.5} cy={827.5} w={227} rot={7.07} text="Difficulty scaling" show={tagsOn} dot={IMG.chipDotB} depth={110} i={2} />
+      <Chip P={P} cx={594} cy={827.5} w={392} rot={-7.07} text="Not delivering what was planned" show={tagsOn} dot={IMG.chipDotA} depth={100} i={3} />
+      <A x={0} y={630} w={1920}>
+        <motion.div className="flex items-center justify-center font-body font-medium uppercase text-[#cdb8ff]" style={{ opacity: tagsOn, scale: labelScale, fontSize: fs(26, 15), letterSpacing: '0.18em', gap: u(22) }}>
+          <span className="h-px bg-[#cdb8ff]/55" style={{ width: u(70) }} />The challenges we solve<span className="h-px bg-[#cdb8ff]/55" style={{ width: u(70) }} />
+        </motion.div>
+      </A>
+      <A x={360} y={977} w={1200}>
+        <motion.div className="relative text-center font-body font-medium" style={{ opacity: lineOn, y: lineLift, scale: lineScale, fontSize: fs(24), lineHeight: 'normal' }}>
+          <motion.span className="block text-muted" style={{ opacity: lineGrey }}>Building new or already running a centre, we help it keep delivering.</motion.span>
+          <motion.span aria-hidden className="absolute inset-x-0 top-0 block bg-clip-text text-transparent" style={{ opacity: lineGlow, backgroundImage: 'linear-gradient(90deg, #ffffff 0%, #ece6fa 45%, #cdb8ff 100%)' }}>Building new or already running a centre, we help it keep delivering.</motion.span>
+          <motion.span aria-hidden className="absolute left-1/2 block h-[2px] origin-center rounded-full bg-gradient-to-r from-transparent via-[#ffd166] to-transparent" style={{ bottom: '-0.55em', width: '42%', x: '-50%', scaleX: lineGlow, opacity: lineGlow }} />
+        </motion.div>
+      </A>
 
       </>)}
 
@@ -203,7 +231,7 @@ export default function Desktop() {
 
       {/* ---------- where are you on the journey ---------- */}
       <A x={752} y={3305} w={417} reveal className="text-center">
-        <h2 className="!font-sans font-medium !tracking-normal" style={{ fontSize: fs(50, 32), lineHeight: 'normal' }}>
+        <h2 className="!font-sans font-medium !tracking-normal" style={{ fontSize: fs(42, 28), lineHeight: 1.12 }}>
           <span className="!text-black">Where are you on </span><br /><span className="!text-deep">the journey?</span>
         </h2>
       </A>
