@@ -1,11 +1,10 @@
 import { lazy, Suspense } from 'react'
 import { DarkBlock } from '../components/DarkHero'
 import HeadHero, { Glow } from '../components/HeadHero'
-import Profiles from './who/Profiles'
-import Router from './who/Router'
+import Groups from './who/Groups'
 
-// Who We Help (wireframe page 9): the purple opening with the scale field, the three groups as panels (risk struck through, need written in), then "Find your
-// situation" as a router. Wireframe copy only.
+// Who We Help (wireframe page 9): the purple opening with the scale field, then the three groups and their situations in one
+// scroll-played section. Wireframe copy only.
 const FieldArt = lazy(() => import('./who/FieldArt'))
 
 export default function WhoWeHelp() {
@@ -17,8 +16,7 @@ export default function WhoWeHelp() {
           intro="For mid and small-scale companies, PE-backed portfolios and large enterprises. These groups overlap, so start from your situation."
           art={{ node: <Suspense fallback={null}><FieldArt /></Suspense>, className: 'bottom-[-2%] w-[min(100vw,520px)] sm:w-[min(50vw,740px)]', height: 'h-[700px] sm:h-[max(46vw,740px)]' }} />
       </DarkBlock>
-      <Profiles />
-      <Router />
+      <Groups />
     </>
   )
 }

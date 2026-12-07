@@ -22,7 +22,7 @@ const POPS: [number, number, number, number, string][] = [
 type Layers = { top: string; base: string; cut: number }
 // art: any other illustration (its own layers and motion), with its wrapper's width classes; no sparks
 type Art = { node: ReactNode; className: string; height?: string }
-export default function HeadHero({ title, intro, img, imgW = 734, imgH = 1485, layers, art, pops = false }: { title: ReactNode; intro: string; img?: string; imgW?: number; imgH?: number; layers?: Layers; art?: Art; pops?: boolean }) {
+export default function HeadHero({ title, intro, img, imgW = 734, imgH = 1485, layers, art, pops = false, pad = 'pt-32 lg:pt-[max(8.5rem,9.3vw)]' }: { title: ReactNode; intro: string; img?: string; imgW?: number; imgH?: number; layers?: Layers; art?: Art; pops?: boolean; pad?: string }) {
   // the head rises in once its picture has loaded; the sparks and pops start only after that, so nothing appears
   // before the head does
   const [loaded, setLoaded] = useState(false)
@@ -36,7 +36,7 @@ export default function HeadHero({ title, intro, img, imgW = 734, imgH = 1485, l
       {/* as the design: the purple deepens to near black at the foot and in the lower corners */}
       <div aria-hidden className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(12,7,22,0)_35%,rgba(12,7,22,.55)_75%,rgba(10,6,18,.92)_100%)]" />
       <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_75%_90%_at_50%_30%,rgba(12,7,22,0)_55%,rgba(10,6,18,.6)_100%)]" />
-      <div className="relative z-10 pt-32 lg:pt-[max(8.5rem,9.3vw)]">
+      <div className={`relative z-10 ${pad}`}>
         <motion.h1 {...enter(0.15)} className="!font-sans font-bold !tracking-normal !text-white" style={{ fontSize: 'clamp(34px, 3.906vw, 75px)', lineHeight: 1.1 }}>
           {title}
         </motion.h1>
