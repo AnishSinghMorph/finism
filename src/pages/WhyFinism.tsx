@@ -67,6 +67,8 @@ function Exp({ big, name = 'Charu' }: { big: boolean; name?: string }) {
 
 // Lamar's panel: the same design and content as Charu's (photograph, glass card, experience row)
 // ponytail: Lamar shows Charu's bio and experience, as asked, until his own copy arrives
+// the portraits sit on near-black; their left edge fades into the panel so no seam shows
+const PHOTO_FADE = "linear-gradient(90deg, transparent, #000 30%)"
 const LAMAR = { role: 'Senior Vice President, Client Partnerships', name: 'Lamar', bio: BIO }
 function LamarBody({ big }: { big: boolean }) {
   if (!big) return (
@@ -78,7 +80,7 @@ function LamarBody({ big }: { big: boolean }) {
   )
   return (
     <>
-      <img alt="Lamar, Senior Vice President, Client Partnerships" src={lamarImg} loading="lazy" decoding="async" className="absolute object-cover object-[72%_30%]" style={{ left: u(544), top: u(-63), width: u(961), height: u(750) }} />
+      <img alt="Lamar, Senior Vice President, Client Partnerships" src={lamarImg} loading="lazy" decoding="async" className="absolute object-cover object-[72%_30%]" style={{ WebkitMaskImage: PHOTO_FADE, maskImage: PHOTO_FADE, left: u(544), top: u(-63), width: u(961), height: u(750) }} />
       <div className="absolute" style={{ left: u(25), top: u(25), width: u(695), height: u(457) }}><Glass big {...LAMAR} /></div>
       <Exp big name="Lamar" />
     </>
@@ -108,7 +110,7 @@ function Doors({ open, setOpen }: { open: number; setOpen: (i: number) => void }
     <div className="relative overflow-hidden" style={{ height: u(771), borderRadius: u(40) }}>
       {/* Charu's panel */}
       <div aria-hidden={lamar} className="absolute inset-y-0 left-0 overflow-hidden" style={{ width: u(OPEN), borderRadius: u(40), background: people[0].bg, opacity: lamar ? 0 : 1, transition: `opacity ${lamar ? '.55s .15s' : '.5s'} ease` }}>
-        <img alt="Charu, founder of Finism" src={founderImg} loading="lazy" decoding="async" className="absolute object-cover" style={{ left: u(544), top: u(-63), width: u(961), height: u(750) }} />
+        <img alt="Charu, founder of Finism" src={founderImg} loading="lazy" decoding="async" className="absolute object-cover object-[68%_30%]" style={{ WebkitMaskImage: PHOTO_FADE, maskImage: PHOTO_FADE, left: u(544), top: u(-63), width: u(961), height: u(750) }} />
         <div className="absolute" style={{ left: u(25), top: u(25), width: u(695), height: u(457) }}><Glass big /></div>
         <Exp big />
       </div>
@@ -143,7 +145,7 @@ function Leadership() {
           {/* phones and tablets: both, stacked */}
           <div className="flex flex-col gap-4 lg:hidden">
             <div className="overflow-hidden rounded-[28px] bg-[#1c1c1c] p-4 sm:p-6">
-              <img alt="Charu, founder of Finism" src={founderImg} loading="lazy" decoding="async" className="aspect-[4/3] w-full rounded-[20px] object-cover object-[50%_25%]" />
+              <img alt="Charu, founder of Finism" src={founderImg} loading="lazy" decoding="async" className="aspect-[4/3] w-full rounded-[20px] object-cover object-[68%_30%]" />
               <div className="-mt-16 sm:-mt-24"><Glass big={false} /></div>
               <Exp big={false} />
             </div>

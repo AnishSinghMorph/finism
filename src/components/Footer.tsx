@@ -3,7 +3,6 @@ import { motion } from 'motion/react'
 import { rich } from './rich'
 import { A as IMG } from '../pages/landing/assets'
 import { PlanBadge, SITEMAP, WordmarkSheen } from '../pages/landing/brand'
-import { openContact } from './web3forms'
 
 // The landing page's closing block + footer, in normal flow, for every other page: the gradient question with the three
 // CTAs and the rotating seal, the site map, the wordmark (the travelling dot docks on its dot) and the legal line.
@@ -67,7 +66,7 @@ export default function Footer() {
         </div>
 
         <div className="mt-12 flex flex-col gap-1.5 border-t border-white/15 pt-5 sm:flex-row sm:items-center sm:justify-between">
-          <a href="mailto:contact@finismsolutions.com" onClick={openContact} className="font-body text-[13px] text-white/85 underline-offset-4 hover:text-[#ffd166] hover:underline">contact@finismsolutions.com</a>
+          <Link to="/contact" className="font-body text-[13px] text-white/85 underline-offset-4 hover:text-[#ffd166] hover:underline">Contact us</Link>
           <p className="font-body text-[12px] text-[#d4d4d4]/70">© 2026 Finism Solutions Pvt Ltd</p>
         </div>
       </div>

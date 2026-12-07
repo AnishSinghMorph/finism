@@ -6,7 +6,7 @@ export const stages = [
 ]
 
 export const matrix: [string, string, string, string][] = [
-  ['Talent Acquisition', 'Workforce plan, pay benchmarks', 'Hiring, employer brand, onboarding', 'Ongoing hiring, attrition advisory'],
+  ['Talent Acquisition', 'Workforce plan, pay benchmarks', 'Hiring, employer branding, onboarding', 'Ongoing hiring, attrition advisory'],
   ['Workspace', 'Location and space strategy', 'Selection, fit-out, branded space', 'Facility management, expansion'],
   ['Infrastructure', 'IT and security design', 'IT set-up, network, procurement', 'Support desk, vendor management'],
   ['Operations', 'Finance and tax model, entity design', 'Entity set-up, banking, policies', 'Payroll, filings, reporting'],
@@ -37,7 +37,7 @@ export const situations: [string, string, string][] = [
 export const lifecycle = ['Set up', 'Stabilise', 'Scale']
 // DRAFT: wireframe leaves this table empty; derived from the capability matrix.
 export const buyerQs: { q: string; label: string; at: [string, string, string] }[] = [
-  { label: 'Talent and capacity', q: 'Can we access the talent and capacity we need?', at: ['Workforce plan, pay benchmarks and first hires', 'Onboarding and employer brand in action', 'Ongoing hiring and attrition advisory'] },
+  { label: 'Talent and capacity', q: 'Can we access the talent and capacity we need?', at: ['Workforce plan, pay benchmarks and first hires', 'Onboarding and employer branding in action', 'Ongoing hiring and attrition advisory'] },
   { label: 'Business case', q: 'Does the business case justify the investment?', at: ['Business case and entity design', 'Finance and tax model running in practice', 'Reporting that shows the case holding'] },
   { label: 'Control and quality', q: 'How do we keep control and service quality?', at: ['Governance design and one accountable lead', 'Reporting and control tower', 'Governance that grows with the centre'] },
   { label: 'Integration', q: 'How will it fit our existing business?', at: ['Operating model design', 'Policies, roles and the organisation linked', 'Centre of Excellence'] },

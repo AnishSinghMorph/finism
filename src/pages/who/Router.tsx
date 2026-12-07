@@ -3,11 +3,16 @@ import { AnimatePresence, motion, useMotionValueEvent, useScroll, useTransform }
 import { jumpTo } from '../../components/useSmoothScroll'
 import { rich } from '../../components/rich'
 import { segments, situations } from '../../content'
+import pic1 from '../../assets/who/situation-1.webp'
+import pic2 from '../../assets/who/situation-2.webp'
+import pic3 from '../../assets/who/situation-3.webp'
+
+const PICS = [pic1, pic2, pic3] // Building a first centre, Repeating the model across a portfolio, Scaling, consolidating or fixing centres
 
 // "Find your situation" on white, played by scroll (it holds on screen while the three groups go by, a third of the
 // scroll each; picking a group scrolls to it): the three groups down the left on a thin line (the open one marked with a purple
 // dot and a lit stretch of line), the situation it is typically in and who else it fits in the middle, and a picture on
-// the right (a lavender panel stands in until the pictures arrive). Each group shows the wireframe table's row for its
+// the right. Each group shows the wireframe table's row for its
 // typical buyer: Mid and Small-Scale -> building a first centre, PE-Backed -> repeating the model, Enterprise -> scaling.
 const ease = [0.22, 1, 0.36, 1] as const
 const ROW = 52 // px between the groups in the list
@@ -54,8 +59,13 @@ export default function Router() {
           </AnimatePresence>
         </div>
 
-        {/* the picture (a placeholder panel for now) */}
-        <div aria-hidden className="aspect-[16/9] max-h-[30svh] w-full rounded-[24px] lg:max-h-none bg-[linear-gradient(160deg,#e3dcf2_0%,#d6cbec_45%,#bfb0e0_100%)] lg:rounded-[32px]" />
+        {/* the picture for the open group (all three stacked, crossfading) */}
+        <div className="relative aspect-[4/3] max-h-[30svh] w-full overflow-hidden rounded-[24px] bg-[#2a1258] lg:max-h-none lg:rounded-[32px]">
+          {PICS.map((src, i) => (
+            <img key={src} src={src} alt={i === a ? title : ''} aria-hidden={i !== a} loading="lazy" decoding="async"
+              className="absolute inset-0 h-full w-full object-cover object-[50%_55%] transition-opacity duration-500" style={{ opacity: i === a ? 1 : 0 }} />
+          ))}
+        </div>
       </div>
       </div>
     </section>

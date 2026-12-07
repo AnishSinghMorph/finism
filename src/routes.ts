@@ -16,6 +16,7 @@ export const nav: NavItem[] = [
     { label: 'FAQ', to: '/insights/faq' },
     { label: 'Research and events', to: '/insights/research' },
   ] },
+  { label: 'Contact us', to: '/contact' },
 ]
 
 export const cta = { label: 'Plan Your GCC', to: '/plan-your-gcc' }
@@ -35,4 +36,5 @@ export const pages: { path: string; title: string }[] = [
   { path: '/plan-your-gcc/readiness-check', title: 'Readiness Check' },
   { path: '/plan-your-gcc/business-case', title: 'Business Case' },
   { path: '/plan-your-gcc/strategy-session', title: 'Strategy Session' },
+  { path: '/contact', title: 'Contact us' },
 ]

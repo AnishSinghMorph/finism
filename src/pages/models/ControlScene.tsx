@@ -11,17 +11,16 @@ import { models } from '../../content'
 //   Company-owned        the whole floor, and the floor's outline lights
 // Held in the middle of the screen while you scroll: the model as a card on the left (it fades from one model to the
 // next), the floor on the right.
-// Desks light in a fixed scattered order with a small stagger, so it reads as a wave.
+// Desks light column by column, the same columns in every pod, with a small stagger, so it reads as a wave.
 
 const ease = [0.22, 1, 0.36, 1] as const
 const byName = (n: string) => models.find((m) => m.name === n)!
 export const ORDER = ['Employer of Record', 'Managed GCC', 'Hybrid', 'Build-Operate-Transfer', 'Company-owned'].map(byName)
 const N = ORDER.length, DESKS = 40
 const COUNT = { 1: 8, 2: 16, 3: 24, 5: 40 } as Record<number, number>
-// a fixed scattered lighting order (deterministic shuffle): every model settles into one stable pattern
-const shuffle = (seed: number) => { const a = [...Array(DESKS).keys()]; let s = seed; for (let i = a.length - 1; i > 0; i--) { s = (s * 9301 + 49297) % 233280; const j = Math.floor((s / 233280) * (i + 1)); [a[i], a[j]] = [a[j], a[i]] } return a }
-const rankOf = (order: number[]) => { const r = Array(DESKS).fill(0); order.forEach((d, i) => { r[d] = i }); return r }
-const RA = rankOf(shuffle(7))
+// lighting order: column by column, left to right, the same column in all four pods at once, so each model adds whole
+// columns (8 = one column per pod, 16 = two, 24 = three, 40 = the full floor) and the pattern grows the same way every time
+const RA = [...Array(DESKS).keys()].map((d) => { const pod = Math.floor(d / 10), j = d % 10; return (j % 5) * 8 + Math.floor(j / 5) * 4 + pod })
 
 // lit dot: the design's gradient (Figma 247:287); unlit: a faint glass ring
 const LIT = 'linear-gradient(135deg, #3b1f70 0%, #6d3fc0 70%, #a98ddd 100%)'

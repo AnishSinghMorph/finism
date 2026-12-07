@@ -24,6 +24,7 @@ const PlanYourGcc = lazy(() => import('./pages/PlanYourGcc'))
 const ReadinessCheck = lazy(() => import('./pages/ReadinessCheck'))
 const BusinessCase = lazy(() => import('./pages/BusinessCase'))
 const StrategySession = lazy(() => import('./pages/StrategySession'))
+const Contact = lazy(() => import('./pages/Contact'))
 
 // Built pages by path; everything else in `pages` still renders a stub.
 const built: Record<string, React.ComponentType> = {
@@ -40,6 +41,7 @@ const built: Record<string, React.ComponentType> = {
   '/plan-your-gcc/readiness-check': ReadinessCheck,
   '/plan-your-gcc/business-case': BusinessCase,
   '/plan-your-gcc/strategy-session': StrategySession,
+  '/contact': Contact,
 }
 
 // For now the site is the landing page only: links to other pages do nothing (the logo still returns home and the

@@ -1,6 +1,6 @@
 // Landing copy, taken from the Finism website wireframe & content walkthrough (the agreed site language). Layout comes from the Figma.
 export const diffs = [
-  { n: '01', t: 'Experienced practitioners', d: 'Led by a founder who has built and run these centres.', x: 456, y: 1453, tw: 195 },
+  { n: '01', t: 'Experienced practitioners', d: 'Led by seasoned practitioners with hands-on experience in building and running Global Capability Centres.', x: 456, y: 1453, tw: 195 },
   { n: '02', t: 'One integrated team', d: 'Setup, build and run under one delivery model.', x: 479, y: 1879, tw: 180 },
   { n: '03', t: 'Designed around you', d: 'Your operating objectives shape the centre.', x: 1138, y: 1928, tw: 210 },
   { n: '04', t: 'Clear accountability', d: 'One senior lead and defined milestones.', x: 1219, y: 1485, tw: 205 },
@@ -25,7 +25,7 @@ export const india = [
 
 // the capability deck (Figma "What makes Finism different")
 export const deck = [
-  { n: '01', t: 'Experienced practitioners', d: 'Led by a founder who has built and run these centres.' },
+  { n: '01', t: 'Experienced practitioners', d: 'Led by seasoned practitioners with hands-on experience in building and running Global Capability Centres.' },
   { n: '02', t: 'One integrated team', d: 'Setup, build and run under one delivery model.' },
   { n: '03', t: 'Clear accountability', d: 'One senior lead and defined milestones.' },
   { n: '04', t: 'Designed around you', d: 'Your operating objectives shape the centre.' },

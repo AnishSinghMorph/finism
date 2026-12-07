@@ -70,6 +70,10 @@ function StageCard({ i, on, seen, right = false, style, className = '' }: { i: n
             style={{ transitionDelay: on ? `${k * 45}ms` : '0ms' }}>{t}</li>
         ))}
       </ul>
+      {/* what the stage ends with */}
+      <p className={`relative mt-[1em] max-w-[30em] font-body leading-[1.35] transition-colors duration-700 ${on ? 'text-black' : 'text-white'}`} style={{ fontSize: 'var(--txt)' }}>
+        <span className={`mr-[.5em] font-semibold uppercase tracking-[0.08em] ${on ? 'text-[#6d3fc0]' : 'text-[#ffd166]'}`}>Outcome</span>{st.outcome}
+      </p>
       <Link to={st.to} className={`group relative mt-auto flex items-center pt-[.95em] gap-[.5em] font-body font-medium transition-colors duration-700 ${on ? 'text-black' : 'text-white'}`} style={{ fontSize: 'var(--lnk)' }}>
         {st.cta}
         <img alt="" src={on ? linkOnLight : linkOnDark} className="h-[1.72em] w-[1.72em] transition-transform duration-300 group-hover:rotate-45" />
