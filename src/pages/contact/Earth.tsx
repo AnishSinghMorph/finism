@@ -59,14 +59,15 @@ export default function Earth() {
       const g = ARC(f), p = proj(g)
       if (!p) return null
       const k = 1 + 0.07 * Math.sin(Math.PI * f)
-      // behind the globe? (projection points are not clipped): hidden unless lifted clear of the rim
+      // towards the rim it fades out, so the arc slips behind the globe instead of stopping dead (projected points
+      // are not clipped)
       const d = geoDistance(g, proj.invert!([cx, cy])!)
-      if (Math.cos(d) < 0 && k * Math.sin(d) < 1) return null
-      return [cx + (p[0] - cx) * k, cy + (p[1] - cy) * k] as [number, number]
+      const a = Math.min(1, Math.max(0, (k * Math.cos(d) - 0.02) / 0.3))
+      return a > 0 ? ([cx + (p[0] - cx) * k, cy + (p[1] - cy) * k, a] as [number, number, number]) : null
     }
     const draw = (now: number) => {
       const s = rich ? (now - start) / 1000 : 9
-      const rot: [number, number, number] = [-C[0] + (rich ? 34 * Math.tanh(2.4 * Math.sin(s * 0.5)) / Math.tanh(2.4) : 0), -C[1], gamma]
+      const rot: [number, number, number] = [-C[0] + (rich ? 30 * Math.tanh(2.4 * Math.sin(s * 0.5)) / Math.tanh(2.4) : 0), -C[1], gamma]
       proj.rotate(rot)
       ctx.clearRect(0, 0, W, H)
       // the sphere: deep purple, lit from the top
@@ -80,29 +81,31 @@ export default function Earth() {
       ctx.beginPath(); path(BORDERS); ctx.lineWidth = 0.5; ctx.strokeStyle = 'rgba(227,216,255,.28)'; ctx.stroke()
       // the arc: draws in, then stays
       const drawn = ease((s - 0.6) / 1.6)
-      ctx.beginPath()
-      let on = false
-      for (let i = 0; i <= 80 * drawn; i++) {
+      ctx.lineWidth = 2.5; ctx.lineCap = 'round'; ctx.strokeStyle = '#ffd166'; ctx.shadowColor = 'rgba(255,209,102,.7)'; ctx.shadowBlur = 10
+      let prev = lifted(0, rot)
+      for (let i = 1; i <= 80 * drawn; i++) {
         const p = lifted(i / 80, rot)
-        if (!p) { on = false; continue }
-        if (on) ctx.lineTo(p[0], p[1]); else { ctx.moveTo(p[0], p[1]); on = true }
+        if (p && prev) { ctx.globalAlpha = Math.min(p[2], prev[2]); ctx.beginPath(); ctx.moveTo(prev[0], prev[1]); ctx.lineTo(p[0], p[1]); ctx.stroke() }
+        prev = p
       }
-      ctx.lineWidth = 2.5; ctx.strokeStyle = '#ffd166'; ctx.shadowColor = 'rgba(255,209,102,.7)'; ctx.shadowBlur = 10; ctx.stroke(); ctx.shadowBlur = 0
+      ctx.globalAlpha = 1; ctx.shadowBlur = 0
       // a light running the arc, there and back
       if (rich && drawn >= 1) {
         const ph = ((s - 2.2) / 3.4) % 2, f = ph < 1 ? ph : 2 - ph
         const p = lifted(ease(f), rot)
-        if (p) { ctx.beginPath(); ctx.arc(p[0], p[1], 4.5, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.shadowColor = '#fff'; ctx.shadowBlur = 12; ctx.fill(); ctx.shadowBlur = 0 }
+        if (p) { ctx.globalAlpha = p[2]; ctx.beginPath(); ctx.arc(p[0], p[1], 4.5, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.shadowColor = '#fff'; ctx.shadowBlur = 12; ctx.fill(); ctx.shadowBlur = 0; ctx.globalAlpha = 1 }
       }
       // the cities
       proj.rotate(rot)
       for (const [c, label, d] of [[CHI, 'CHICAGO', 0], [BLR, 'BENGALURU', 1.3]] as const) {
-        const p = proj(c as [number, number]); if (!p || geoDistance(c as [number, number], proj.invert!([cx, cy])!) > Math.PI / 2) continue
+        const p = proj(c as [number, number]), vis = Math.min(1, Math.max(0, (Math.cos(geoDistance(c as [number, number], proj.invert!([cx, cy])!)) - 0.03) / 0.2)); if (!p || !vis) continue
+        ctx.globalAlpha = vis
         if (rich) { const q = ((s + d) % 2.6) / 2.6; ctx.beginPath(); ctx.arc(p[0], p[1], 6 + 20 * q, 0, Math.PI * 2); ctx.strokeStyle = `rgba(255,209,102,${0.9 * (1 - q)})`; ctx.lineWidth = 1.5; ctx.stroke() }
         ctx.beginPath(); ctx.arc(p[0], p[1], 5.5, 0, Math.PI * 2); ctx.fillStyle = '#ffd166'; ctx.fill()
         ctx.font = `500 ${Math.max(11, W * 0.0135)}px Inter, sans-serif`; ctx.fillStyle = '#e3d8ff'; ctx.textAlign = 'center'
         ctx.letterSpacing = '3px'
         ctx.fillText(label, p[0] + (label === "CHICAGO" ? 1 : -1) * W * 0.05, p[1] - Math.max(14, W * 0.016))
+        ctx.globalAlpha = 1
       }
     }
 
