@@ -68,16 +68,6 @@ export function OfficePlan({ draw, desks, lit, labels }: { draw: MotionValue<num
   )
 }
 
-// map icons in the globe's rings (globe-group.svg space): the US and India alternate so both show in the card crop
-const MAPS: [string, number, number][] = [[IMG.mapUs, 90.9, 52.3], [IMG.mapIn, 72.2, 186], [IMG.mapUs, 230.3, 118.6], [IMG.mapIn, 211.6, 252.3]]
-function GlobeMaps() {
-  return (
-    <svg viewBox="0 0 304 304" className="absolute inset-0 h-full w-full" aria-hidden>
-      {MAPS.map(([src, cx, cy]) => <g key={`${cx}`}><circle cx={cx} cy={cy} r={12.5} fill="#fff" fillOpacity={0.9} /><image href={src} x={cx - 10.5} y={cy - 10.5} width={21} height={21} /></g>)}
-    </svg>
-  )
-}
-
 // the third box's drawing, in the line style of the globe and the documents: a centre (a building with lit windows)
 // with its results climbing past it
 function RunningArt() {
@@ -134,7 +124,7 @@ export function JourneyScene({ P }: { P: MotionValue<number> }) {
         <motion.div className="absolute inset-0" style={{ borderRadius: u(21), background: 'rgba(109,63,192,.2)', boxShadow: s0.ring }} />
         <Link to={TO[0]} className="absolute inset-0 z-[3]" aria-label={journeyCopy[0].link} />
         <div className="absolute inset-0" style={{ transformOrigin: `${u(350)} ${u(117)}`, transform: `translate(${u(40)}, ${u(-62)}) scale(.72)` }}>
-          <R x={350} y={117} w={304} h={304}><img alt="" src={IMG.globeGroup} className="h-full w-full max-w-none" /><GlobeMaps /></R>
+          <R x={350} y={117} w={304} h={304}><img alt="" src={IMG.globeGroup} className="h-full w-full max-w-none" /></R>
           <R x={430} y={92.7} w={60.7} h={38.1} style={{ transform: 'rotate(-13.1deg)' }}><img alt="" src={IMG.globeVector} className="h-full w-full max-w-none" /></R>
         </div>
         <StageBody i={0} on={s0.v} ink="text-black" />

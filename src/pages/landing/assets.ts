@@ -28,8 +28,6 @@ import docOutline from '../../assets/landing/doc-outline.svg'
 import docLines from '../../assets/landing/doc-lines.svg'
 import globeVector from '../../assets/landing/globe-vector.svg'
 import globeGroup from '../../assets/landing/globe-group.svg'
-import mapUs from '../../assets/landing/map-us.svg'
-import mapIn from '../../assets/landing/map-in.svg'
 import divider from '../../assets/landing/divider.svg'
 import dotPurple from '../../assets/landing/dot-purple.svg'
 import dotWhite from '../../assets/landing/dot-white.svg'
@@ -39,5 +37,5 @@ import arrowDark from '../../assets/landing/arrow-up-right-dark.svg'
 export const A = {
   bandTalent, bandBusiness, bandControl, bandIntegration, bandSuccess, journeyPhoto, indiaPhoto, diffBg, logoNav, arrowInk,
   headline, chipDotA, chipDotB, circleCore, ringDashed, logoCore, deckGrip, ringDot, cursor, arrowCircle, arrowWhite, arrowCircleBig, arrowGlyphBig,
-  arrowRightWhite, arrowRightMuted, docOutline, docLines, globeVector, globeGroup, mapUs, mapIn, divider, dotPurple, dotWhite, logoBig, arrowDark,
+  arrowRightWhite, arrowRightMuted, docOutline, docLines, globeVector, globeGroup, divider, dotPurple, dotWhite, logoBig, arrowDark,
 }
