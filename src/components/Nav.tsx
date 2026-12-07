@@ -6,7 +6,7 @@ import logoNav from '../assets/landing/logo-nav.svg'
 import { cta, nav } from '../routes'
 
 // inner pages that open on the dark hero (see components/DarkHero)
-export const DARK_PAGES = ['/solutions/services', '/solutions/operating-models', '/solutions/who-we-help', '/insights', '/insights/faq', '/insights/research', '/plan-your-gcc', '/plan-your-gcc/readiness-check', '/plan-your-gcc/business-case', '/plan-your-gcc/strategy-session', '/why-finism', '/why-gcc/why-india']
+export const DARK_PAGES = ['/solutions/services', '/solutions/operating-models', '/solutions/who-we-help', '/insights', '/insights/faq', '/insights/research', '/plan-your-gcc', '/plan-your-gcc/readiness-check', '/plan-your-gcc/business-case', '/plan-your-gcc/strategy-session', '/why-finism', '/why-gcc/why-india', '/contact']
 
 export default function Nav() {
   const [scrolled, setScrolled] = useState(false)
