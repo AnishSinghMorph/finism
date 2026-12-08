@@ -26,7 +26,7 @@ export default function Contact() {
   }
   return (
     <>
-      <DarkBlock fade="0px" round={false}>
+      <DarkBlock fade="0px">
         <HeadHero art={{ node: <Earth />, className: 'w-[min(140vw,640px)] sm:w-[max(56vw,760px)]', ratio: 2.5, flush: true }}
           intro="Headquartered in Bengaluru. Serving clients globally." title={<>Talk to <Glow>Finism.</Glow></>} />
       </DarkBlock>

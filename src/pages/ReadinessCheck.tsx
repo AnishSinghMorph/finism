@@ -51,7 +51,7 @@ export default function ReadinessCheck() {
   return (
     <>
       {/* the Insights pages' purple opening; illustration to come (art={...}) */}
-      <DarkBlock fade="0px" round={false}>
+      <DarkBlock fade="0px">
         <HeadHero title={<>Find your <Glow>starting point.</Glow></>} intro="Three questions, about five minutes." />
       </DarkBlock>
       <div className="h-10 lg:h-14" />

@@ -23,7 +23,7 @@ type Layers = { top: string; base: string; cut: number }
 // every illustrated banner: one height on every page (shorter than the screen), and the picture fills the room under
 // the paragraph by HEIGHT (its width follows from its own proportions), with the same gap above and below it, so all
 // read the same size whatever their shape. (A very wide one stops at the banner's width.)
-export const BANNER_H = 'h-[clamp(480px,78svh,640px)] sm:h-[clamp(500px,min(38vw,70svh),840px)]'
+export const BANNER_H = 'h-[clamp(500px,79svh,660px)] sm:h-[clamp(520px,min(41vw,74svh),900px)]'
 export const ART_W = '' // kept so pages can still pass it; the size comes from the height now
 // art: any other illustration (its own layers and motion), with its wrapper's width classes and its width / height
 // ratio (of the part that must stay clear of the heading); no sparks. flush: it runs off the foot (no gap under it)

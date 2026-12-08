@@ -17,7 +17,7 @@ import { guides, popularQs } from '../content'
 export default function Insights() {
   return (
     <>
-      <DarkBlock fade="0px" round={false}>
+      <DarkBlock fade="0px">
         <HeadHero art={{ node: <HoloArt w={1622} h={881} shift={-9.2} beam={{ x: 59.1, y: 92, top: 38, width: 46 }}
             base={[{ src: bkGlow, className: rich ? 'book-glow' : '' }, { src: bkBook }]}
             floats={[{ src: bkVideo, origin: '42.3% 70.4%', delay: 0 }, { src: bkDoc, origin: '59.1% 60.8%', delay: -1.6 }, { src: bkChart, origin: '76.5% 68.2%', delay: -3.1 }]} />,

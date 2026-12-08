@@ -1,5 +1,5 @@
 import { useRef } from 'react'
-import { motion, useScroll, useTransform, type MotionValue } from 'motion/react'
+import { motion, useScroll, useTransform } from 'motion/react'
 import { DarkBlock } from '../components/DarkHero'
 import HeadHero, { ART_W, Glow } from '../components/HeadHero'
 import CtaBand from '../components/CtaBand'
@@ -11,42 +11,67 @@ import pic1 from '../assets/why/india-1.webp'
 import pic2 from '../assets/why/india-2.webp'
 import pic3 from '../assets/why/india-3.webp'
 
-const N = india.length
 const PICS = [pic1, pic2, pic3] // talent, ecosystem, policy
 
-// One reason, as a white card: the big number on the left; on the right the title, a picture and the line.
-// Cards stick one after another, each only a sliver lower than the last, so the next slides up and covers the one
-// before completely (just its top edge shows, as a stack). A covered card sinks back slightly as the next arrives.
-function Card({ n, t, d, progress }: { n: number; t: string; d: string; progress: MotionValue<number> }) {
-  const scale = useTransform(progress, [n / N, (n + 1) / N], [1, n === N - 1 ? 1 : 0.96])
+const W = 440 // the numeral's viewBox width
+const P = 220 // wavelength; sliding a wave by exactly P loops seamlessly
+const EMPTY = 318, FULL = 18 // water-line y: below the digits / above them (viewBox height 300)
+const wave = (amp: number, phase: number) => {
+  let d = `M ${-P * 2} 0`
+  for (let x = -P * 2; x <= W + P * 2; x += 10) d += ` L ${x} ${(amp * Math.sin(((x + phase) / P) * Math.PI * 2)).toFixed(2)}`
+  return `${d} L ${W + P * 2} 700 L ${-P * 2} 700 Z`
+}
+
+// A big numeral that fills with rippling purple water as its row scrolls into view (and drains on the way back): two
+// waves drifting opposite ways (CSS, the translate property) ride a water line set by the scroll (the transform).
+function WaterNumber({ n, row }: { n: number; row: React.RefObject<HTMLDivElement | null> }) {
+  const { scrollYProgress } = useScroll({ target: row, offset: ['start 60%', 'center 30%'] })
+  const y = useTransform(scrollYProgress, (t) => (rich ? EMPTY + (FULL - EMPTY) * t : FULL))
+  const id = `water-${n}`
   return (
-    <div className="sticky" style={{ top: `calc(96px + ${n} * 14px)` }}>
-      <motion.article style={rich ? { scale, transformOrigin: '50% 0%' } : undefined}
-        className="grid gap-6 rounded-[24px] border border-hairline bg-white px-7 py-9 shadow-[0_-18px_40px_-24px_rgba(36,22,64,.25)] md:grid-cols-2 md:px-[8%] md:py-[clamp(34px,3.4vw,56px)] lg:rounded-[32px]">
-        <p className="!font-sans leading-none text-black" style={{ fontSize: 'clamp(60px, 7.4vw, 124px)' }}>0{n + 1}</p>
-        <div>
-          <h2 className="!font-sans font-normal leading-[1.15] !tracking-normal text-deep" style={{ fontSize: 'clamp(28px, 2.7vw, 46px)' }}>{t}</h2>
-          <img src={PICS[n]} alt="" loading="lazy" decoding="async" className="mt-5 aspect-[470/264] w-full max-w-[470px] rounded-[16px] bg-[#46307f] object-cover" />
-          <p className="mt-5 max-w-[420px] font-body text-[16px] leading-snug text-black md:text-[17px]">{d}</p>
-        </div>
-      </motion.article>
+    <svg viewBox={`0 0 ${W} 300`} aria-hidden className="h-auto w-full overflow-visible">
+      <defs>
+        <linearGradient id={`${id}-g`} x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0" stopColor="#6D3FC0" />
+          <stop offset="1" stopColor="#3B1F70" />
+        </linearGradient>
+        <clipPath id={id}>
+          <motion.path className={rich ? 'wave-a' : ''} d={wave(9, 0)} style={{ y }} />
+          <motion.path className={rich ? 'wave-b' : ''} d={wave(6, 90)} style={{ y }} />
+        </clipPath>
+      </defs>
+      <text x={W} y="275" textAnchor="end" fontSize="330" fontWeight="500" className="font-sans" fill="#e3def2">0{n + 1}</text>
+      <text x={W} y="275" textAnchor="end" fontSize="330" fontWeight="500" className="font-sans" fill={`url(#${id}-g)`} clipPath={`url(#${id})`}>0{n + 1}</text>
+    </svg>
+  )
+}
+
+// One reason per row: its title, line and picture on the left, its numeral filling with water on the right
+function Row({ n, t, d }: { n: number; t: string; d: string }) {
+  const row = useRef<HTMLDivElement>(null)
+  return (
+    <div ref={row} className="grid items-center gap-8 border-t border-[#3b1f70]/25 py-12 first:border-t-0 md:grid-cols-[1fr_1fr] md:py-16 lg:py-20">
+      <div>
+        <h2 className="!font-sans font-normal leading-[1.15] !tracking-normal text-deep" style={{ fontSize: 'clamp(28px, 2.6vw, 44px)' }}>{t}</h2>
+        <p className="mt-4 max-w-[26em] font-body text-[16px] leading-snug text-black md:text-[17px]">{d}</p>
+        <img src={PICS[n]} alt="" loading="lazy" decoding="async" className="mt-6 aspect-[470/264] w-full max-w-[470px] rounded-[16px] bg-[#46307f] object-cover" />
+      </div>
+      <div aria-hidden className="w-40 justify-self-end md:w-[min(40vw,440px)]"><WaterNumber n={n} row={row} /></div>
     </div>
   )
 }
 
 export default function WhyIndia() {
-  const stack = useRef<HTMLDivElement>(null)
-  const { scrollYProgress } = useScroll({ target: stack, offset: ['start start', 'end end'] })
   return (
     <>
-      {/* the Insights pages' purple opening; the model: three glass cards floating over their platform */}
-      <DarkBlock fade="0px" round={false}>
+      {/* the purple opening shared with the other pages: the map of India */}
+      <DarkBlock fade="0px">
         <HeadHero title={<>Where the talent, the ecosystem<br className="hidden sm:block" /> and <Glow>the support</Glow> already are.</>} intro="Three reasons companies place their centres in India."
           art={{ node: <IndiaMap />, className: ART_W, ratio: 720 / 790 }} />
       </DarkBlock>
-      <section className="px-4 pt-14 sm:px-6 lg:pt-20">
-        <div ref={stack} className="mx-auto flex max-w-[1520px] flex-col gap-[30vh] pb-[10vh]">
-          {india.map(([t, d], n) => <Card key={t} n={n} t={t} d={d} progress={scrollYProgress} />)}
+      <section className="px-6 pt-10 lg:pt-14">
+        <div className="mx-auto max-w-6xl">
+          {india.map(([t, d], n) => <Row key={t} n={n} t={t} d={d} />)}
         </div>
       </section>
       <CtaBand title="Tell us where you are and we will plan your location." label="Book a Strategy Session" to="/plan-your-gcc/strategy-session" />

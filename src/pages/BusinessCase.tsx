@@ -6,7 +6,7 @@ export default function BusinessCase() {
   return (
     <>
       {/* the Insights pages' purple opening; illustration to come (art={...}) */}
-      <DarkBlock fade="0px" round={false}>
+      <DarkBlock fade="0px">
         <HeadHero title={<>Test whether the case<br className="hidden sm:block" />{' '}<Glow>justifies the investment.</Glow></>} intro="Free, built by a Finism practitioner. You receive an initial assessment of potential costs, staffing considerations and financial feasibility, based on the information provided and stated assumptions." />
       </DarkBlock>
       <div className="h-10 lg:h-14" />

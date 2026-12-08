@@ -51,10 +51,6 @@ html.lenis, html.lenis body { height: auto; }
 .pulse { animation: pulse-soft 7s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .pulse { animation: none; } }
 
-/* GCC Maturity: restless while setting up, then calm. --amp is driven by scroll. */
-@keyframes mat-drift { 0%, 100% { translate: 0 0 } 50% { translate: calc(var(--amp, 0) * 0.6px) calc(var(--amp, 0) * -0.5px) } }
-.mat-drift { animation: mat-drift 7s ease-in-out infinite; }
-@media (prefers-reduced-motion: reduce) { .mat-drift { animation: none; } }
 
 /* Landing page */
 .no-scrollbar { scrollbar-width: none; }
@@ -119,3 +115,8 @@ html.lenis, html.lenis body { height: auto; }
 @keyframes gj-draw { from { opacity: 1; clip-path: inset(-40% 100% -40% 0) } to { opacity: 1; clip-path: inset(-40% 0 -40% 0) } }
 @keyframes gj-spark { 0% { opacity: 0; clip-path: inset(-40% 100% -40% 0) } 15% { opacity: 1 } 55% { opacity: 1; clip-path: inset(-40% 0 -40% 70%) } 70%, 100% { opacity: 0; clip-path: inset(-40% 0 -40% 100%) } }
 @keyframes gj-rim { 0%, 100% { opacity: 1 } 50% { opacity: .6 } }
+/* Why India's water-filled numerals: two waves drift opposite ways */
+.wave-a { animation: wave-a 3.2s linear infinite; }
+.wave-b { animation: wave-b 4.6s linear infinite; }
+@keyframes wave-a { from { translate: 0 0 } to { translate: -220px 0 } }
+@keyframes wave-b { from { translate: 0 0 } to { translate: 220px 0 } }

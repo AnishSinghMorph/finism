@@ -24,7 +24,7 @@ const ART = [card1, card2, card3]
 export default function Research() {
   return (
     <>
-      <DarkBlock fade="0px" round={false}>
+      <DarkBlock fade="0px">
         <HeadHero art={{ node: <HoloArt w={1314} h={482} shift={2.9} beam={{ x: 47.1, y: 62, top: 14, width: 62 }} base={[{ src: room }]}
             floats={[{ src: pSearch, origin: '26.1% 31.8%', delay: 0 }, { src: pChart, origin: '47.6% 24.7%', delay: -1.8 }, { src: pCal, origin: '69% 31.7%', delay: -3.4 }]} />,
             className: ART_W, ratio: 1314 / 482 }} intro="What is new from Finism." title={<>Original research and<br className="hidden sm:block" />{' '}invite-only <Glow>roundtables.</Glow></>} />

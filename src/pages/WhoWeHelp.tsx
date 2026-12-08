@@ -11,7 +11,7 @@ export default function WhoWeHelp() {
   return (
     <>
       {/* the Insights pages' purple opening; the model is the landing page's scale field, playing on its own */}
-      <DarkBlock fade="0px" round={false}>
+      <DarkBlock fade="0px">
         <HeadHero title={<>Enterprise-grade delivery,<br className="hidden sm:block" /> <Glow>sized to your scale.</Glow></>}
           intro="For mid and small-scale companies, PE-backed portfolios and large enterprises. These groups overlap, so start from your situation."
           art={{ node: <Suspense fallback={null}><FieldArt /></Suspense>, className: 'w-[min(100vw,520px)] sm:w-[min(50vw,740px)]', ratio: 1.5 }} />

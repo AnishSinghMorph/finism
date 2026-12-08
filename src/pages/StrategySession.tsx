@@ -8,7 +8,7 @@ export default function StrategySession() {
   return (
     <>
       {/* the Insights pages' purple opening; illustration to come (art={...}) */}
-      <DarkBlock fade="0px" round={false}>
+      <DarkBlock fade="0px">
         <HeadHero title={<>Decide how to build, optimise<br className="hidden sm:block" />{' '}<Glow>or scale your centre.</Glow></>} intro="30 to 45 minutes with a senior Finism practitioner: a view on model, location, risks and your first 90 days." />
       </DarkBlock>
       <div className="h-10 lg:h-14" />

@@ -14,7 +14,7 @@ export default function Guide() {
   const g = guides[i], nxt = guides[(i + 1) % guides.length]
   return (
     <>
-      <DarkBlock fade="0px" round={false}>
+      <DarkBlock fade="0px">
         <HeadHero title={<>{g.title}<Glow>.</Glow></>} intro={g.intro} />
       </DarkBlock>
       <div className="h-10 lg:h-14" />

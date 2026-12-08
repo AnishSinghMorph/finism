@@ -163,7 +163,7 @@ export default function WhyFinism() {
     <>
       <div className="bg-[#f4f1fb]">
         {/* the Insights pages' purple opening; the model: the team on its platform, each figure floating on its own beat */}
-        <DarkBlock fade="0px" round={false}>
+        <DarkBlock fade="0px">
           <HeadHero title={<>Practitioners who have<br className="hidden sm:block" /> built and run <Glow>GCCs.</Glow></>} intro="Meet the senior team behind every build, and the method they bring to yours."
             art={{ node: <HoloArt w={1100} h={521} shift={4.4} base={[{ src: pBase }]} floats={[{ src: pLeft, origin: '25% 80%', delay: -1.4 }, { src: pRight, origin: '67% 80%', delay: -2.8 }, { src: pCentre, origin: '46% 80%', delay: 0 }]} />, className: ART_W, ratio: 1100 / 521 }} />
         </DarkBlock>

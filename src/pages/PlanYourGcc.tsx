@@ -18,7 +18,7 @@ export default function PlanYourGcc() {
   return (
     <>
       {/* the same purple opening as the other pages: the three starting points as glowing steps */}
-      <DarkBlock fade="0px" round={false}>
+      <DarkBlock fade="0px">
         <HeadHero title={<>Three ways to start.<br className="hidden sm:block" />{' '}<Glow>Each has one clear job.</Glow></>}
           intro="Choose by where you are. Each one tells you what we need, what you get and what happens next."
           art={{ node: <img src={steps} alt="" width={1400} height={340} decoding="async" className={`block h-auto w-full [mask-image:linear-gradient(180deg,#000_72%,transparent_100%),linear-gradient(90deg,transparent,#000_6%,#000_94%,transparent)] [mask-composite:intersect] ${rich ? 'head-float' : ''}`} />, className: ART_W, ratio: 1400 / 340 }} />
