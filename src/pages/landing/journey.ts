@@ -26,9 +26,10 @@ export const toP = (scrollY: number) => scrollY / view.u + view.vhd / 2
 // before the next arrives; everything after runs exactly as before, only later. effY maps the real scroll to the scroll
 // the story sees, rawY back. All sit inside holds (the page is still while they run).
 const JOURNEY_AT = 3700 + 620 + 560 // holdStart(2), written out: the journey hold, 1300 long
+export const LINE_AT = 1205 // P at which the closing line (design y ~1150-1260) is centred on screen
 export const FREEZES = [
-  { at: 1690, len: 260 }, // the hero's closing line, where card 01 will be
-  { at: 1900, len: 160 }, { at: 2020, len: 160 }, { at: 2140, len: 160 }, { at: 2240, len: 160 }, // each card of the deck, full
+  { at: LINE_AT, len: 420 }, // the closing line types itself out (Desktop.tsx); its progress is freezeT(sy, 0)
+  { at: 1600, len: 160 }, { at: 1840, len: 160 }, { at: 2080, len: 160 }, { at: 2240, len: 160 }, // each card of the deck, full
   { at: JOURNEY_AT + 0.2 * 1300, len: 260 }, { at: JOURNEY_AT + 0.53 * 1300, len: 260 }, { at: JOURNEY_AT + 0.86 * 1300, len: 260 }, // each journey stage
 ] as const
 export const FREEZE_TOTAL = FREEZES.reduce((a, f) => a + f.len, 0)
@@ -43,6 +44,13 @@ export function effY(sy: number) {
     acc += L
   }
   return sy - acc
+}
+// 0..1 through the k-th pause, from the real scroll
+export function freezeT(sy: number, k: number) {
+  if (!view.holds) return 1
+  let acc = 0
+  for (let i = 0; i < k; i++) acc += FREEZES[i].len * view.u
+  return Math.min(1, Math.max(0, (sy - fStart(FREEZES[k].at) - acc) / (FREEZES[k].len * view.u)))
 }
 export function rawY(e: number) {
   if (!view.holds) return e
@@ -144,10 +152,8 @@ export function orbs(P: number): OrbS[] {
 
 // ---- the capability deck: cards 02, 03, 04 rise from below, turn white and land on the stack, one after another ----
 // each card's bar fills with gold as you scroll; when it is full the next card rises onto the stack
-// the hero's closing line sits where card 01 will be and hands over to it across this stretch
-export const HANDOFF = [1690, 1760, 1830] as const // after the pause (FREEZE) the line leaves, then the card arrives
-export const DECK_FILL = [[1830, 1900], [1960, 2020], [2080, 2140], [2195, 2240]] as const
-const DECK_ARRIVE = [[1900, 1960], [2020, 2080], [2140, 2190]] as const
+export const DECK_FILL = [[1440, 1600], [1680, 1840], [1920, 2080], [2160, 2240]] as const
+const DECK_ARRIVE = [[1600, 1680], [1840, 1920], [2080, 2160]] as const
 export const deckD = (P: number) => DECK_ARRIVE.reduce((a, [s, e]) => a + sm(win(P, s, e)), 0)
 export const deckFill = (P: number, i: number) => sm(win(P, DECK_FILL[i][0], DECK_FILL[i][1]))
 export const deckC = (P: number) => win(P, 2250, 2380) // the deck is pulled into the core as it collapses

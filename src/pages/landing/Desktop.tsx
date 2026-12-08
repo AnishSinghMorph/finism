@@ -1,14 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { animate, motion, useMotionValue, useSpring, useTransform, type MotionValue } from 'motion/react'
+import { animate, motion, useMotionValue, useMotionValueEvent, useScroll, useSpring, useTransform, type MotionValue } from 'motion/react'
 import Magnetic from '../../components/Magnetic'
 import { rich } from '../../components/rich'
 import { loaded } from '../../components/shimmer'
 import { A as IMG } from './assets'
 import { A, u, fs, FIG_SHADOW, useUnit } from './u'
 import { deck, questions } from './copy'
-import { Deck, HOLD_TOTAL, CoreCircle, OrbBead, RowShift, Surface, useHeldLayer, useHero, useJ, useP, useScanState, useViewSync } from './Live'
-import { FREEZE_TOTAL, HANDOFF, HERO_L, PAGE_H, orbs, surface, view } from './journey'
+import { Deck, HOLD_TOTAL, CoreCircle, OrbBead, RowShift, Surface, useHeldLayer, useHero, useJ, useP, useScanState, useViewSync, viewVer } from './Live'
+import { FREEZE_TOTAL, HERO_L, PAGE_H, freezeT, orbs, surface, view } from './journey'
 import { FooterFx, IndiaScene, JourneyScene, WordmarkSheen } from './Scenes'
 import ScaleScene from './ScaleScene'
 
@@ -16,7 +16,10 @@ import ScaleScene from './ScaleScene'
 //   #orb-hero  the giant sphere (its lower arc glows in the hero)    #orb-core  the finism circle in "What makes Finism different"
 //   #dot-end   the dot of the big finism logo in the footer, where the orb finally docks
 
-const INTRO_Y = 1478 // the cards' intro: centred where card 01 will be (CORE), which takes over from it (HANDOFF)
+// the closing line, typed out while the page pauses on it (journey.ts FREEZES[0]), then a gold thread runs from it down
+// into the circle the orb lands in, and the section's heading slides out from where the line was
+const LINE = ['Building new or already running a centre,', 'we help it keep delivering.'] as const
+const LINE_N = LINE[0].length + LINE[1].length
 const U = (n: number) => `${n * view.u}px` // design units -> px, for values computed per frame
 const glass = 'backdrop-blur-[8.7px] bg-[rgba(109,63,192,.4)] border-[1.5px] border-solid border-white/[.38]'
 const chipShadow = '0 184px 52px rgba(0,0,0,0), 0 118px 47px rgba(0,0,0,.01), 0 66px 40px rgba(0,0,0,.05), 0 29px 29px rgba(0,0,0,.09), 0 7px 16px rgba(0,0,0,.1)'
@@ -39,6 +42,7 @@ function useNudge(cx: number, cy: number) {
   }, [cx, cy, nx, ny])
   return { x: sx, y: sy }
 }
+const CK = 1.25 // the tags, a quarter larger than the design
 function Chip({ cx, cy, w, rot, text, dot, depth, P, show, lift, i = 0 }: { cx: number; cy: number; w: number; rot: number; text: string; dot: string; depth: number; P: MotionValue<number>; show: MotionValue<number>; lift: MotionValue<string>; i?: number }) {
   // the problem tags drift away as the hero is left behind, and give very slightly when the orb lands or rolls near them
   const bump = (p: number) => {
@@ -61,7 +65,7 @@ function Chip({ cx, cy, w, rot, text, dot, depth, P, show, lift, i = 0 }: { cx: 
   useEffect(() => { if (rich) { const c = animate(enter, 1, { delay: 0.6 + i * 0.12, duration: 1.1, ease: [0.22, 1, 0.36, 1] }); return () => c.stop() } }, [enter, i])
   const glassOp = useTransform([o, enter, show] as MotionValue<number>[], ([a, b, c]: number[]) => a * b * c)
   return (
-    <A x={cx - w / 2} y={cy - 27.5} w={w} h={55} style={nudge}>
+    <A x={cx - (w * CK) / 2} y={cy - 27.5 * CK} w={w * CK} h={55 * CK} style={nudge}>
       {/* entrance (once) and float (forever) are separate layers: a looping keyframe list that starts at the entrance
           offset would snap back to it every cycle (the old jerk). The float starts and ends at 0, so it loops seamlessly. */}
       <motion.div className="h-full w-full" initial={rich ? { scale: 0.94, y: 14 } : false} animate={rich ? { scale: 1, y: 0 } : undefined}
@@ -70,9 +74,9 @@ function Chip({ cx, cy, w, rot, text, dot, depth, P, show, lift, i = 0 }: { cx: 
         animate={rich ? { y: [0, -10, 0], x: [0, i % 2 ? 5 : -5, 0] } : undefined}
         transition={{ y: { duration: 5.2 + i * 0.7, repeat: Infinity, ease: 'easeInOut', delay: 1.7 + i * 0.12 }, x: { duration: 5.6 + i * 0.5, repeat: Infinity, ease: 'easeInOut', delay: 1.7 + i * 0.3 } }}>
       <motion.div className="flex h-full w-full items-center justify-center" style={{ y: lift }}>
-      <motion.div style={{ x, y, opacity: glassOp, rotate: rot, boxShadow: chipShadow, borderRadius: u(34.5), paddingLeft: u(26), paddingRight: u(26), gap: u(12) }} className={`${glass} inline-flex h-full shrink-0 items-center`}>
-        <img alt="" src={dot} style={{ width: u(9), height: u(9) }} />
-        <span className="whitespace-nowrap font-body font-normal text-white" style={{ fontSize: fs(20) }}>{text}</span>
+      <motion.div style={{ x, y, opacity: glassOp, rotate: rot, boxShadow: chipShadow, borderRadius: u(34.5 * CK), paddingLeft: u(26 * CK), paddingRight: u(26 * CK), gap: u(12 * CK) }} className={`${glass} inline-flex h-full shrink-0 items-center`}>
+        <img alt="" src={dot} style={{ width: u(9 * CK), height: u(9 * CK) }} />
+        <span className="whitespace-nowrap font-body font-normal text-white" style={{ fontSize: fs(20 * CK) }}>{text}</span>
       </motion.div>
       </motion.div>
       </motion.div>
@@ -145,24 +149,35 @@ export default function Desktop() {
   // each step has the stage to itself: one leaves before the next arrives.
   //   1. the promise: the headline and its paragraph (on load; the two buttons come with the closing line, step 3)
   //   2. the problem: they lift away; "The challenges we solve" and the four tags rise in and hold, then the page moves on
-  //   3. the answer: the closing line and the two buttons are the intro to "What makes Finism different", sitting above
-  //      its cards and giving way to them as the deck arrives
+  //   3. the answer: below, as the page moves on, the closing line types itself out, a gold thread runs from it into
+  //      the circle, and "What makes Finism different?" slides out of its centre
   const H = useHero()
   const ph = (a: number, b: number) => (t: number) => { const x = Math.min(1, Math.max(0, (t - a) / (b - a))); return x * x * (3 - 2 * x) }
   const R = (f: (t: number) => number) => useTransform(H, (t) => (rich ? f(t) : 0)) // eslint-disable-line react-hooks/rules-of-hooks
-  const e1 = R(ph(0.05, 0.25)), in2 = R(ph(0.28, 0.52))
+  const e1 = R(ph(0.05, 0.25))
   const heroOp = useTransform(e1, (t) => 1 - t), heroY = useTransform(e1, (t) => U(-70 * t)), heroScale = useTransform(e1, (t) => 1 - 0.05 * t)
-  const tagsOn = useTransform(in2, (a) => (rich ? a : 1))
+  const heroPe = useTransform(heroOp, (o) => (o > 0.2 ? 'auto' : 'none'))
+  // step 2's heading takes the hero headline's place, then the four tags come in one by one (left to right)
+  const chIn = R(ph(0.26, 0.4))
+  const tag = (k: number) => useTransform(H, (t) => (rich ? ph(0.38 + 0.07 * k, 0.48 + 0.07 * k)(t) : 1)) // eslint-disable-line react-hooks/rules-of-hooks
+  const tagOn = [tag(0), tag(3), tag(2), tag(1)] // by chip: Fragmented, Unclear, Difficulty, Not delivering
+  const tagUp = tagOn.map((v) => useTransform(v, (a) => U(rich ? 46 * (1 - a) : 0))) // eslint-disable-line react-hooks/rules-of-hooks
   // the label leaves with its tags once the page moves on (they ride the sinking bowl; it would otherwise slide off alone)
   const labelOut = useJ(P, (p) => 1 - Math.min(1, Math.max(0, (p - view.vhd / 2 - 40) / 160)), 1)
-  const labelOp = useTransform([tagsOn, labelOut] as MotionValue<number>[], ([a, b]: number[]) => a * b)
-  const tagsLift = useTransform(in2, (a) => U(rich ? 50 * (1 - a) : 0))
-  // the intro to the cards: shrinks away as card 01 appears in its place
-  const introOut = useJ(P, (p) => ph(HANDOFF[0], HANDOFF[1])(p), 0)
-  const introOp = useTransform(introOut, (t) => 1 - t), introScale = useTransform(introOut, (t) => 1 - 0.1 * t)
-  const introPe = useTransform(introOp, (o) => (o > 0.2 ? 'auto' : 'none'))
-  // the section's heading arrives with card 01, after the intro has gone
-  const headIn = useJ(P, (p) => ph(HANDOFF[1], HANDOFF[2])(p), 1), headY = useTransform(headIn, (t) => U(24 * (1 - t)))
+  const labelOp = useTransform([chIn, labelOut] as MotionValue<number>[], ([a, b]: number[]) => (rich ? a * b : 1))
+  const chY = useTransform(chIn, (a) => U(rich ? 40 * (1 - a) : 0))
+  // the closing line: typed by the scroll through its pause (scrolling back un-types it), its gold rule draws once it
+  // is complete, a thread runs down into the circle, then the line lifts away as the heading slides out of its centre
+  const { scrollY } = useScroll()
+  const typeT = useTransform([scrollY, viewVer] as MotionValue<number>[], ([y]: number[]) => (rich ? freezeT(y, 0) : 1))
+  const [typed, setTyped] = useState(rich ? 0 : LINE_N)
+  useMotionValueEvent(typeT, 'change', (t) => { const n = Math.round(LINE_N * Math.min(1, t / 0.7)); setTyped((x) => (x === n ? x : n)) })
+  const ruleOn = useTransform(typeT, (t) => (rich ? ph(0.72, 0.9)(t) : 1))
+  const thread = useJ(P, (p) => ph(1212, 1330)(p), 1)
+  const lineOut = useJ(P, (p) => ph(1300, 1400)(p), 0)
+  const lineOp = useTransform(lineOut, (t) => 1 - t), lineLift = useTransform(lineOut, (t) => U(-40 * t))
+  const headIn = useJ(P, (p) => ph(1330, 1450)(p), 1)
+  const headL = useTransform(headIn, (t) => U(520 * (1 - t))), headR = useTransform(headIn, (t) => U(-520 * (1 - t)))
 
   return (
     <div className="w-full overflow-x-clip bg-pale">
@@ -179,7 +194,7 @@ export default function Desktop() {
 
       {/* ---------- hero ---------- */}
       {heroGo && (<>
-      <motion.div className="absolute inset-0" style={{ opacity: heroOp, y: heroY, scale: heroScale, transformOrigin: `${u(960)} ${u(300)}` }}>
+      <motion.div className="absolute inset-0" style={{ opacity: heroOp, y: heroY, scale: heroScale, transformOrigin: `${u(960)} ${u(300)}`, pointerEvents: heroPe }}>
       <A x={260} y={222} w={1400} reveal delay={0.08} className="text-center">
         <h1 className="!font-sans font-bold !tracking-[-0.015em]" style={{ fontSize: fs(66, 38), lineHeight: 1.1 }}>
           <span className="block bg-clip-text !text-transparent" style={{ backgroundImage: 'linear-gradient(90deg, #d9cdf3 0%, #ffffff 50%, #ece6fa 100%)' }}>Build your Global Capability Centre,</span>
@@ -189,39 +204,62 @@ export default function Desktop() {
       <A x={420} y={404} w={1080} className="text-center font-body font-normal text-white/90" style={{ fontSize: fs(21), lineHeight: 1.45 }} reveal delay={0.25}>
         A launch is a milestone. A centre that keeps delivering business value is the outcome. Finism designs it around your operating objectives and stays accountable from first decision to scale.
       </A>
-      </motion.div>
-      <Chip P={P} cx={336.07} cy={694.68} w={268} rot={-5.7} text="Fragmented delivery" show={tagsOn} lift={tagsLift} dot={IMG.chipDotA} depth={90} i={0} />
-      <Chip P={P} cx={1632.5} cy={674.5} w={279} rot={-1.05} text="Unclear accountability" show={tagsOn} lift={tagsLift} dot={IMG.chipDotB} depth={70} i={1} />
-      <Chip P={P} cx={1326.5} cy={827.5} w={227} rot={7.07} text="Difficulty scaling" show={tagsOn} lift={tagsLift} dot={IMG.chipDotB} depth={110} i={2} />
-      <Chip P={P} cx={594} cy={827.5} w={392} rot={-7.07} text="Not delivering what was planned" show={tagsOn} lift={tagsLift} dot={IMG.chipDotA} depth={100} i={3} />
-      <A x={0} y={rich ? 390 : 630} w={1920}>
-        <motion.div className="flex items-center justify-center font-body font-medium uppercase text-[#cdb8ff]" style={{ opacity: labelOp, y: tagsLift, willChange: 'transform, opacity', fontSize: fs(26, 15), letterSpacing: '0.18em', gap: u(22) }}>
-          <span className="h-px bg-[#cdb8ff]/55" style={{ width: u(70) }} />The challenges we solve<span className="h-px bg-[#cdb8ff]/55" style={{ width: u(70) }} />
-        </motion.div>
-      </A>
-      </>)}
-
-      {/* ---------- what makes Finism different: its intro, then the cards ---------- */}
-      <motion.div className="absolute inset-0" style={{ opacity: introOp, scale: introScale, transformOrigin: `${u(960)} ${u(1572)}`, pointerEvents: introPe, zIndex: 3 }}>
-      <A x={480} y={INTRO_Y} w={960} reveal>
-        <div className="relative text-center font-sans font-medium" style={{ fontSize: fs(36, 22), lineHeight: 1.25 }}>
-          <span className="block bg-clip-text !text-transparent" style={{ backgroundImage: 'linear-gradient(90deg, #ffffff 0%, #ece6fa 45%, #cdb8ff 100%)' }}>Building new or already running a centre,<br />we help it keep delivering.</span>
-          <span aria-hidden className="absolute left-1/2 block h-[2px] w-[26%] -translate-x-1/2 rounded-full bg-gradient-to-r from-transparent via-[#ffd166] to-transparent" style={{ bottom: '-0.7em' }} />
-        </div>
-      </A>
-      <A x={0} y={INTRO_Y + 150} w={1920} h={53} reveal delay={0.15}>
+      <A x={0} y={536} w={1920} h={53} reveal delay={0.35}>
         <div className="flex h-full items-center justify-center" style={{ gap: u(16) }}>
           <PillBtn to="/plan-your-gcc/readiness-check" label="Plan a new GCC" fill="bg-white" labelColor="#3b1f70" arrow={IMG.arrowInk} />
           <PillBtn to="/plan-your-gcc/strategy-session" label="Optimise an existing centre" fill="border border-solid border-white/45 bg-white/[.08]" labelColor="#fff" arrow={IMG.arrowWhite} />
         </div>
       </A>
       </motion.div>
-      <motion.div className="pointer-events-none absolute inset-0" style={{ opacity: headIn, y: headY }}>
-      <A x={182} y={1542} w={276}><h2 className="whitespace-nowrap !font-sans font-medium !tracking-normal !text-white" style={{ fontSize: fs(48, 30), lineHeight: 1.264 }}>What makes</h2></A>
-      <A x={1423} y={1542} w={350}><p className="whitespace-nowrap font-sans font-medium !text-white" style={{ fontSize: fs(48, 30), lineHeight: 1.264 }}>Finism different?</p></A>
+      <Chip P={P} cx={336.07} cy={694.68} w={268} rot={-5.7} text="Fragmented delivery" show={tagOn[0]} lift={tagUp[0]} dot={IMG.chipDotA} depth={90} i={0} />
+      <Chip P={P} cx={1632.5} cy={674.5} w={279} rot={-1.05} text="Unclear accountability" show={tagOn[1]} lift={tagUp[1]} dot={IMG.chipDotB} depth={70} i={1} />
+      <Chip P={P} cx={1326.5} cy={827.5} w={227} rot={7.07} text="Difficulty scaling" show={tagOn[2]} lift={tagUp[2]} dot={IMG.chipDotB} depth={110} i={2} />
+      <Chip P={P} cx={594} cy={827.5} w={392} rot={-7.07} text="Not delivering what was planned" show={tagOn[3]} lift={tagUp[3]} dot={IMG.chipDotA} depth={100} i={3} />
+      {rich ? (
+        // a headline in its own right, where the hero's stood
+        <A x={260} y={262} w={1400} className="text-center">
+          <motion.h2 className="!font-sans font-bold !tracking-[-0.015em]" style={{ opacity: labelOp, y: chY, willChange: 'transform, opacity', fontSize: fs(66, 38), lineHeight: 1.1 }}>
+            <span className="bg-clip-text !text-transparent" style={{ backgroundImage: 'linear-gradient(90deg, #d9cdf3 0%, #ffffff 50%, #ece6fa 100%)' }}>The challenges </span>
+            <span className="bg-clip-text !text-transparent" style={{ backgroundImage: 'linear-gradient(90deg, #b7a2e0 0%, #d6caf1 60%, #c4b2ea 100%)' }}>we solve.</span>
+          </motion.h2>
+        </A>
+      ) : (
+        <A x={0} y={630} w={1920}>
+          <div className="flex items-center justify-center font-body font-medium uppercase text-[#cdb8ff]" style={{ fontSize: fs(26, 15), letterSpacing: '0.18em', gap: u(22) }}>
+            <span className="h-px bg-[#cdb8ff]/55" style={{ width: u(70) }} />The challenges we solve<span className="h-px bg-[#cdb8ff]/55" style={{ width: u(70) }} />
+          </div>
+        </A>
+      )}
+      </>)}
+
+      {/* ---------- the closing line, typed; its thread into the circle ---------- */}
+      <motion.div className="pointer-events-none absolute inset-0" style={{ opacity: lineOp, y: lineLift, zIndex: 3 }}>
+      <A x={260} y={1150} w={1400}>
+        <p aria-label={`${LINE[0]} ${LINE[1]}`} className="relative text-center font-sans font-medium" style={{ fontSize: fs(36, 22), lineHeight: 1.25 }}>
+          {LINE.map((l, k) => {
+            const start = k ? LINE[0].length : 0, n = Math.max(0, Math.min(l.length, typed - start)), here = typed >= start && (k === 1 || typed < LINE[0].length + 1)
+            return (
+              <span key={k} aria-hidden className="block">
+                <span className="text-[#f3eeff]">{l.slice(0, n)}</span>
+                {rich && here && typed < LINE_N + 1 && <span className="caret ml-[.04em] inline-block w-[.07em] translate-y-[.12em] bg-[#ffd166]" style={{ height: '1em' }} />}
+                <span className="text-transparent">{l.slice(n)}</span>
+              </span>
+            )
+          })}
+          <motion.span aria-hidden className="absolute left-1/2 block h-[2px] w-[26%] origin-center rounded-full bg-gradient-to-r from-transparent via-[#ffd166] to-transparent" style={{ bottom: '-0.7em', x: '-50%', scaleX: ruleOn, opacity: ruleOn }} />
+        </p>
+      </A>
+      </motion.div>
+      <A x={959} y={1272} w={2} h={113} z={false} className="pointer-events-none">
+        <motion.span aria-hidden className="block h-full w-full origin-top bg-gradient-to-b from-[#ffd166] to-[#ffd166]/0" style={{ scaleY: thread, opacity: lineOp }} />
+      </A>
+      {/* the section's heading: its two halves slide out from where the line was */}
+      <motion.div className="pointer-events-none absolute inset-0" style={{ opacity: headIn }}>
+      <A x={182} y={1542} w={276}><motion.h2 className="whitespace-nowrap !font-sans font-medium !tracking-normal !text-white" style={{ x: headL, fontSize: fs(48, 30), lineHeight: 1.264 }}>What makes</motion.h2></A>
+      <A x={1423} y={1542} w={350}><motion.p className="whitespace-nowrap font-sans font-medium !text-white" style={{ x: headR, fontSize: fs(48, 30), lineHeight: 1.264 }}>Finism different?</motion.p></A>
       </motion.div>
       <CoreCircle P={P} />
-      <Deck P={P} items={deck} handoff />
+      <Deck P={P} items={deck} />
 
       {/* ---------- why companies build a GCC ---------- */}
       <A x={622} y={2289} w={676} reveal className="text-center">

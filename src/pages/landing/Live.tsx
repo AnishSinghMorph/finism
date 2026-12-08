@@ -5,7 +5,7 @@ import { rich } from '../../components/rich'
 import { jumpTo } from '../../components/useSmoothScroll'
 import { A as IMG } from './assets'
 import { A, R, u, fs, FIG_SHADOW } from './u'
-import { HANDOFF, deckC, deckD, deckFill, CORE, CARD_P, CARD_ORDER, CORE_OUT, LAND, MARK, SCANNER_FADE, SCAN, jPhoto, jState, orbs, qLayout, scanA, sm, surface, view, win, holdPx, heroLen, HOLD_TOTAL, effY, rawY } from './journey'
+import { deckC, deckD, deckFill, CORE, CARD_P, CARD_ORDER, CORE_OUT, LAND, MARK, SCANNER_FADE, SCAN, jPhoto, jState, orbs, qLayout, scanA, sm, surface, view, win, holdPx, heroLen, HOLD_TOTAL, effY, rawY } from './journey'
 
 // DOM that moves with the orb journey. Everything is a pure function of P (journey.ts); nothing here re-renders on scroll.
 // With reduced motion (`rich` false) the functions are not evaluated and the static design shows.
@@ -300,7 +300,7 @@ function DeckFace({ item, white, fill }: { item: DeckItem; white: boolean; fill:
     </>
   )
 }
-function DeckCard({ item, i, d, c, P, handoff }: { item: DeckItem; i: number; d: MotionValue<number>; c: MotionValue<number>; P: MotionValue<number>; handoff: boolean }) {
+function DeckCard({ item, i, d, c, P }: { item: DeckItem; i: number; d: MotionValue<number>; c: MotionValue<number>; P: MotionValue<number> }) {
   const fill = useJ(P, (p) => deckFill(p, i), 0)
   // j > 0: still in the queue below the stack (j = 1 is the next one up); j <= 0: on the stack, -j cards deep
   const j = useTransform(d, (v) => i - v)
@@ -313,8 +313,7 @@ function DeckCard({ item, i, d, c, P, handoff }: { item: DeckItem; i: number; d:
     return STACK_ROT[i]
   })
   const scale = useTransform([j, c], ([v, k]: number[]) => (v > 0 ? 1 + 0.04 * Math.sin(Math.PI * Math.min(1, v)) : 1 - 0.035 * Math.min(3, -v)) * (1 - 0.75 * k))
-  const hand = useJ(P, (p) => (handoff ? win(p, HANDOFF[1], HANDOFF[2]) : 1), 1) // the deck (card 01 and the queue under it) takes over from the hero's closing line
-  const opacity = useTransform([j, c, hand], ([v, k, h]: number[]) => (v > 1 ? Math.max(0, 2 - v) : 1) * (1 - k) * h)
+  const opacity = useTransform([j, c], ([v, k]: number[]) => (v > 1 ? Math.max(0, 2 - v) : 1) * (1 - k))
   return (
     <motion.div className="absolute z-[45]" style={{ left: px(CORE.x - DECK_CARD.w / 2), top: px(CORE.y - DECK_CARD.h / 2), width: px(DECK_CARD.w), height: px(DECK_CARD.h), zIndex: 45 + i, y, rotate, scale, opacity, willChange: 'transform' }}>
       <motion.div className="absolute inset-0 border border-solid border-[rgba(255,255,255,0.1)] bg-[rgba(255,255,255,0.05)] backdrop-blur-[2.4px]" style={{ borderRadius: px(20), visibility: darkVis }}>
@@ -326,7 +325,7 @@ function DeckCard({ item, i, d, c, P, handoff }: { item: DeckItem; i: number; d:
     </motion.div>
   )
 }
-export function Deck({ P, items, handoff = false }: { P: MotionValue<number>; items: DeckItem[]; handoff?: boolean }) {
+export function Deck({ P, items }: { P: MotionValue<number>; items: DeckItem[] }) {
   const d = useJ(P, deckD, 3), c = useJ(P, deckC, 0)
-  return <>{items.map((it, i) => <DeckCard key={it.n} item={it} i={i} d={d} c={c} P={P} handoff={handoff} />)}</>
+  return <>{items.map((it, i) => <DeckCard key={it.n} item={it} i={i} d={d} c={c} P={P} />)}</>
 }

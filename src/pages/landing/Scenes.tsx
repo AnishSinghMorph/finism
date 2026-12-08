@@ -25,16 +25,6 @@ const U = (n: number) => `${n * view.u}px` // design units -> px, for values com
 // panels open upward on their own clock (clip-path, 120 ms stagger) with their words following. Then, while the section
 // holds, scroll walks a quiet spotlight Exploring -> Setting up -> Already running: the active stage lifts with a soft
 // ring, its call to action underlines itself and its arrow steps forward. The photograph only breathes (slow drift).
-function StageLink({ on, text, arrow, color, gap }: { on: MotionValue<number>; text: string; arrow: string; color: string; gap: number }) {
-  const line = useTransform(on, (t) => `${t * 100}%`)
-  const ax = useTransform(on, (t) => U(8 * t))
-  return (
-    <span className={`relative inline-flex items-center whitespace-nowrap font-sans font-medium ${color}`} style={{ fontSize: fs(20), gap: u(gap) }}>
-      <span className="relative">{text}<motion.span aria-hidden className="absolute left-0 bg-current" style={{ bottom: u(-4), height: u(1.5), width: line }} /></span>
-      <motion.img alt="" src={arrow} style={{ width: u(24), height: u(24), x: ax }} />
-    </span>
-  )
-}
 
 export const CH_IMG = [
   'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1800&q=70', // an open, empty floor
@@ -69,13 +59,12 @@ export function OfficePlan({ draw, desks, lit, labels }: { draw: MotionValue<num
 }
 
 
-// a stage box's words: title, line, next step (the step underlines itself while the stage is open)
-function StageBody({ i, on, ink, dark = false }: { i: number; on: MotionValue<number>; ink: string; dark?: boolean }) {
+// a stage box's words: its title and line (its next step sits on the photograph)
+function StageBody({ i, ink }: { i: number; ink: string }) {
   return (
     <Follow i={i}>
       <R x={40} y={30} w={440} className={`font-sans font-medium ${ink}`} style={{ fontSize: fs(30, 22), lineHeight: 1.1 }}>{journeyCopy[i].t}</R>
       <R x={40} y={78} w={300} className={`font-sans font-medium ${ink}`} style={{ fontSize: fs(17), lineHeight: 1.3 }}>{journeyCopy[i].d}</R>
-      <R x={40} y={136}><StageLink on={on} text={journeyCopy[i].link} arrow={dark ? IMG.arrowRightWhite : IMG.arrowRightMuted} color={dark ? 'text-white/85' : 'text-muted'} gap={15} /></R>
     </Follow>
   )
 }
@@ -92,9 +81,6 @@ export function JourneyScene({ P }: { P: MotionValue<number> }) {
   // all under the same drawn floor plan
   const s0 = useSpot(P, T, -0.3, 0.34), s1 = useSpot(P, T, 0.32, 0.66), s2 = useSpot(P, T, 0.64, 1.3)
   const pic1 = useJ(P, (p) => win(T(p), 0.27, 0.4), 0), pic2 = useJ(P, (p) => win(T(p), 0.6, 0.73), 1)
-  // the plan over all three: rooms first, desks with the build, desks lit once the centre runs
-  const planDraw = useJ(P, (p) => cl((T(p) + 0.3) / 0.45), 1), planDesks = useJ(P, (p) => win(T(p), 0.3, 0.45), 1), planLit = useJ(P, (p) => win(T(p), 0.62, 0.78), 1)
-  const planLabels = useTransform(planDraw, (t) => Math.max(0, (t - 0.7) / 0.3))
   const drift = useJ(P, (p) => cl((T(p) + 0.6) / 2.2), 0.5)
   const phY = useTransform(drift, (d) => U(lerp(16, -16, d)))
   const stageOn = [s0.v, s1.v, s2.v]
@@ -115,19 +101,19 @@ export function JourneyScene({ P }: { P: MotionValue<number> }) {
         <motion.div className="absolute inset-0" style={{ borderRadius: u(21), background: 'rgba(109,63,192,.2)', boxShadow: s0.ring }} />
         <Link to={TO[0]} className="absolute inset-0 z-[3]" aria-label={journeyCopy[0].link} />
         <StageArt src={IMG.stageExploring} w={148} h={193} />
-        <StageBody i={0} on={s0.v} ink="text-black" />
+        <StageBody i={0} ink="text-black" />
       </Open>
       <Open x={200} y={3687} w={491} h={204} i={1} style={{ y: s1.y, opacity: cardOp(s1.v), filter: cardSat(s1.v) }} className="group overflow-hidden">
         <motion.div className="absolute inset-0" style={{ borderRadius: u(21), background: 'rgba(255,209,102,.2)', boxShadow: s1.ring }} />
         <Link to={TO[1]} className="absolute inset-0 z-[3]" aria-label={journeyCopy[1].link} />
         <StageArt src={IMG.stageSettingUp} w={140} h={229} />
-        <StageBody i={1} on={s1.v} ink="text-deep" />
+        <StageBody i={1} ink="text-deep" />
       </Open>
       <Open x={200} y={3903} w={491} h={204} i={2} style={{ y: s2.y, opacity: cardOp(s2.v), filter: cardSat(s2.v) }} className="group overflow-hidden">
         <motion.div className="absolute inset-0" style={{ borderRadius: u(21), background: '#726887', boxShadow: s2.ring }} />
         <Link to={TO[2]} className="absolute inset-0 z-[3]" aria-label={journeyCopy[2].link} />
         <StageArt src={IMG.stageRunning} w={146} h={188} />
-        <StageBody i={2} on={s2.v} ink="text-white" dark />
+        <StageBody i={2} ink="text-white" />
       </Open>
 
       {/* the centre itself: idea -> build -> running */}
@@ -137,9 +123,18 @@ export function JourneyScene({ P }: { P: MotionValue<number> }) {
         <motion.img alt="" src={CH_IMG[0]} loading="lazy" decoding="async" onLoad={loaded} className="shimmer-dark absolute inset-0 h-full w-full max-w-none object-cover" style={{ y: phY, scale: 1.08, willChange: 'transform' }} />
         <motion.img alt="" src={CH_IMG[1]} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full max-w-none object-cover" style={{ y: phY, scale: 1.08, opacity: pic1 }} />
         <motion.img alt="An office team area" src={IMG.journeyPhoto} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full max-w-none object-cover" style={{ y: phY, scale: 1.08, opacity: pic2 }} />
-        <div aria-hidden className="absolute inset-0" style={{ background: 'linear-gradient(rgba(59,31,112,.42), rgba(36,22,64,.48))' }}>
-          <div className="absolute inset-0" style={{ backgroundImage: 'linear-gradient(rgba(205,184,255,.16) 1px, transparent 1px), linear-gradient(90deg, rgba(205,184,255,.16) 1px, transparent 1px)', backgroundSize: `${48 * view.u}px ${48 * view.u}px` }} />
-          <OfficePlan draw={planDraw} desks={planDesks} lit={planLit} labels={planLabels} />
+        {/* a soft shade at the top and foot, so the label and the button read on any photograph */}
+        <div aria-hidden className="absolute inset-0" style={{ background: 'linear-gradient(180deg, rgba(20,12,36,.45) 0%, rgba(20,12,36,0) 26%, rgba(20,12,36,0) 45%, rgba(20,12,36,.88) 100%)' }} />
+        {/* the open stage at the foot of its photograph: what it is for, and its next step as a gold link */}
+        <div className="absolute z-[11]" style={{ left: u(40), bottom: u(36), width: u(560) }}>
+          {STAGE.map((t, i) => (
+            <motion.div key={t} className={i ? 'absolute bottom-0 left-0 w-full' : 'relative'} style={{ opacity: prog(i), y: useTransform(stageOn[i], (v) => U((1 - v) * 12)), pointerEvents: st === i ? 'auto' : 'none' }}>
+              <p className="font-sans font-normal text-white" style={{ fontSize: fs(30, 18), lineHeight: 1.35 }}>{journeyCopy[i].d}</p>
+              <Link to={TO[i]} tabIndex={st === i ? 0 : -1} className="group/l inline-flex items-center whitespace-nowrap font-sans font-normal text-[#ffd166]" style={{ marginTop: u(18), gap: u(12), fontSize: fs(21, 13) }}>
+                {journeyCopy[i].link}<span aria-hidden className="transition-transform duration-300 group-hover/l:translate-x-1">→</span>
+              </Link>
+            </motion.div>
+          ))}
         </div>
 
         {/* where the story is: a glass label and three progress bars, top left of the frame */}
