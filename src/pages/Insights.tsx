@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { DarkBlock } from '../components/DarkHero'
-import HeadHero from '../components/HeadHero'
+import HeadHero, { ART_W } from '../components/HeadHero'
 import HoloArt from '../components/HoloArt'
 import { rich } from '../components/rich'
 import bkGlow from '../assets/insights/guide-glow.svg'
@@ -21,7 +21,7 @@ export default function Insights() {
         <HeadHero art={{ node: <HoloArt w={1622} h={881} shift={-9.2} beam={{ x: 59.1, y: 92, top: 38, width: 46 }}
             base={[{ src: bkGlow, className: rich ? 'book-glow' : '' }, { src: bkBook }]}
             floats={[{ src: bkVideo, origin: '42.3% 70.4%', delay: 0 }, { src: bkDoc, origin: '59.1% 60.8%', delay: -1.6 }, { src: bkChart, origin: '76.5% 68.2%', delay: -3.1 }]} />,
-            className: 'w-[min(112vw,600px)] sm:w-[max(58vw,720px)]', ratio: 1622 / 881 }} intro="Plain-language guides, answers and research. No forms, no sales pitch."
+            className: ART_W, ratio: 1622 / 881 }} intro="Plain-language guides, answers and research. No forms, no sales pitch."
           title={<>Learn before you<br /><img src={decide} alt="decide." className="mt-[.12em] inline-block" style={{ width: `${237.43 / 75}em`, height: `${54.45 / 75}em` }} /></>} />
       </DarkBlock>
       <div className="h-10 lg:h-14" />

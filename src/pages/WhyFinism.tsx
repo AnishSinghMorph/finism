@@ -8,7 +8,7 @@ import lamarImg from '../assets/why/lamar.webp'
 import glowA from '../assets/why/glow-a.svg'
 import glowB from '../assets/why/glow-b.svg'
 import { DarkBlock } from '../components/DarkHero'
-import HeadHero, { Glow } from '../components/HeadHero'
+import HeadHero, { ART_W, Glow } from '../components/HeadHero'
 import HoloArt from '../components/HoloArt'
 import pBase from '../assets/why/people-base.svg'
 import pLeft from '../assets/why/people-left.svg'
@@ -165,7 +165,7 @@ export default function WhyFinism() {
         {/* the Insights pages' purple opening; the model: the team on its platform, each figure floating on its own beat */}
         <DarkBlock fade="0px" round={false}>
           <HeadHero title={<>Practitioners who have<br className="hidden sm:block" /> built and run <Glow>GCCs.</Glow></>} intro="Meet the senior team behind every build, and the method they bring to yours."
-            art={{ node: <HoloArt w={1100} h={521} shift={4.4} base={[{ src: pBase }]} floats={[{ src: pLeft, origin: '25% 80%', delay: -1.4 }, { src: pRight, origin: '67% 80%', delay: -2.8 }, { src: pCentre, origin: '46% 80%', delay: 0 }]} />, className: 'w-[min(90vw,460px)] sm:w-[max(36vw,520px)]', ratio: 1100 / 521 }} />
+            art={{ node: <HoloArt w={1100} h={521} shift={4.4} base={[{ src: pBase }]} floats={[{ src: pLeft, origin: '25% 80%', delay: -1.4 }, { src: pRight, origin: '67% 80%', delay: -2.8 }, { src: pCentre, origin: '46% 80%', delay: 0 }]} />, className: ART_W, ratio: 1100 / 521 }} />
         </DarkBlock>
         <div className="h-10 lg:h-14" />
         <Leadership />

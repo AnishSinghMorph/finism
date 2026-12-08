@@ -101,3 +101,21 @@ html.lenis, html.lenis body { height: auto; }
 .holo-beam { animation: holo-beam 4s ease-in-out infinite; transform-origin: 50% 100%; }
 .holo-sweep { position: absolute; top: 0; bottom: 0; left: -30%; width: 22%; background: linear-gradient(100deg, rgba(255,255,255,0), rgba(255,255,255,.55), rgba(255,255,255,0)); animation: holo-sweep 5s ease-in-out infinite; will-change: transform; }
 @keyframes holo-sweep { 0% { transform: translateX(0) } 40%, 100% { transform: translateX(650%) } }
+/* the Why India map: a ring breathes out from each city */
+.map-ring { transform-box: fill-box; transform-origin: center; animation: map-ring 2.8s ease-out infinite; }
+@keyframes map-ring { from { transform: scale(1); opacity: .75 } to { transform: scale(2.6); opacity: 0 } }
+/* the Why GCC growth journey (pages/whygcc/GrowthJourney.tsx) */
+.gj :is(.gj-plat, .gj-drop, .gj-link, .gj-spark) { opacity: 0; }
+.gj :is(.gj-plat, .gj-drop, .gj-bob, .gj-link, .gj-spark, .gj-rim) { transform-box: fill-box; transform-origin: 50% 100%; }
+.gj-go .gj-plat { animation: gj-rise .6s cubic-bezier(.22, 1, .36, 1) var(--d) both; }
+.gj-go .gj-drop { animation: gj-drop .55s cubic-bezier(.34, 1.45, .64, 1) var(--d) both; }
+.gj-go .gj-bob { animation: gj-bob 4.2s ease-in-out calc(var(--b) + 2.2s) infinite; }
+.gj-go .gj-link { animation: gj-draw .35s ease-out var(--d) both; }
+.gj-go .gj-spark { animation: gj-spark 2.2s ease-in-out var(--d) infinite; filter: brightness(1.9); }
+.gj-go .gj-rim { animation: gj-rim 3.6s ease-in-out var(--d) infinite; }
+@keyframes gj-rise { from { opacity: 0; transform: translateY(46px) scale(.94) } to { opacity: 1; transform: none } }
+@keyframes gj-drop { 0% { opacity: 0; transform: translateY(-90px) } 45% { opacity: 1 } 100% { opacity: 1; transform: none } }
+@keyframes gj-bob { 0%, 100% { translate: 0 0 } 50% { translate: 0 -7px } }
+@keyframes gj-draw { from { opacity: 1; clip-path: inset(-40% 100% -40% 0) } to { opacity: 1; clip-path: inset(-40% 0 -40% 0) } }
+@keyframes gj-spark { 0% { opacity: 0; clip-path: inset(-40% 100% -40% 0) } 15% { opacity: 1 } 55% { opacity: 1; clip-path: inset(-40% 0 -40% 70%) } 70%, 100% { opacity: 0; clip-path: inset(-40% 0 -40% 100%) } }
+@keyframes gj-rim { 0%, 100% { opacity: 1 } 50% { opacity: .6 } }

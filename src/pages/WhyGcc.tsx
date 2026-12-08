@@ -1,8 +1,10 @@
 import { motion, useTransform, type MotionValue } from 'motion/react'
-import PageHero from '../components/PageHero'
+import { DarkBlock } from '../components/DarkHero'
+import HeadHero, { ART_W, Glow } from '../components/HeadHero'
+import GrowthJourney from './whygcc/GrowthJourney'
 import CtaBand from '../components/CtaBand'
 import { ScrollCard, ScrollCardSection, Layer, useCardPos, useStackMode } from '../components/ScrollStack'
-import Maturity, { HeroSeed, StageGlyph } from './whygcc/Maturity'
+import Maturity, { StageGlyph } from './whygcc/Maturity'
 import { buyerQs, lifecycle } from '../content'
 
 const ages = ['Building', 'Connecting', 'Expanding'] // what the system is doing in each stage (the visual carries the same words)
@@ -35,10 +37,13 @@ function Glyph({ stage }: { stage: 0 | 1 | 2 }) {
 export default function WhyGcc() {
   return (
     <>
-      <div className="relative">
-        <HeroSeed />
-        <PageHero eyebrow="Why GCC" title={<>A launch is a milestone. <em>Sustained business value</em> is the outcome.</>} intro="Buyers want talent, a sound business case, control, integration and results that last. Explore how each is handled through the lifecycle." />
-      </div>
+      {/* the purple opening shared with the other pages: a centre growing from one block to many, platform by platform */}
+      <DarkBlock fade="0px" round={false}>
+        <HeadHero title={<>A launch is a milestone.<br className="hidden sm:block" />{' '}<Glow>Sustained business value</Glow> is the outcome.</>}
+          intro="Buyers want talent, a sound business case, control, integration and results that last. Explore how each is handled through the lifecycle."
+          art={{ node: <GrowthJourney />, className: ART_W, ratio: 1105 / 323 }} />
+      </DarkBlock>
+      <div className="h-10 bg-pale lg:h-14" />
       <section data-no-dot className="bg-pale">
         <ScrollCardSection
           labels={[...lifecycle]} align="left" step={170} tail={130}

@@ -24,10 +24,9 @@ import arrowCircleBig from '../../assets/landing/arrow-circle-big.svg'
 import arrowGlyphBig from '../../assets/landing/arrow-glyph-big.svg'
 import arrowRightWhite from '../../assets/landing/arrow-right-white.svg'
 import arrowRightMuted from '../../assets/landing/arrow-right-muted.svg'
-import docOutline from '../../assets/landing/doc-outline.svg'
-import docLines from '../../assets/landing/doc-lines.svg'
-import globeVector from '../../assets/landing/globe-vector.svg'
-import globeGroup from '../../assets/landing/globe-group.svg'
+import stageSettingUp from '../../assets/landing/stage-setting-up.svg'
+import stageRunning from '../../assets/landing/stage-running.svg'
+import stageExploring from '../../assets/landing/stage-exploring.svg'
 import divider from '../../assets/landing/divider.svg'
 import dotPurple from '../../assets/landing/dot-purple.svg'
 import dotWhite from '../../assets/landing/dot-white.svg'
@@ -37,5 +36,5 @@ import arrowDark from '../../assets/landing/arrow-up-right-dark.svg'
 export const A = {
   bandTalent, bandBusiness, bandControl, bandIntegration, bandSuccess, journeyPhoto, indiaPhoto, diffBg, logoNav, arrowInk,
   headline, chipDotA, chipDotB, circleCore, ringDashed, logoCore, deckGrip, ringDot, cursor, arrowCircle, arrowWhite, arrowCircleBig, arrowGlyphBig,
-  arrowRightWhite, arrowRightMuted, docOutline, docLines, globeVector, globeGroup, divider, dotPurple, dotWhite, logoBig, arrowDark,
+  arrowRightWhite, arrowRightMuted, stageExploring, stageSettingUp, stageRunning, divider, dotPurple, dotWhite, logoBig, arrowDark,
 }

@@ -143,7 +143,7 @@ export default function Desktop() {
   useHeldLayer(layer)
   // THE HERO'S INTRO, played by scroll while the page is held (journey.ts HERO_L). The sphere stays put throughout, and
   // each step has the stage to itself: one leaves before the next arrives.
-  //   1. the promise: the headline, its paragraph and the two buttons (on load)
+  //   1. the promise: the headline and its paragraph (on load; the two buttons come with the closing line, step 3)
   //   2. the problem: they lift away; "The challenges we solve" and the four tags rise in and hold, then the page moves on
   //   3. the answer: the closing line and the two buttons are the intro to "What makes Finism different", sitting above
   //      its cards and giving way to them as the deck arrives
@@ -157,7 +157,6 @@ export default function Desktop() {
   const labelOut = useJ(P, (p) => 1 - Math.min(1, Math.max(0, (p - view.vhd / 2 - 40) / 160)), 1)
   const labelOp = useTransform([tagsOn, labelOut] as MotionValue<number>[], ([a, b]: number[]) => a * b)
   const tagsLift = useTransform(in2, (a) => U(rich ? 50 * (1 - a) : 0))
-  const btnPe = useTransform(heroOp, (o) => (o > 0.2 ? 'auto' : 'none'))
   // the intro to the cards: shrinks away as card 01 appears in its place
   const introOut = useJ(P, (p) => ph(HANDOFF[0], HANDOFF[1])(p), 0)
   const introOp = useTransform(introOut, (t) => 1 - t), introScale = useTransform(introOut, (t) => 1 - 0.1 * t)
@@ -180,7 +179,7 @@ export default function Desktop() {
 
       {/* ---------- hero ---------- */}
       {heroGo && (<>
-      <motion.div className="absolute inset-0" style={{ opacity: heroOp, y: heroY, scale: heroScale, transformOrigin: `${u(960)} ${u(300)}`, pointerEvents: btnPe }}>
+      <motion.div className="absolute inset-0" style={{ opacity: heroOp, y: heroY, scale: heroScale, transformOrigin: `${u(960)} ${u(300)}` }}>
       <A x={260} y={222} w={1400} reveal delay={0.08} className="text-center">
         <h1 className="!font-sans font-bold !tracking-[-0.015em]" style={{ fontSize: fs(66, 38), lineHeight: 1.1 }}>
           <span className="block bg-clip-text !text-transparent" style={{ backgroundImage: 'linear-gradient(90deg, #d9cdf3 0%, #ffffff 50%, #ece6fa 100%)' }}>Build your Global Capability Centre,</span>
@@ -189,12 +188,6 @@ export default function Desktop() {
       </A>
       <A x={420} y={404} w={1080} className="text-center font-body font-normal text-white/90" style={{ fontSize: fs(21), lineHeight: 1.45 }} reveal delay={0.25}>
         A launch is a milestone. A centre that keeps delivering business value is the outcome. Finism designs it around your operating objectives and stays accountable from first decision to scale.
-      </A>
-      <A x={0} y={536} w={1920} h={53} reveal delay={0.35}>
-        <div className="flex h-full items-center justify-center" style={{ gap: u(16) }}>
-          <PillBtn to="/plan-your-gcc/readiness-check" label="Plan a new GCC" fill="bg-white" labelColor="#3b1f70" arrow={IMG.arrowInk} />
-          <PillBtn to="/plan-your-gcc/strategy-session" label="Optimise an existing centre" fill="border border-solid border-white/45 bg-white/[.08]" labelColor="#fff" arrow={IMG.arrowWhite} />
-        </div>
       </A>
       </motion.div>
       <Chip P={P} cx={336.07} cy={694.68} w={268} rot={-5.7} text="Fragmented delivery" show={tagsOn} lift={tagsLift} dot={IMG.chipDotA} depth={90} i={0} />

@@ -68,29 +68,22 @@ export function OfficePlan({ draw, desks, lit, labels }: { draw: MotionValue<num
   )
 }
 
-// the third box's drawing, in the line style of the globe and the documents: a centre (a building with lit windows)
-// with its results climbing past it
-function RunningArt() {
-  return (
-    <svg viewBox="0 0 210 210" className="h-full w-full" fill="none" stroke="#8b74cf" strokeWidth={6} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-      <rect x={30} y={52} width={104} height={170} rx={10} fill="rgba(255,255,255,.35)" />
-      {[0, 1, 2].flatMap((c) => [0, 1, 2, 3].map((k) => <rect key={`${c}${k}`} x={46 + c * 28} y={70 + k * 32} width={16} height={18} rx={3} fill={(c + k) % 3 === 0 ? '#ffd166' : 'none'} strokeWidth={4} />))}
-      <path d="M96 176 L132 140 L156 156 L196 104" stroke="#6d3fc0" />
-      <path d="M176 102 H198 V124" stroke="#6d3fc0" />
-    </svg>
-  )
-}
 
 // a stage box's words: title, line, next step (the step underlines itself while the stage is open)
-function StageBody({ i, on, ink }: { i: number; on: MotionValue<number>; ink: string }) {
+function StageBody({ i, on, ink, dark = false }: { i: number; on: MotionValue<number>; ink: string; dark?: boolean }) {
   return (
     <Follow i={i}>
       <R x={40} y={30} w={440} className={`font-sans font-medium ${ink}`} style={{ fontSize: fs(30, 22), lineHeight: 1.1 }}>{journeyCopy[i].t}</R>
       <R x={40} y={78} w={300} className={`font-sans font-medium ${ink}`} style={{ fontSize: fs(17), lineHeight: 1.3 }}>{journeyCopy[i].d}</R>
-      <R x={40} y={136}><StageLink on={on} text={journeyCopy[i].link} arrow={IMG.arrowRightMuted} color="text-muted" gap={15} /></R>
+      <R x={40} y={136}><StageLink on={on} text={journeyCopy[i].link} arrow={dark ? IMG.arrowRightWhite : IMG.arrowRightMuted} color={dark ? 'text-white/85' : 'text-muted'} gap={15} /></R>
     </Follow>
   )
 }
+
+// each stage card's drawing sits in the card's bottom-right corner (the drawings come cropped by its right and bottom
+// edges), all at one scale, so the three read as one set at their drawn sizes (w x h, design px)
+const ART_K = 0.845
+const StageArt = ({ src, w, h }: { src: string; w: number; h: number }) => <R x={491 - w * ART_K} y={204 - h * ART_K} w={w * ART_K} h={h * ART_K}><img alt="" src={src} className="h-full w-full max-w-none" /></R>
 
 export function JourneyScene({ P }: { P: MotionValue<number> }) {
   const J0 = holdStart(2), JL = HOLDS[2].len
@@ -114,40 +107,27 @@ export function JourneyScene({ P }: { P: MotionValue<number> }) {
   const TO = ['/plan-your-gcc/readiness-check', '/plan-your-gcc/business-case', '/plan-your-gcc/strategy-session']
   const cardOp = (v: MotionValue<number>) => useTransform(v, (t) => 0.42 + 0.58 * t) // eslint-disable-line react-hooks/rules-of-hooks
   const cardSat = (v: MotionValue<number>) => useTransform(v, (t) => `saturate(${0.45 + 0.55 * t})`) // eslint-disable-line react-hooks/rules-of-hooks
-  const cardBar = (v: MotionValue<number>) => useTransform(v, (t) => `${t * 100}%`) // eslint-disable-line react-hooks/rules-of-hooks
 
   return (
     <>
       {/* the three stages as boxes down the left; the active one is full colour, the others step back */}
       <Open x={200} y={3471} w={491} h={204} i={0} style={{ y: s0.y, opacity: cardOp(s0.v), filter: cardSat(s0.v) }} className="group overflow-hidden">
-        <motion.div aria-hidden className="absolute left-0 top-0 z-[2] bg-[#6d3fc0]" style={{ width: u(5), height: cardBar(s0.v) }} />
         <motion.div className="absolute inset-0" style={{ borderRadius: u(21), background: 'rgba(109,63,192,.2)', boxShadow: s0.ring }} />
         <Link to={TO[0]} className="absolute inset-0 z-[3]" aria-label={journeyCopy[0].link} />
-        <div className="absolute inset-0" style={{ transformOrigin: `${u(350)} ${u(117)}`, transform: `translate(${u(40)}, ${u(-62)}) scale(.72)` }}>
-          <R x={350} y={117} w={304} h={304}><img alt="" src={IMG.globeGroup} className="h-full w-full max-w-none" /></R>
-          <R x={430} y={92.7} w={60.7} h={38.1} style={{ transform: 'rotate(-13.1deg)' }}><img alt="" src={IMG.globeVector} className="h-full w-full max-w-none" /></R>
-        </div>
+        <StageArt src={IMG.stageExploring} w={148} h={193} />
         <StageBody i={0} on={s0.v} ink="text-black" />
       </Open>
       <Open x={200} y={3687} w={491} h={204} i={1} style={{ y: s1.y, opacity: cardOp(s1.v), filter: cardSat(s1.v) }} className="group overflow-hidden">
-        <motion.div aria-hidden className="absolute left-0 top-0 z-[2] bg-[#6d3fc0]" style={{ width: u(5), height: cardBar(s1.v) }} />
         <motion.div className="absolute inset-0" style={{ borderRadius: u(21), background: 'rgba(255,209,102,.2)', boxShadow: s1.ring }} />
         <Link to={TO[1]} className="absolute inset-0 z-[3]" aria-label={journeyCopy[1].link} />
-        <div className="absolute inset-0" style={{ transformOrigin: `${u(351)} ${u(75)}`, transform: `translate(${u(30)}, ${u(-48)}) scale(.7)` }}>
-          <R x={351} y={75} w={203.7} h={232.2} className="flex items-center justify-center"><div className="border border-solid border-[#b2c6ca] bg-[#ede1c6]" style={{ width: u(153.2), height: u(196.1), borderRadius: u(9), transform: 'rotate(-16.95deg)' }} /></R>
-          <R x={386.6} y={119.1} w={148.4} h={206.5} className="flex items-center justify-center"><div className="border border-solid border-[#b2c6ca] bg-[#fff1cf]" style={{ width: u(132.6), height: u(196.1), borderRadius: u(9), transform: 'rotate(4.77deg)' }} /></R>
-          <R x={417} y={174.3} w={87.1} h={80.2} style={{ transform: 'rotate(4.77deg)' }}><img alt="" src={IMG.docOutline} className="h-full w-full max-w-none" /></R>
-          <R x={414.5} y={257} w={98.4} h={21.2} style={{ transform: 'rotate(4.77deg)' }}><img alt="" src={IMG.docLines} className="h-full w-full max-w-none" /></R>
-          <R x={414.5} y={275} w={98.4} h={21.2} style={{ transform: 'rotate(4.77deg)' }}><img alt="" src={IMG.docLines} className="h-full w-full max-w-none" /></R>
-        </div>
+        <StageArt src={IMG.stageSettingUp} w={140} h={229} />
         <StageBody i={1} on={s1.v} ink="text-deep" />
       </Open>
       <Open x={200} y={3903} w={491} h={204} i={2} style={{ y: s2.y, opacity: cardOp(s2.v), filter: cardSat(s2.v) }} className="group overflow-hidden">
-        <motion.div aria-hidden className="absolute left-0 top-0 z-[2] bg-[#6d3fc0]" style={{ width: u(5), height: cardBar(s2.v) }} />
-        <motion.div className="absolute inset-0" style={{ borderRadius: u(21), background: 'rgba(169,141,221,.32)', boxShadow: s2.ring }} />
+        <motion.div className="absolute inset-0" style={{ borderRadius: u(21), background: '#726887', boxShadow: s2.ring }} />
         <Link to={TO[2]} className="absolute inset-0 z-[3]" aria-label={journeyCopy[2].link} />
-        <R x={318} y={26} w={210} h={210}><RunningArt /></R>
-        <StageBody i={2} on={s2.v} ink="text-deep" />
+        <StageArt src={IMG.stageRunning} w={146} h={188} />
+        <StageBody i={2} on={s2.v} ink="text-white" dark />
       </Open>
 
       {/* the centre itself: idea -> build -> running */}

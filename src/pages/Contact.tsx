@@ -2,6 +2,7 @@ import { DarkBlock } from '../components/DarkHero'
 import HeadHero, { Glow } from '../components/HeadHero'
 import Reveal from '../components/Reveal'
 import CtaBand from '../components/CtaBand'
+import { useState } from 'react'
 import Earth from './contact/Earth'
 import { MAIL, openContact } from '../components/web3forms'
 import mapIn from '../assets/landing/map-in.svg'
@@ -15,6 +16,14 @@ const OFFICES = [
 ]
 
 export default function Contact() {
+  // phones dial; on a desktop a tel: link opens whatever calling app is installed (Skype, FaceTime), so there a click
+  // copies the number instead and says so
+  const [copied, setCopied] = useState('')
+  const call = (e: React.MouseEvent, phone: string) => {
+    if (!window.matchMedia('(pointer: fine)').matches) return
+    e.preventDefault()
+    navigator.clipboard?.writeText(phone).then(() => { setCopied(phone); setTimeout(() => setCopied((c) => (c === phone ? '' : c)), 2200) })
+  }
   return (
     <>
       <DarkBlock fade="0px" round={false}>
@@ -28,7 +37,7 @@ export default function Contact() {
           <div className="mt-6 border-t border-hairline">
             {OFFICES.map((o, n) => (
               <Reveal key={o.tag} delay={n * 0.04}>
-                <a href={`tel:${o.tel}`} className="group flex flex-col gap-3 border-b border-hairline py-6 transition-colors hover:bg-pale/60 md:flex-row md:items-center md:justify-between md:gap-6 md:px-4">
+                <a href={`tel:${o.tel}`} onClick={(e) => call(e, o.phone)} className="group flex flex-col gap-3 border-b border-hairline py-6 transition-colors hover:bg-pale/60 md:flex-row md:items-center md:justify-between md:gap-6 md:px-4">
                   <span className="flex items-center gap-5 md:gap-6">
                     <span className="w-5 text-xs text-purple">0{n + 1}</span>
                     <span className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl bg-pale transition-transform duration-500 group-hover:scale-105 md:h-20 md:w-20">
@@ -40,7 +49,11 @@ export default function Contact() {
                     </span>
                   </span>
                   <span className="flex items-center gap-4 pl-[7.5rem] font-sans text-[18px] font-medium text-deep md:pl-0 md:text-[20px]">
-                    {o.phone}<span aria-hidden className="text-purple transition-transform duration-300 group-hover:translate-x-2">→</span>
+                    <span className="relative">
+                      {o.phone}
+                      <span aria-live="polite" className={`absolute -top-6 right-0 whitespace-nowrap font-body text-[12px] font-medium text-purple transition-opacity duration-300 ${copied === o.phone ? 'opacity-100' : 'opacity-0'}`}>{copied === o.phone ? 'Number copied' : ''}</span>
+                    </span>
+                    <span aria-hidden className="text-purple transition-transform duration-300 group-hover:translate-x-2">→</span>
                   </span>
                 </a>
               </Reveal>

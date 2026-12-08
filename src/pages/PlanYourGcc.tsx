@@ -1,11 +1,10 @@
 import { Link } from 'react-router-dom'
 import { motion } from 'motion/react'
-import InsightBanner from '../components/InsightBanner'
+import { DarkBlock } from '../components/DarkHero'
+import HeadHero, { ART_W, Glow } from '../components/HeadHero'
 import { rich } from '../components/rich'
 import { offers } from '../content'
-// ponytail: placeholder banner photograph until the real one arrives; swap the import
-import bg from '../assets/insights/insights-bg.webp'
-import grid from '../assets/insights/grid.svg'
+import steps from '../assets/insights/plan-steps.svg'
 
 const rows: [string, 'job' | 'give' | 'get' | 'next'][] = [['Its job', 'job'], ['You provide', 'give'], ['You receive', 'get'], ['What happens next', 'next']]
 const ease = [0.22, 1, 0.36, 1] as const
@@ -18,8 +17,13 @@ const watch = rich ? { initial: 'h', whileInView: 's', viewport: { once: true, m
 export default function PlanYourGcc() {
   return (
     <>
-      <InsightBanner still img={bg} pos="0% 59%" grid={grid} line1="Three ways to start." accent="Each has one clear job."
-        intro="Choose by where you are. Each one tells you what we need, what you get and what happens next." />
+      {/* the same purple opening as the other pages: the three starting points as glowing steps */}
+      <DarkBlock fade="0px" round={false}>
+        <HeadHero title={<>Three ways to start.<br className="hidden sm:block" />{' '}<Glow>Each has one clear job.</Glow></>}
+          intro="Choose by where you are. Each one tells you what we need, what you get and what happens next."
+          art={{ node: <img src={steps} alt="" width={1400} height={340} decoding="async" className={`block h-auto w-full [mask-image:linear-gradient(180deg,#000_72%,transparent_100%),linear-gradient(90deg,transparent,#000_6%,#000_94%,transparent)] [mask-composite:intersect] ${rich ? 'head-float' : ''}`} />, className: ART_W, ratio: 1400 / 340 }} />
+      </DarkBlock>
+      <div className="h-10 lg:h-14" />
       <section className="px-6 pb-28">
         <div className="mx-auto flex max-w-6xl flex-col gap-6">
           {offers.map((o, n) => (
