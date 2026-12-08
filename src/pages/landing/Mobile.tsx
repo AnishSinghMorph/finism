@@ -202,7 +202,7 @@ function JourneyM() {
           {/* one photograph per stage, all alike, each fading in over the last */}
           <img alt="" src={phoneImg(CH_IMG[0])} loading="lazy" decoding="async" onLoad={loaded} className="shimmer-dark absolute inset-0 h-full w-full max-w-none object-cover" />
           <motion.img alt="" src={phoneImg(CH_IMG[1])} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full max-w-none object-cover" style={{ opacity: a2 }} />
-          <motion.img alt="An office team area" src={IMG.journeyPhoto} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full max-w-none object-cover" style={{ opacity: a3 }} />
+          <motion.img alt="An office team area" src={phoneImg(CH_IMG[2])} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full max-w-none object-cover" style={{ opacity: a3 }} />
           <div aria-hidden className="absolute inset-0" style={{ background: 'linear-gradient(rgba(59,31,112,.42), rgba(36,22,64,.48))' }}>
             <div className="absolute inset-0" style={{ backgroundImage: 'linear-gradient(rgba(205,184,255,.16) 1px, transparent 1px), linear-gradient(90deg, rgba(205,184,255,.16) 1px, transparent 1px)', backgroundSize: '22px 22px' }} />
             <OfficePlan draw={planDraw} desks={a2} lit={a3} labels={planLabels} />

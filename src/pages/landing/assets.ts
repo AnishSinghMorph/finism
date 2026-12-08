@@ -4,7 +4,6 @@ import bandBusiness from '../../assets/landing/band-business.webp'
 import bandControl from '../../assets/landing/band-control.webp'
 import bandIntegration from '../../assets/landing/band-integration.webp'
 import bandSuccess from '../../assets/landing/band-success.webp'
-import journeyPhoto from '../../assets/landing/journey-photo.webp'
 import indiaPhoto from '../../assets/landing/india-photo.webp'
 import diffBg from '../../assets/landing/diff-bg.svg'
 import logoNav from '../../assets/landing/logo-nav.svg'
@@ -34,7 +33,7 @@ import logoBig from '../../assets/landing/logo-big.svg'
 import arrowDark from '../../assets/landing/arrow-up-right-dark.svg'
 
 export const A = {
-  bandTalent, bandBusiness, bandControl, bandIntegration, bandSuccess, journeyPhoto, indiaPhoto, diffBg, logoNav, arrowInk,
+  bandTalent, bandBusiness, bandControl, bandIntegration, bandSuccess, indiaPhoto, diffBg, logoNav, arrowInk,
   headline, chipDotA, chipDotB, circleCore, ringDashed, logoCore, deckGrip, ringDot, cursor, arrowCircle, arrowWhite, arrowCircleBig, arrowGlyphBig,
   arrowRightWhite, arrowRightMuted, stageExploring, stageSettingUp, stageRunning, divider, dotPurple, dotWhite, logoBig, arrowDark,
 }

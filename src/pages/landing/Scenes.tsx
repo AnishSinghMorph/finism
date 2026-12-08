@@ -3,6 +3,9 @@
 //   IndiaScene:   THE EVIDENCE CASCADE. Discover -> activate -> connect -> settle -> read
 // Both run inside a scroll hold (see HOLDS in journey.ts), so every beat plays with the section fully on screen.
 // Everything is a pure function of P (scroll position, design units); under reduced motion each value is its final state.
+import stageExploring from '../../assets/landing/stage-photo-exploring.webp'
+import stageSettingUp from '../../assets/landing/stage-photo-setting-up.webp'
+import stageRunning from '../../assets/landing/stage-photo-running.webp'
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { motion, useMotionValue, useMotionValueEvent, useSpring, useTransform, type MotionValue } from 'motion/react'
@@ -26,10 +29,8 @@ const U = (n: number) => `${n * view.u}px` // design units -> px, for values com
 // holds, scroll walks a quiet spotlight Exploring -> Setting up -> Already running: the active stage lifts with a soft
 // ring, its call to action underlines itself and its arrow steps forward. The photograph only breathes (slow drift).
 
-export const CH_IMG = [
-  'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1800&q=70', // an open, empty floor
-  'https://images.unsplash.com/photo-1568992687947-868a62a9f521?auto=format&fit=crop&w=1800&q=70', // a team forming
-]
+// one office at each stage: the empty floor, the fit-out, the centre running
+export const CH_IMG = [stageExploring, stageSettingUp, stageRunning]
 
 // architect's floor plan of an office, drawn in thin cream lines over every stage's photograph (viewBox matches the
 // 1009 x 636 panel): the rooms draw themselves first (exploring), the desks follow (setting up), then the desks light
@@ -122,7 +123,7 @@ export function JourneyScene({ P }: { P: MotionValue<number> }) {
         {/* one photograph per stage, all treated alike (full colour, the same slow drift); each fades in over the last */}
         <motion.img alt="" src={CH_IMG[0]} loading="lazy" decoding="async" onLoad={loaded} className="shimmer-dark absolute inset-0 h-full w-full max-w-none object-cover" style={{ y: phY, scale: 1.08, willChange: 'transform' }} />
         <motion.img alt="" src={CH_IMG[1]} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full max-w-none object-cover" style={{ y: phY, scale: 1.08, opacity: pic1 }} />
-        <motion.img alt="An office team area" src={IMG.journeyPhoto} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full max-w-none object-cover" style={{ y: phY, scale: 1.08, opacity: pic2 }} />
+        <motion.img alt="An office team area" src={CH_IMG[2]} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full max-w-none object-cover" style={{ y: phY, scale: 1.08, opacity: pic2 }} />
         {/* a soft shade at the top and foot, so the label and the button read on any photograph */}
         <div aria-hidden className="absolute inset-0" style={{ background: 'linear-gradient(180deg, rgba(20,12,36,.45) 0%, rgba(20,12,36,0) 26%, rgba(20,12,36,0) 45%, rgba(20,12,36,.88) 100%)' }} />
         {/* the open stage at the foot of its photograph: what it is for, and its next step as a gold link */}

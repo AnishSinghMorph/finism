@@ -1,13 +1,26 @@
-// WHERE ARE YOU ON THE JOURNEY (dark band after Why India): the heading and the arc of moving circles (JourneyArc).
+// WHERE ARE YOU ON THE JOURNEY (dark band after Why India): the heading, the line and its button on the left, and the
+// three groups as a rising staircase of glass cards (Mid & Small Scale, PE-backed, Enterprise), each with its pattern
+// in the top corner. The cards rise in one after another; each lifts and its pattern brightens on hover.
 import type { MotionValue } from 'motion/react'
 import { motion } from 'motion/react'
-import { A, fs } from './u'
+import { Link } from 'react-router-dom'
+import { A, fs, u } from './u'
 import { HOLDS, holdStart, win } from './journey'
 import { useJ } from './Live'
-import { Link } from 'react-router-dom'
-import JourneyArc, { ARC_DESKTOP, WHO } from './JourneyArc'
+import { WHO } from './JourneyArc'
+import mid from '../../assets/landing/scale-mid.webp'
+import pe from '../../assets/landing/scale-pe.webp'
+import ent from '../../assets/landing/scale-enterprise.webp'
 
 const K = 4 // index of this scene's hold in HOLDS
+const Y0 = 5000 // the band's top (design units)
+// the staircase: left, top, label, pattern (cropped to its shape, so it sits flush in the top-right corner), its width (share of the card)
+const STEPS = [
+  { x: 193, y: 571, label: <>Mid &amp;<br />Small Scale</>, img: mid, w: 0.6 },
+  { x: 721, y: 433, label: <>PE-backed</>, img: pe, w: 0.64 },
+  { x: 1247, y: 260, label: <>Enterprise</>, img: ent, w: 0.79 },
+] as const
+const W = 528, BOTTOM = 900, LABEL_Y = 690 // the labels share one line across the staircase
 
 export default function ScaleScene({ P }: { P: MotionValue<number> }) {
   // stays hidden while Why India is held on screen (it would peek in below it), then fades up as it scrolls in
@@ -15,16 +28,28 @@ export default function ScaleScene({ P }: { P: MotionValue<number> }) {
   const show = useJ(P, (p) => win(p, indiaEnd - 40, indiaEnd + 220), 1)
   return (
     <motion.div className="pointer-events-none absolute inset-0 z-[45]" style={{ opacity: show }}>
-      <A x={0} y={5000} w={1920} h={1140}><JourneyArc g={ARC_DESKTOP} /></A>
-      <A x={198} y={5171} w={700} reveal>
-        <h2 className="!font-sans font-bold !tracking-normal" style={{ fontSize: fs(80, 34), lineHeight: 1.68 }}>
-          <span className="!text-white">Where are<br />you on</span><br /><span className="!text-[#b9a2ec]">the journey?</span>
+      <A x={193} y={Y0 + 70} w={900} reveal>
+        <h2 className="!font-sans font-normal !tracking-normal" style={{ fontSize: fs(84, 34), lineHeight: 1.14 }}>
+          <span className="!text-white">Where are you on</span><br /><span className="!text-[#b9a2ec]">the journey?</span>
         </h2>
       </A>
-      <A x={198} y={5585} w={520} reveal delay={0.15} className="pointer-events-auto font-body text-white/80" style={{ fontSize: fs(20, 14), lineHeight: 1.45 }}>
+      <A x={193} y={Y0 + 311} w={740} reveal delay={0.12} className="font-body text-white/90" style={{ fontSize: fs(20, 14), lineHeight: 1.35 }}>
         {WHO}
-        <Link to="/solutions/who-we-help" className="mt-[0.9em] flex w-max items-center gap-2 font-sans font-medium text-[#ffd166] underline-offset-4 hover:underline">See who we help <span aria-hidden>→</span></Link>
       </A>
+      <A x={193} y={Y0 + 418} reveal delay={0.2} className="pointer-events-auto">
+        <Link to="/solutions/who-we-help" className="group inline-flex items-center rounded-full bg-[#ffd166] font-sans font-bold text-deep transition-transform duration-300 hover:-translate-y-0.5" style={{ height: u(57), paddingLeft: u(29), paddingRight: u(29), gap: u(12), fontSize: fs(19, 13) }}>
+          See who we help <span aria-hidden className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5">↗</span>
+        </Link>
+      </A>
+      {STEPS.map((s, i) => (
+        <A key={i} x={s.x} y={Y0 + s.y} w={W} h={BOTTOM - s.y} reveal delay={0.15 + i * 0.12} className="pointer-events-auto">
+          <Link to="/solutions/who-we-help" className="group relative block h-full overflow-hidden border-l border-solid border-white/25 transition-transform duration-500 hover:-translate-y-1"
+            style={{ borderTopLeftRadius: u(18), borderTopRightRadius: i === STEPS.length - 1 ? u(18) : 0, background: 'linear-gradient(180deg, rgba(255,255,255,.14) 0%, rgba(255,255,255,.05) 35%, rgba(255,255,255,0) 80%)' }}>
+            <img alt="" src={s.img} className="absolute top-0 max-w-none opacity-100 transition-[filter] duration-500 group-hover:brightness-125" style={{ right: 0, width: `${s.w * 100}%` }} />
+            <span className="absolute font-sans font-medium text-white" style={{ left: u(42), top: u(LABEL_Y - s.y), fontSize: fs(50, 22), lineHeight: 1.25 }}>{s.label}</span>
+          </Link>
+        </A>
+      ))}
     </motion.div>
   )
 }

@@ -2,6 +2,7 @@ import { DarkBlock } from '../components/DarkHero'
 import HeadHero, { ART_W, Glow } from '../components/HeadHero'
 import GrowthJourney from './whygcc/GrowthJourney'
 import Lifecycle from './whygcc/Lifecycle'
+import Stages from './whygcc/Stages'
 import CtaBand from '../components/CtaBand'
 
 export default function WhyGcc() {
@@ -20,6 +21,7 @@ export default function WhyGcc() {
         <p className="mx-auto mt-4 max-w-[64em] font-body text-[16px] text-muted lg:text-[clamp(16px,1.05vw,20px)]">Companies build one to reach talent they cannot find at home, add capacity as the business grows, or build lasting capability. Whatever the reason, leadership teams ask the same five questions, and they come back at every stage.</p>
       </section>
       <Lifecycle />
+      <Stages />
       <CtaBand title="See how it plays out for your centre." label="Take the Readiness Check" to="/plan-your-gcc/readiness-check" />
     </>
   )
