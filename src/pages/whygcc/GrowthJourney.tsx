@@ -21,6 +21,7 @@ function build(): string {
   const doc = new DOMParser().parseFromString(raw, 'image/svg+xml')
   const svg = doc.documentElement
   const root = svg.querySelector(':scope > g')!
+  root.removeAttribute('clip-path') // the file clips to its frame; the floating slabs rise past its top edge
   const kids = [...root.children]
   const ns = 'http://www.w3.org/2000/svg'
   for (const [kind, a, b, d0] of PARTS) {

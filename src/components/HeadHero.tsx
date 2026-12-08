@@ -24,11 +24,12 @@ type Layers = { top: string; base: string; cut: number }
 // the paragraph by HEIGHT (its width follows from its own proportions), with the same gap above and below it, so all
 // read the same size whatever their shape. (A very wide one stops at the banner's width.)
 export const BANNER_H = 'h-[clamp(500px,79svh,660px)] sm:h-[clamp(520px,min(41vw,74svh),900px)]'
+// full: a page whose opening takes the whole screen (the picture grows with it)
 export const ART_W = '' // kept so pages can still pass it; the size comes from the height now
 // art: any other illustration (its own layers and motion), with its wrapper's width classes and its width / height
 // ratio (of the part that must stay clear of the heading); no sparks. flush: it runs off the foot (no gap under it)
 type Art = { node: ReactNode; className: string; ratio: number; flush?: boolean }
-export default function HeadHero({ title, intro, img, imgW = 734, imgH = 1485, layers, art, pops = false, pad = 'pt-28 lg:pt-[max(7rem,6.6vw)]' }: { title: ReactNode; intro: string; img?: string; imgW?: number; imgH?: number; layers?: Layers; art?: Art; pops?: boolean; pad?: string }) {
+export default function HeadHero({ title, intro, img, imgW = 734, imgH = 1485, layers, art, pops = false, pad = 'pt-28 lg:pt-[max(7rem,6.6vw)]', full = false }: { title: ReactNode; intro: string; img?: string; imgW?: number; imgH?: number; layers?: Layers; art?: Art; pops?: boolean; pad?: string; full?: boolean }) {
   // the head rises in once its picture has loaded; the sparks and pops start only after that, so nothing appears
   // before the head does
   const [loaded, setLoaded] = useState(false)
@@ -43,7 +44,7 @@ export default function HeadHero({ title, intro, img, imgW = 734, imgH = 1485, l
     // every banner with a picture is the same height on every page, never more than about three quarters of the
     // screen; the picture fits the room left under the heading (a size container), with a small gap under it (the heads
     // and the globe sit on the foot)
-    <section className={`relative overflow-hidden px-6 text-center ${fig ? `flex flex-col ${BANNER_H}` : 'pb-24 lg:pb-[7vw]'}`}>
+    <section className={`relative overflow-hidden px-6 text-center ${fig ? `flex flex-col ${full ? 'h-svh min-h-[560px]' : BANNER_H}` : 'pb-24 lg:pb-[7vw]'}`}>
       {/* as the design: the purple deepens to near black at the foot and in the lower corners */}
       <div aria-hidden className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(12,7,22,0)_35%,rgba(12,7,22,.55)_75%,rgba(10,6,18,.92)_100%)]" />
       <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_75%_90%_at_50%_30%,rgba(12,7,22,0)_55%,rgba(10,6,18,.6)_100%)]" />

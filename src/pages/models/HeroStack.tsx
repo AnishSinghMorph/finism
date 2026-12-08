@@ -100,7 +100,7 @@ export default function HeroStack() {
   useEffect(() => { if (!rich) return; const id = setInterval(() => setC((x) => x + 1), 1400); return () => clearInterval(id) }, [])
   return (
     // the same height and top spacing as every other banner (HeadHero); the stack sits in the room left under the text
-    <section className="relative flex flex-col items-center gap-6 overflow-hidden px-6 pb-8 pt-28 sm:h-[clamp(520px,min(41vw,74svh),900px)] sm:px-8 lg:gap-4 lg:pt-[max(7rem,6.6vw)]">
+    <section className="relative flex flex-col items-center gap-6 overflow-hidden px-6 pb-8 pt-28 sm:h-svh sm:min-h-[560px] sm:px-8 lg:gap-4 lg:pt-[max(7rem,6.6vw)]">
       {/* a faint dot grid behind */}
       <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(rgba(205,184,255,.22)_1px,transparent_1.6px)] [background-size:30px_30px] [mask-image:radial-gradient(ellipse_70%_60%_at_50%_55%,#000_30%,transparent_80%)]" />
       <div className="relative text-center">

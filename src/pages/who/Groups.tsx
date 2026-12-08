@@ -11,7 +11,7 @@ import pic3 from '../../assets/who/situation-3.webp'
 // The three situations and their groups in one section, played by scroll: it holds on screen while they go by (a
 // third of the scroll each; picking one scrolls to it). The situations down the left as a ruled list (the open one
 // in full ink with its arrow, the others dimmed); on the right one white panel: the group, the others it also fits
-// (pills), the picture, and the group's risk, need and next step.
+// (one pill), the picture, and the group's risk, need and next step.
 const ease = [0.22, 1, 0.36, 1] as const
 const PICS = [pic1, pic2, pic3]
 const NEXT = [{ l: 'Take the Readiness Check', to: '/plan-your-gcc/readiness-check' }, { l: 'Book a Strategy Session', to: '/plan-your-gcc/strategy-session' }, { l: 'Book a Strategy Session', to: '/plan-your-gcc/strategy-session' }]
@@ -56,11 +56,9 @@ export default function Groups() {
           {/* the panel: who it is, who else it fits, the picture, then the risk, the need and the next step */}
           <div role="tabpanel" className="rounded-[24px] bg-white p-4 shadow-[0_24px_60px_-28px_rgba(59,31,112,.25)] sm:p-6 lg:rounded-[40px] lg:p-8">
             <Swap k={a} className="px-1 pb-4 lg:pb-6">
-              <h3 className="!font-sans font-normal !tracking-normal !text-black" style={{ fontSize: 'clamp(20px, 1.5vw, 28px)', lineHeight: 1.2 }}>{s.name}</h3>
+              <h3 className="!font-sans font-normal !tracking-normal !text-black" style={{ fontSize: 'clamp(28px, 2.4vw, 44px)', lineHeight: 1.15 }}>{s.name}</h3>
               <div className="mt-3 flex flex-wrap gap-3 lg:mt-4">
-                {also.split(', ').map((x) => (
-                  <span key={x} className="rounded-full border border-solid border-[#a98ddd] bg-[#6d3fc0] px-5 py-1.5 font-body text-[14px] text-white lg:text-[clamp(14px,.95vw,17px)]">{x[0].toUpperCase() + x.slice(1)}</span>
-                ))}
+                <span className="rounded-full border border-solid border-[#a98ddd] bg-[#6d3fc0] px-5 py-1.5 font-body text-[14px] text-white lg:text-[clamp(14px,.95vw,17px)]">{also[0].toUpperCase() + also.slice(1)}</span>
               </div>
             </Swap>
             <div className="grid gap-3 sm:grid-cols-[1.4fr_1fr] lg:gap-4">

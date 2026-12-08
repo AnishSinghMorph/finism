@@ -9,7 +9,7 @@ export default function WhyGcc() {
     <>
       {/* the purple opening shared with the other pages: a centre growing from one block to many, platform by platform */}
       <DarkBlock fade="0px">
-        <HeadHero title={<>A launch is a milestone.<br className="hidden sm:block" />{' '}<Glow>Sustained business value</Glow> is the outcome.</>}
+        <HeadHero full title={<>A launch is a milestone.<br className="hidden sm:block" />{' '}<Glow>Sustained business value</Glow> is the outcome.</>}
           intro="Buyers want talent, a sound business case, control, integration and results that last. Explore how each is handled through the lifecycle."
           art={{ node: <GrowthJourney />, className: ART_W, ratio: 1105 / 323 }} />
       </DarkBlock>
