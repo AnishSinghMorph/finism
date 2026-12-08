@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { animate, motion, useMotionValue, useMotionValueEvent, useScroll, useSpring, useTransform, type MotionValue } from 'motion/react'
+import { animate, motion, useMotionValue, useScroll, useSpring, useTransform, type MotionValue } from 'motion/react'
 import Magnetic from '../../components/Magnetic'
 import { rich } from '../../components/rich'
 import { loaded } from '../../components/shimmer'
@@ -16,10 +16,11 @@ import ScaleScene from './ScaleScene'
 //   #orb-hero  the giant sphere (its lower arc glows in the hero)    #orb-core  the finism circle in "What makes Finism different"
 //   #dot-end   the dot of the big finism logo in the footer, where the orb finally docks
 
-// the closing line, typed out while the page pauses on it (journey.ts FREEZES[0]), then a gold thread runs from it down
-// into the circle the orb lands in, and the section's heading slides out from where the line was
+// the closing line, revealed letter by letter (each rising from behind its baseline) while the page pauses on it (journey.ts FREEZES[0]), its gold rule and a
+// "Why Finism" button after it; then the section's heading slides out from where the line was
 const LINE = ['Building new or already running a centre,', 'we help it keep delivering.'] as const
-const LINE_N = LINE[0].length + LINE[1].length
+const WORDS = LINE.map((l) => l.split(' '))
+const CHAR_N = LINE.join('').replace(/ /g, '').length
 const U = (n: number) => `${n * view.u}px` // design units -> px, for values computed per frame
 const glass = 'backdrop-blur-[8.7px] bg-[rgba(109,63,192,.4)] border-[1.5px] border-solid border-white/[.38]'
 const chipShadow = '0 184px 52px rgba(0,0,0,0), 0 118px 47px rgba(0,0,0,.01), 0 66px 40px rgba(0,0,0,.05), 0 29px 29px rgba(0,0,0,.09), 0 7px 16px rgba(0,0,0,.1)'
@@ -149,8 +150,8 @@ export default function Desktop() {
   // each step has the stage to itself: one leaves before the next arrives.
   //   1. the promise: the headline and its paragraph (on load; the two buttons come with the closing line, step 3)
   //   2. the problem: they lift away; "The challenges we solve" and the four tags rise in and hold, then the page moves on
-  //   3. the answer: below, as the page moves on, the closing line types itself out, a gold thread runs from it into
-  //      the circle, and "What makes Finism different?" slides out of its centre
+  //   3. the answer: below, as the page moves on, the closing line rises in letter by letter with a "Why Finism" button,
+  //      and "What makes Finism different?" slides out of its centre
   const H = useHero()
   const ph = (a: number, b: number) => (t: number) => { const x = Math.min(1, Math.max(0, (t - a) / (b - a))); return x * x * (3 - 2 * x) }
   const R = (f: (t: number) => number) => useTransform(H, (t) => (rich ? f(t) : 0)) // eslint-disable-line react-hooks/rules-of-hooks
@@ -166,16 +167,18 @@ export default function Desktop() {
   const labelOut = useJ(P, (p) => 1 - Math.min(1, Math.max(0, (p - view.vhd / 2 - 40) / 160)), 1)
   const labelOp = useTransform([chIn, labelOut] as MotionValue<number>[], ([a, b]: number[]) => (rich ? a * b : 1))
   const chY = useTransform(chIn, (a) => U(rich ? 40 * (1 - a) : 0))
-  // the closing line: typed by the scroll through its pause (scrolling back un-types it), its gold rule draws once it
-  // is complete, a thread runs down into the circle, then the line lifts away as the heading slides out of its centre
+  // the closing line: revealed by the scroll through its pause (scrolling back hides it again), its gold rule draws once
+  // it is complete, then the button; then the line lifts away as the heading slides out of its centre
   const { scrollY } = useScroll()
   const typeT = useTransform([scrollY, viewVer] as MotionValue<number>[], ([y]: number[]) => (rich ? freezeT(y, 0) : 1))
-  const [typed, setTyped] = useState(rich ? 0 : LINE_N)
-  useMotionValueEvent(typeT, 'change', (t) => { const n = Math.round(LINE_N * Math.min(1, t / 0.7)); setTyped((x) => (x === n ? x : n)) })
+  // each letter rises from behind its own baseline (clipped as it comes), one after another, over the first 75% of the
+  // pause: a wave running through the line
+  const chars = [...Array(CHAR_N).keys()].map((k) => useTransform(typeT, (t) => (rich ? `${(1 - ph((k / CHAR_N) * 0.6, (k / CHAR_N) * 0.6 + 0.15)(t)) * 110}%` : '0%'))) // eslint-disable-line react-hooks/rules-of-hooks
+  const btnIn = useTransform(typeT, (t) => (rich ? ph(0.8, 0.95)(t) : 1)), btnY = useTransform(btnIn, (a) => U(16 * (1 - a)))
   const ruleOn = useTransform(typeT, (t) => (rich ? ph(0.72, 0.9)(t) : 1))
-  const thread = useJ(P, (p) => ph(1212, 1330)(p), 1)
   const lineOut = useJ(P, (p) => ph(1300, 1400)(p), 0)
   const lineOp = useTransform(lineOut, (t) => 1 - t), lineLift = useTransform(lineOut, (t) => U(-40 * t))
+  const btnOp = useTransform([btnIn, lineOp] as MotionValue<number>[], ([a, b]: number[]) => a * b), btnPe2 = useTransform(btnOp, (o) => (o > 0.3 ? 'auto' : 'none'))
   const headIn = useJ(P, (p) => ph(1330, 1450)(p), 1)
   const headL = useTransform(headIn, (t) => U(520 * (1 - t))), headR = useTransform(headIn, (t) => U(-520 * (1 - t)))
 
@@ -232,27 +235,34 @@ export default function Desktop() {
       )}
       </>)}
 
-      {/* ---------- the closing line, typed; its thread into the circle ---------- */}
+      {/* ---------- the closing line, letter by letter, and its button ---------- */}
       <motion.div className="pointer-events-none absolute inset-0" style={{ opacity: lineOp, y: lineLift, zIndex: 3 }}>
       <A x={260} y={1150} w={1400}>
         <p aria-label={`${LINE[0]} ${LINE[1]}`} className="relative text-center font-sans font-medium" style={{ fontSize: fs(36, 22), lineHeight: 1.25 }}>
-          {LINE.map((l, k) => {
-            const start = k ? LINE[0].length : 0, n = Math.max(0, Math.min(l.length, typed - start)), here = typed >= start && (k === 1 || typed < LINE[0].length + 1)
-            return (
+          {(() => {
+            let c = 0
+            return WORDS.map((ws, k) => (
               <span key={k} aria-hidden className="block">
-                <span className="text-[#f3eeff]">{l.slice(0, n)}</span>
-                {rich && here && typed < LINE_N + 1 && <span className="caret ml-[.04em] inline-block w-[.07em] translate-y-[.12em] bg-[#ffd166]" style={{ height: '1em' }} />}
-                <span className="text-transparent">{l.slice(n)}</span>
+                {ws.map((w, j) => (
+                  <span key={j} className="inline-block whitespace-nowrap" style={{ marginRight: j < ws.length - 1 ? '0.28em' : 0 }}>
+                    {[...w].map((ch, m) => { const y = chars[c++]; return <span key={m} className="inline-block overflow-hidden align-bottom" style={{ paddingBottom: '0.12em', marginBottom: '-0.12em' }}><motion.span className="inline-block text-[#f3eeff]" style={{ y }}>{ch}</motion.span></span> })}
+                  </span>
+                ))}
               </span>
-            )
-          })}
+            ))
+          })()}
           <motion.span aria-hidden className="absolute left-1/2 block h-[2px] w-[26%] origin-center rounded-full bg-gradient-to-r from-transparent via-[#ffd166] to-transparent" style={{ bottom: '-0.7em', x: '-50%', scaleX: ruleOn, opacity: ruleOn }} />
         </p>
       </A>
       </motion.div>
-      <A x={959} y={1272} w={2} h={113} z={false} className="pointer-events-none">
-        <motion.span aria-hidden className="block h-full w-full origin-top bg-gradient-to-b from-[#ffd166] to-[#ffd166]/0" style={{ scaleY: thread, opacity: lineOp }} />
-      </A>
+      {/* and its next step: why Finism */}
+      <motion.div className="absolute inset-0" style={{ opacity: btnOp, y: btnY, pointerEvents: btnPe2, zIndex: 3 }}>
+        <A x={0} y={1298} w={1920} h={53}>
+          <div className="flex h-full items-center justify-center">
+            <PillBtn to="/why-finism" label="Why Finism" fill="bg-white" labelColor="#3b1f70" arrow={IMG.arrowInk} />
+          </div>
+        </A>
+      </motion.div>
       {/* the section's heading: its two halves slide out from where the line was */}
       <motion.div className="pointer-events-none absolute inset-0" style={{ opacity: headIn }}>
       <A x={182} y={1542} w={276}><motion.h2 className="whitespace-nowrap !font-sans font-medium !tracking-normal !text-white" style={{ x: headL, fontSize: fs(48, 30), lineHeight: 1.264 }}>What makes</motion.h2></A>

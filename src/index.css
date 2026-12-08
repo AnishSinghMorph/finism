@@ -119,6 +119,3 @@ html.lenis, html.lenis body { height: auto; }
 @keyframes gj-draw { from { opacity: 1; clip-path: inset(-40% 100% -40% 0) } to { opacity: 1; clip-path: inset(-40% 0 -40% 0) } }
 @keyframes gj-spark { 0% { opacity: 0; clip-path: inset(-40% 100% -40% 0) } 15% { opacity: 1 } 55% { opacity: 1; clip-path: inset(-40% 0 -40% 70%) } 70%, 100% { opacity: 0; clip-path: inset(-40% 0 -40% 100%) } }
 @keyframes gj-rim { 0%, 100% { opacity: 1 } 50% { opacity: .6 } }
-/* the landing's typed closing line: a blinking caret */
-.caret { animation: caret 1s steps(1) infinite; }
-@keyframes caret { 50% { opacity: 0 } }
