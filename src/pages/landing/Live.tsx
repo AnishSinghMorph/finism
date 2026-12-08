@@ -1,10 +1,11 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { smooth } from '../../components/useSmoothScroll'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { motion, motionValue, useMotionValueEvent, useScroll, useTransform, type MotionValue } from 'motion/react'
 import { rich } from '../../components/rich'
 import { jumpTo } from '../../components/useSmoothScroll'
 import { A as IMG } from './assets'
 import { A, R, u, fs, FIG_SHADOW } from './u'
-import { deckC, deckD, deckFill, CORE, CARD_P, CARD_ORDER, CORE_OUT, LAND, MARK, SCANNER_FADE, SCAN, jPhoto, jState, orbs, qLayout, scanA, sm, surface, view, win, holdPx, heroLen, HOLD_TOTAL } from './journey'
+import { HANDOFF, deckC, deckD, deckFill, CORE, CARD_P, CARD_ORDER, CORE_OUT, LAND, MARK, SCANNER_FADE, SCAN, jPhoto, jState, orbs, qLayout, scanA, sm, surface, view, win, holdPx, heroLen, HOLD_TOTAL, effY, rawY } from './journey'
 
 // DOM that moves with the orb journey. Everything is a pure function of P (journey.ts); nothing here re-renders on scroll.
 // With reduced motion (`rich` false) the functions are not evaluated and the static design shows.
@@ -13,7 +14,7 @@ import { deckC, deckD, deckFill, CORE, CARD_P, CARD_ORDER, CORE_OUT, LAND, MARK,
 export const viewVer = motionValue(0)
 export function useP(): MotionValue<number> {
   const { scrollY } = useScroll()
-  return useTransform([scrollY, viewVer] as MotionValue<number>[], ([y]: number[]) => Math.max(0, y / view.u - heroLen()) + view.vhd / 2)
+  return useTransform([scrollY, viewVer] as MotionValue<number>[], ([y]: number[]) => Math.max(0, effY(y) / view.u - heroLen()) + view.vhd / 2)
 }
 // 0..1 through the hero's intro scroll (the page is held while it plays)
 export function useHero(): MotionValue<number> {
@@ -31,12 +32,12 @@ export function useViewSync(root: React.RefObject<HTMLDivElement | null>) {
     const set = () => {
       // keep the reader at the same point of the story: remember the design position before the size changes
       // (lastU/lastVhd are tracked here; view.* is also written every frame by the orb canvas)
-      const y0 = window.scrollY / lastU, P0 = Math.max(0, y0 - heroLen()) + lastVhd / 2
+      const y0 = effY(window.scrollY) / lastU, P0 = Math.max(0, y0 - heroLen()) + lastVhd / 2
       const u = el.clientWidth / 1920, vhd = window.innerHeight / u
       const changed = Math.abs(u - lastU) > 1e-4 || Math.abs(vhd - lastVhd) > 0.5
       lastU = u; lastVhd = vhd
       view.u = u; view.left = el.getBoundingClientRect().left; view.vhd = vhd; view.holds = rich
-      if (!first && changed && window.scrollY > 0) jumpTo(y0 < heroLen() ? y0 * u : (P0 - vhd / 2 + heroLen()) * u)
+      if (!first && changed && window.scrollY > 0) jumpTo(rawY(y0 < heroLen() ? y0 * u : (P0 - vhd / 2 + heroLen()) * u))
       first = false
       viewVer.set(viewVer.get() + 1)
     }
@@ -80,13 +81,18 @@ export function Surface({ P }: { P: MotionValue<number> }) {
 // position is its design position carried by the holds: x = o.x * u + left, y = o.y * u + holdPx(sy) - sy.
 const BEAD = 100 // the element's own size; it is scaled to the orb's radius (always down, so it stays crisp)
 export function OrbBead({ P }: { P: MotionValue<number> }) {
-  const g = useTransform(P, (p) => {
+  void P
+  const ref = useRef<HTMLDivElement>(null)
+  // written in the scroll's own frame, like the held layer (useHeldLayer): through useScroll it trailed a frame and shook
+  useScrollFrame(() => {
+    const el = ref.current; if (!el) return
+    const p = Math.max(0, effY(window.scrollY) / view.u - heroLen()) + view.vhd / 2
     const q = orbs(p)[0], sy = (p - view.vhd / 2) * view.u, r = q.r * view.u
-    return { x: q.x * view.u + view.left - r, y: q.y * view.u + holdPx(sy) - sy - r, k: (2 * r) / BEAD, a: r < 0.4 ? 0 : q.vis }
+    el.style.transform = `translate3d(${q.x * view.u + view.left - r}px, ${q.y * view.u + holdPx(sy) - sy - r}px, 0) scale(${(2 * r) / BEAD})`
+    el.style.opacity = String(r < 0.4 ? 0 : q.vis)
   })
-  const x = useTransform(g, (v) => v.x), y = useTransform(g, (v) => v.y), scale = useTransform(g, (v) => v.k), opacity = useTransform(g, (v) => v.a)
   if (!rich) return null
-  return <motion.div aria-hidden className="bead pointer-events-none fixed left-0 top-0 z-[46]" style={{ width: BEAD, height: BEAD, x, y, scale, opacity, transformOrigin: '0 0' }} />
+  return <div ref={ref} aria-hidden className="bead pointer-events-none fixed left-0 top-0 z-[46]" style={{ width: BEAD, height: BEAD, opacity: 0, transformOrigin: '0 0' }} />
 }
 
 // ---------- the finism circle: it is the orb once the orb has landed in it ----------
@@ -212,9 +218,26 @@ export function ctaGlow(P: MotionValue<number>) {
 void sm; void R; void u
 
 // the whole canvas is carried down by the holds so a scene stays on screen while its beats play
-export function useCanvasShift() {
-  const { scrollY } = useScroll()
-  return useTransform([scrollY, viewVer] as MotionValue<number>[], ([sy]: number[]) => { const L = heroLen() * view.u; return holdPx(Math.max(0, sy - L)) + Math.min(sy, L) })
+// During a hold the whole canvas is carried down against the scroll. It is written straight to the layer from Lenis's
+// own scroll callback, in the same frame the page scrolls: going through useScroll lands one frame late, so held
+// content shook while it should stand still. (Native scroll events cover no-Lenis and jumps; resizes via viewVer.)
+const shiftAt = (sy: number) => { const L = heroLen() * view.u; return holdPx(Math.max(0, sy - L)) + Math.min(sy, L) }
+// runs fn in the same frame the page scrolls (Lenis's scroll callback; native scroll and resizes as a fallback)
+function useScrollFrame(fn: () => void) {
+  const cb = useRef(fn); cb.current = fn
+  useEffect(() => {
+    const put = () => cb.current()
+    put()
+    let off: (() => void) | undefined, raf = 0, tries = 0
+    const hook = () => { if (smooth.lenis) off = smooth.lenis.on('scroll', put); else if (tries++ < 120) raf = requestAnimationFrame(hook) } // Lenis starts after this page mounts
+    hook()
+    window.addEventListener('scroll', put, { passive: true })
+    const offV = viewVer.on('change', put)
+    return () => { off?.(); cancelAnimationFrame(raf); window.removeEventListener('scroll', put); offV() }
+  }, [])
+}
+export function useHeldLayer(ref: React.RefObject<HTMLDivElement | null>) {
+  useScrollFrame(() => { const el = ref.current; if (!el) return; const sy = window.scrollY, e = effY(sy); el.style.transform = `translate3d(0, ${shiftAt(e) + sy - e}px, 0)` })
 }
 export { HOLD_TOTAL }
 
@@ -277,7 +300,7 @@ function DeckFace({ item, white, fill }: { item: DeckItem; white: boolean; fill:
     </>
   )
 }
-function DeckCard({ item, i, d, c, P }: { item: DeckItem; i: number; d: MotionValue<number>; c: MotionValue<number>; P: MotionValue<number> }) {
+function DeckCard({ item, i, d, c, P, handoff }: { item: DeckItem; i: number; d: MotionValue<number>; c: MotionValue<number>; P: MotionValue<number>; handoff: boolean }) {
   const fill = useJ(P, (p) => deckFill(p, i), 0)
   // j > 0: still in the queue below the stack (j = 1 is the next one up); j <= 0: on the stack, -j cards deep
   const j = useTransform(d, (v) => i - v)
@@ -290,7 +313,8 @@ function DeckCard({ item, i, d, c, P }: { item: DeckItem; i: number; d: MotionVa
     return STACK_ROT[i]
   })
   const scale = useTransform([j, c], ([v, k]: number[]) => (v > 0 ? 1 + 0.04 * Math.sin(Math.PI * Math.min(1, v)) : 1 - 0.035 * Math.min(3, -v)) * (1 - 0.75 * k))
-  const opacity = useTransform([j, c], ([v, k]: number[]) => (v > 1 ? Math.max(0, 2 - v) : 1) * (1 - k))
+  const hand = useJ(P, (p) => (handoff ? win(p, HANDOFF[1], HANDOFF[2]) : 1), 1) // the deck (card 01 and the queue under it) takes over from the hero's closing line
+  const opacity = useTransform([j, c, hand], ([v, k, h]: number[]) => (v > 1 ? Math.max(0, 2 - v) : 1) * (1 - k) * h)
   return (
     <motion.div className="absolute z-[45]" style={{ left: px(CORE.x - DECK_CARD.w / 2), top: px(CORE.y - DECK_CARD.h / 2), width: px(DECK_CARD.w), height: px(DECK_CARD.h), zIndex: 45 + i, y, rotate, scale, opacity, willChange: 'transform' }}>
       <motion.div className="absolute inset-0 border border-solid border-[rgba(255,255,255,0.1)] bg-[rgba(255,255,255,0.05)] backdrop-blur-[2.4px]" style={{ borderRadius: px(20), visibility: darkVis }}>
@@ -302,7 +326,7 @@ function DeckCard({ item, i, d, c, P }: { item: DeckItem; i: number; d: MotionVa
     </motion.div>
   )
 }
-export function Deck({ P, items }: { P: MotionValue<number>; items: DeckItem[] }) {
+export function Deck({ P, items, handoff = false }: { P: MotionValue<number>; items: DeckItem[]; handoff?: boolean }) {
   const d = useJ(P, deckD, 3), c = useJ(P, deckC, 0)
-  return <>{items.map((it, i) => <DeckCard key={it.n} item={it} i={i} d={d} c={c} P={P} />)}</>
+  return <>{items.map((it, i) => <DeckCard key={it.n} item={it} i={i} d={d} c={c} P={P} handoff={handoff} />)}</>
 }

@@ -6,8 +6,7 @@ import world from 'world-atlas/countries-110m.json'
 import { rich } from '../../components/rich'
 
 // The Contact banner's globe: the real Earth (Natural Earth 110m, via world-atlas), drawn on a canvas, rising from the
-// banner's foot. Chicago and Bengaluru are pinned and joined by a gold arc over the Arctic (their great circle,
-// lifted off the surface) that draws in, then a light runs along it. The globe sways on its axis, bringing each city forward in turn.
+// banner's foot. Chicago and Bengaluru are pinned with pulsing gold dots. The globe sways on its axis, bringing each city forward in turn.
 // Frames are drawn only while it is on screen; reduced motion gets one still frame.
 const CHI: [number, number] = [-87.63, 41.88], BLR: [number, number] = [77.59, 12.97]
 const topo = world as unknown as Topology<{ countries: GeometryCollection }>
@@ -52,22 +51,9 @@ export default function Earth() {
     const ro = new ResizeObserver(size); ro.observe(cv)
 
     const start = performance.now()
-    const ease = (x: number) => (x < 0 ? 0 : x > 1 ? 1 : x * x * (3 - 2 * x))
-    // a point on the arc, lifted off the surface (orthographic: scale its offset from the centre)
-    const lifted = (f: number, rot: [number, number, number]) => {
-      proj.rotate(rot)
-      const g = ARC(f), p = proj(g)
-      if (!p) return null
-      const k = 1 + 0.07 * Math.sin(Math.PI * f)
-      // towards the rim it fades out, so the arc slips behind the globe instead of stopping dead (projected points
-      // are not clipped)
-      const d = geoDistance(g, proj.invert!([cx, cy])!)
-      const a = Math.min(1, Math.max(0, (k * Math.cos(d) - 0.02) / 0.3))
-      return a > 0 ? ([cx + (p[0] - cx) * k, cy + (p[1] - cy) * k, a] as [number, number, number]) : null
-    }
     const draw = (now: number) => {
       const s = rich ? (now - start) / 1000 : 9
-      const rot: [number, number, number] = [-C[0] + (rich ? 30 * Math.tanh(2.4 * Math.sin(s * 0.5)) / Math.tanh(2.4) : 0), -C[1], gamma]
+      const rot: [number, number, number] = [-C[0] + (rich ? 30 * Math.tanh(2.4 * Math.sin(s * 0.75)) / Math.tanh(2.4) : 0), -C[1], gamma]
       proj.rotate(rot)
       ctx.clearRect(0, 0, W, H)
       // the sphere: deep purple, lit from the top
@@ -79,22 +65,6 @@ export default function Earth() {
       // the land
       ctx.beginPath(); path(LAND as GeoPermissibleObjects); ctx.fillStyle = 'rgba(205,184,255,.30)'; ctx.fill()
       ctx.beginPath(); path(BORDERS); ctx.lineWidth = 0.5; ctx.strokeStyle = 'rgba(227,216,255,.28)'; ctx.stroke()
-      // the arc: draws in, then stays
-      const drawn = ease((s - 0.6) / 1.6)
-      ctx.lineWidth = 2.5; ctx.lineCap = 'round'; ctx.strokeStyle = '#ffd166'; ctx.shadowColor = 'rgba(255,209,102,.7)'; ctx.shadowBlur = 10
-      let prev = lifted(0, rot)
-      for (let i = 1; i <= 80 * drawn; i++) {
-        const p = lifted(i / 80, rot)
-        if (p && prev) { ctx.globalAlpha = Math.min(p[2], prev[2]); ctx.beginPath(); ctx.moveTo(prev[0], prev[1]); ctx.lineTo(p[0], p[1]); ctx.stroke() }
-        prev = p
-      }
-      ctx.globalAlpha = 1; ctx.shadowBlur = 0
-      // a light running the arc, there and back
-      if (rich && drawn >= 1) {
-        const ph = ((s - 2.2) / 3.4) % 2, f = ph < 1 ? ph : 2 - ph
-        const p = lifted(ease(f), rot)
-        if (p) { ctx.globalAlpha = p[2]; ctx.beginPath(); ctx.arc(p[0], p[1], 4.5, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.shadowColor = '#fff'; ctx.shadowBlur = 12; ctx.fill(); ctx.shadowBlur = 0; ctx.globalAlpha = 1 }
-      }
       // the cities
       proj.rotate(rot)
       for (const [c, label, d] of [[CHI, 'CHICAGO', 0], [BLR, 'BENGALURU', 1.3]] as const) {

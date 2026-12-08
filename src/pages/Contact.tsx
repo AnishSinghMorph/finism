@@ -18,7 +18,7 @@ export default function Contact() {
   return (
     <>
       <DarkBlock fade="0px" round={false}>
-        <HeadHero art={{ node: <Earth />, className: 'w-[min(140vw,640px)] sm:w-[max(56vw,760px)]', height: 'h-[520px] sm:h-[max(38vw,600px)]' }} pad="pt-28 lg:pt-[max(7rem,6.6vw)]"
+        <HeadHero art={{ node: <Earth />, className: 'w-[min(140vw,640px)] sm:w-[max(56vw,760px)]', ratio: 2.5, flush: true }}
           intro="Headquartered in Bengaluru. Serving clients globally." title={<>Talk to <Glow>Finism.</Glow></>} />
       </DarkBlock>
       <div className="h-10 lg:h-14" />

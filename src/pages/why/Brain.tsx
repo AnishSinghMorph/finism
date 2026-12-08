@@ -22,11 +22,12 @@ const SPOTS = [
   { card: [1251, 776], dot: [1053, 735], elbow: [1165, 847], from: [1251, 847] },
 ] as const
 const CARD_W = 323, CARD_H = 145
-const CARD = 'rounded-[14px] border border-white/40 bg-[linear-gradient(160deg,rgba(160,130,214,.95),rgba(132,98,196,.95))] shadow-[0_24px_40px_-18px_rgba(59,31,112,.45)]'
+// as the design: solid #6D3FC0, a 2px white (38%) stroke inside, radius 20, the title in teal
+const CARD = 'rounded-[20px] bg-[#6d3fc0] shadow-[inset_0_0_0_2px_rgba(255,255,255,.38),0_24px_40px_-18px_rgba(59,31,112,.45)]'
 
 const Card = ({ t, d, style, on = false }: { t: string; d: string; style?: React.CSSProperties; on?: boolean }) => (
-  <div className={`${CARD} transition-[transform,outline-color] duration-500 ${on ? '-translate-y-1 outline outline-2 outline-offset-2 outline-[#2cc7c2]' : 'outline outline-2 outline-offset-2 outline-transparent'}`} style={style}>
-    <h3 className="!font-sans font-semibold !tracking-normal !text-[#8ff3ee]" style={{ fontSize: 'max(18px, var(--ct, 22px))' }}>{t}</h3>
+  <div className={`${CARD} transition-transform duration-500 ${on ? '-translate-y-1' : ''}`} style={style}>
+    <h3 className="!font-sans font-bold !tracking-normal !text-[#2cc7c2]" style={{ fontSize: 'max(18px, var(--ct, 22px))' }}>{t}</h3>
     <p className="mt-[.5em] font-body leading-[1.5] text-white" style={{ fontSize: 'max(14px, var(--cd, 15px))' }}>{d}</p>
   </div>
 )

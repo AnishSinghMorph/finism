@@ -63,12 +63,44 @@ export const offers = [
   { name: 'Strategy Session', meta: '30 to 45 minutes', job: 'Decide how to build, optimise or scale your centre', give: 'A time in your time zone and a short qualifier.', get: 'A senior Finism practitioner view on model, location, risks and first 90 days.', next: 'A proposal, or a reference call once references are approved.', cta: 'Book a Strategy Session', to: '/plan-your-gcc/strategy-session' },
 ]
 
-export const guides = [
-  { slug: 'choosing-a-location', title: 'Choosing a location' },
-  { slug: 'government-policies', title: 'Government policies favouring GCCs in India' },
-  { slug: 'cost-and-investment', title: 'Cost and investment' },
-  { slug: 'entity-and-compliance', title: 'Entity and compliance' },
-  { slug: 'setup-timeline', title: 'Setup timeline' },
+// the Insights guides (Finism's copy): a line on why it matters, then what to know, what to decide, what to do next
+export type Guide = { slug: string; title: string; intro: string; know: string[]; decide: string[]; next: string[] }
+export const guides: Guide[] = [
+  {
+    slug: 'choosing-a-location', title: 'Choosing a location',
+    intro: 'It influences the talent your GCC can access, the cost of operations, employee retention and scalability.',
+    know: ['Talent availability and the skills required for your business.', 'Availability of experienced professionals and leadership talent.', 'Connectivity, employee commute and quality of life.', 'Existing industry presence and the local business ecosystem.'],
+    decide: ['Which city best aligns with your business and talent requirements?', 'What is the right balance between cost, talent availability and scalability?', 'Which location can support your GCC as it grows and takes on more responsibilities?'],
+    next: ['Shortlist the cities based on your business requirements.', 'Compare talent availability, compensation, real estate and operating costs.', 'Assess office locations, connectivity and infrastructure.', 'Make a location decision based on both immediate needs and future growth plans.'],
+  },
+  {
+    slug: 'government-policies', title: 'Government policies favouring GCCs in India',
+    intro: 'The Indian government and various state governments are creating a supportive environment for companies looking to set up GCCs.',
+    know: ['Several Indian states have introduced dedicated GCC or IT policies to attract global companies.', 'Incentives may include capital investment support, rental assistance, payroll subsidies and more.'],
+    decide: ['Which state offers incentives that match your business plans?', 'Are you eligible based on your proposed investment, employee strength and business activities?'],
+    next: ['Review the GCC and IT policies applicable to your shortlisted states.', 'Check eligibility based on your investment, hiring plans and business structure.', 'Build the applicable incentives into your business case before finalising the location.'],
+  },
+  {
+    slug: 'cost-and-investment', title: 'Cost and investment',
+    intro: 'It helps companies make informed decisions before setting up a GCC in India.',
+    know: ['People costs: salaries, recruitment fees, employee benefits, bonuses and training.', 'Infrastructure and technology costs: office space, rent, deposits, hardware and software licences.', 'Setup costs: legal entity formation, professional fees, registrations and compliance costs.', 'Operating costs: HR, finance, administration, facilities management and ongoing compliance.'],
+    decide: ['What is the right GCC operating model: Build-Operate-Transfer (BOT), managed GCC or setting up your own entity?', 'Should you start with a small team and scale gradually, or invest in a larger operation from day one?', 'What is the expected investment for the first year and the ongoing annual operating cost?', 'What is the expected return on investment and the timeline to achieve it?'],
+    next: ['Develop a three-to-five-year financial projection, including growth assumptions.', 'Build a phased hiring and infrastructure plan based on business requirements.', 'Identify one-time investments and recurring operating expenses separately.'],
+  },
+  {
+    slug: 'entity-and-compliance', title: 'Entity and compliance',
+    intro: 'The entity structure impacts ownership, taxation, governance, hiring and ongoing regulatory responsibilities.',
+    know: ['Available entity structures, including Private Limited Company and LLP.', 'Company registration, statutory approvals, applicable registrations, and statutory and labour compliance.', 'Taxation, GST, transfer pricing and foreign investment regulations.'],
+    decide: ['Which legal structure best suits your ownership and operating model?', 'What activities will the entity undertake in India?', 'What are the tax, regulatory and reporting implications?'],
+    next: ['Finalise the legal structure and ownership model.', 'Complete company incorporation and the required registrations, including banking and accounting processes.'],
+  },
+  {
+    slug: 'setup-timeline', title: 'Setup timeline',
+    intro: 'Having a clear timeline helps companies plan resources, manage dependencies and avoid delays.',
+    know: ['The key stages involved in setting up a GCC and their dependencies.', 'Entity setup, hiring timelines, leadership onboarding and employee availability.', 'Office selection, fit-outs, technology setup, process documentation and operational readiness.'],
+    decide: ['What is the target date for starting operations?', 'Should the GCC launch with a small initial team or a larger workforce?', 'Which activities need to be completed before hiring and operations begin?'],
+    next: ['Build a phased setup plan with clear milestones and ownership.', 'Finalise the operating model, workspace, technology and infrastructure requirements.', 'Start leadership hiring and talent acquisition early.', 'Track progress against milestones and address dependencies proactively.'],
+  },
 ]
 
 export const faq: { q: string; a: string }[] = [

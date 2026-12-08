@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { animate, motion, useMotionValue, useSpring, useTransform, type MotionValue } from 'motion/react'
 import Magnetic from '../../components/Magnetic'
@@ -7,8 +7,8 @@ import { loaded } from '../../components/shimmer'
 import { A as IMG } from './assets'
 import { A, u, fs, FIG_SHADOW, useUnit } from './u'
 import { deck, questions } from './copy'
-import { Deck, HOLD_TOTAL, CoreCircle, OrbBead, RowShift, Surface, useCanvasShift, useHero, useJ, useP, useScanState, useViewSync } from './Live'
-import { HERO_L, PAGE_H, orbs, surface, view } from './journey'
+import { Deck, HOLD_TOTAL, CoreCircle, OrbBead, RowShift, Surface, useHeldLayer, useHero, useJ, useP, useScanState, useViewSync } from './Live'
+import { FREEZE_TOTAL, HANDOFF, HERO_L, PAGE_H, orbs, surface, view } from './journey'
 import { FooterFx, IndiaScene, JourneyScene, WordmarkSheen } from './Scenes'
 import ScaleScene from './ScaleScene'
 
@@ -16,6 +16,7 @@ import ScaleScene from './ScaleScene'
 //   #orb-hero  the giant sphere (its lower arc glows in the hero)    #orb-core  the finism circle in "What makes Finism different"
 //   #dot-end   the dot of the big finism logo in the footer, where the orb finally docks
 
+const INTRO_Y = 1478 // the cards' intro: centred where card 01 will be (CORE), which takes over from it (HANDOFF)
 const U = (n: number) => `${n * view.u}px` // design units -> px, for values computed per frame
 const glass = 'backdrop-blur-[8.7px] bg-[rgba(109,63,192,.4)] border-[1.5px] border-solid border-white/[.38]'
 const chipShadow = '0 184px 52px rgba(0,0,0,0), 0 118px 47px rgba(0,0,0,.01), 0 66px 40px rgba(0,0,0,.05), 0 29px 29px rgba(0,0,0,.09), 0 7px 16px rgba(0,0,0,.1)'
@@ -138,33 +139,37 @@ export default function Desktop() {
   }, [])
   const [active, setActive] = useState(0) // the active question card: the first until the scan moves on
   useScanState(P, (i) => setActive((a) => (a === i ? a : i)))
-  const shift = useCanvasShift()
+  const layer = useRef<HTMLDivElement>(null)
+  useHeldLayer(layer)
   // THE HERO'S INTRO, played by scroll while the page is held (journey.ts HERO_L). The sphere stays put throughout, and
   // each step has the stage to itself: one leaves before the next arrives.
   //   1. the promise: the headline, its paragraph and the two buttons (on load)
-  //   2. the problem: they lift away; "The challenges we solve" and the four tags rise in, hold, then lift away
-  //   3. the answer: the closing line arrives centre stage with the two buttons back under it (building new -> Plan a
-  //      new GCC, already running -> Optimise), a gold rule draws beneath; then the journey carries on as before
+  //   2. the problem: they lift away; "The challenges we solve" and the four tags rise in and hold, then the page moves on
+  //   3. the answer: the closing line and the two buttons are the intro to "What makes Finism different", sitting above
+  //      its cards and giving way to them as the deck arrives
   const H = useHero()
   const ph = (a: number, b: number) => (t: number) => { const x = Math.min(1, Math.max(0, (t - a) / (b - a))); return x * x * (3 - 2 * x) }
   const R = (f: (t: number) => number) => useTransform(H, (t) => (rich ? f(t) : 0)) // eslint-disable-line react-hooks/rules-of-hooks
-  const e1 = R(ph(0.05, 0.22)), in2 = R(ph(0.22, 0.38)), out2 = R(ph(0.54, 0.68)), e3 = R(ph(0.66, 0.84)), rule = R(ph(0.78, 0.96))
+  const e1 = R(ph(0.05, 0.25)), in2 = R(ph(0.28, 0.52))
   const heroOp = useTransform(e1, (t) => 1 - t), heroY = useTransform(e1, (t) => U(-70 * t)), heroScale = useTransform(e1, (t) => 1 - 0.05 * t)
-  const tagsOn = useTransform([in2, out2] as MotionValue<number>[], ([a, b]: number[]) => (rich ? a * (1 - b) : 1))
-  const tagsLift = useTransform([in2, out2] as MotionValue<number>[], ([a, b]: number[]) => U(rich ? 50 * (1 - a) - 60 * b : 0))
-  const labelScale = useTransform(in2, (t) => (rich ? 0.86 + 0.14 * t : 1))
-  const lineOn = useTransform(e3, (t) => (rich ? t : 1)), lineY = useTransform(e3, (t) => U(36 * (1 - t)))
-  // the buttons: in the hero until it leaves, then (while hidden) moved under the closing line, where they come back
-  const BTN_A = 536, BTN_B = 540
-  const btnOp = useTransform(H, (t) => (!rich ? 1 : t < 0.45 ? 1 - ph(0.05, 0.22)(t) : ph(0.7, 0.88)(t)))
-  const btnY = useTransform(H, (t) => U(!rich || t < 0.45 ? -70 * ph(0.05, 0.22)(t) : BTN_B - BTN_A + 30 * (1 - ph(0.7, 0.88)(t))))
-  const btnPe = useTransform(btnOp, (o) => (o > 0.2 ? 'auto' : 'none'))
+  const tagsOn = useTransform(in2, (a) => (rich ? a : 1))
+  // the label leaves with its tags once the page moves on (they ride the sinking bowl; it would otherwise slide off alone)
+  const labelOut = useJ(P, (p) => 1 - Math.min(1, Math.max(0, (p - view.vhd / 2 - 40) / 160)), 1)
+  const labelOp = useTransform([tagsOn, labelOut] as MotionValue<number>[], ([a, b]: number[]) => a * b)
+  const tagsLift = useTransform(in2, (a) => U(rich ? 50 * (1 - a) : 0))
+  const btnPe = useTransform(heroOp, (o) => (o > 0.2 ? 'auto' : 'none'))
+  // the intro to the cards: shrinks away as card 01 appears in its place
+  const introOut = useJ(P, (p) => ph(HANDOFF[0], HANDOFF[1])(p), 0)
+  const introOp = useTransform(introOut, (t) => 1 - t), introScale = useTransform(introOut, (t) => 1 - 0.1 * t)
+  const introPe = useTransform(introOp, (o) => (o > 0.2 ? 'auto' : 'none'))
+  // the section's heading arrives with card 01, after the intro has gone
+  const headIn = useJ(P, (p) => ph(HANDOFF[1], HANDOFF[2])(p), 1), headY = useTransform(headIn, (t) => U(24 * (1 - t)))
 
   return (
     <div className="w-full overflow-x-clip bg-pale">
-    <div ref={root} id="journey-root" className="landing relative mx-auto" style={{ width: 'min(100%, 213vh)', height: u(PAGE_H + (rich ? HOLD_TOTAL + HERO_L : 0)), ['--u' as string]: 'calc(min(100vw, 213vh) / 1920)' }}>
+    <div ref={root} id="journey-root" className="landing relative mx-auto" style={{ width: 'min(100%, 213vh)', height: u(PAGE_H + (rich ? HOLD_TOTAL + HERO_L + FREEZE_TOTAL : 0)), ['--u' as string]: 'calc(min(100vw, 213vh) / 1920)' }}>
       {/* its own layer: during a hold the whole canvas is carried down against the scroll, so it is moved, not repainted */}
-      <motion.div className="absolute left-0 top-0 w-full" style={{ y: shift, height: u(PAGE_H), willChange: 'transform' }}>
+      <motion.div ref={layer} className="absolute left-0 top-0 w-full" style={{ height: u(PAGE_H), willChange: 'transform' }}>
       {/* ---------- backgrounds (below the 3D orb) ---------- */}
       <A z={false} y={4260} h={2630} w={1920} className="rounded-t-[40px] bg-ink" style={{ left: 'calc((100% - 100vw) / 2)', width: '100vw', borderTopLeftRadius: u(40), borderTopRightRadius: u(40) }} />
       <FooterFx />
@@ -185,9 +190,7 @@ export default function Desktop() {
       <A x={420} y={404} w={1080} className="text-center font-body font-normal text-white/90" style={{ fontSize: fs(21), lineHeight: 1.45 }} reveal delay={0.25}>
         A launch is a milestone. A centre that keeps delivering business value is the outcome. Finism designs it around your operating objectives and stays accountable from first decision to scale.
       </A>
-      </motion.div>
-      <motion.div className="absolute inset-0" style={{ opacity: btnOp, y: btnY, pointerEvents: btnPe, zIndex: 3 }}>
-      <A x={0} y={BTN_A} w={1920} h={53} reveal delay={0.35}>
+      <A x={0} y={536} w={1920} h={53} reveal delay={0.35}>
         <div className="flex h-full items-center justify-center" style={{ gap: u(16) }}>
           <PillBtn to="/plan-your-gcc/readiness-check" label="Plan a new GCC" fill="bg-white" labelColor="#3b1f70" arrow={IMG.arrowInk} />
           <PillBtn to="/plan-your-gcc/strategy-session" label="Optimise an existing centre" fill="border border-solid border-white/45 bg-white/[.08]" labelColor="#fff" arrow={IMG.arrowWhite} />
@@ -198,25 +201,34 @@ export default function Desktop() {
       <Chip P={P} cx={1632.5} cy={674.5} w={279} rot={-1.05} text="Unclear accountability" show={tagsOn} lift={tagsLift} dot={IMG.chipDotB} depth={70} i={1} />
       <Chip P={P} cx={1326.5} cy={827.5} w={227} rot={7.07} text="Difficulty scaling" show={tagsOn} lift={tagsLift} dot={IMG.chipDotB} depth={110} i={2} />
       <Chip P={P} cx={594} cy={827.5} w={392} rot={-7.07} text="Not delivering what was planned" show={tagsOn} lift={tagsLift} dot={IMG.chipDotA} depth={100} i={3} />
-      <A x={0} y={rich ? 560 : 630} w={1920}>
-        <motion.div className="flex items-center justify-center font-body font-medium uppercase text-[#cdb8ff]" style={{ opacity: tagsOn, scale: labelScale, y: tagsLift, fontSize: fs(26, 15), letterSpacing: '0.18em', gap: u(22) }}>
+      <A x={0} y={rich ? 390 : 630} w={1920}>
+        <motion.div className="flex items-center justify-center font-body font-medium uppercase text-[#cdb8ff]" style={{ opacity: labelOp, y: tagsLift, willChange: 'transform, opacity', fontSize: fs(26, 15), letterSpacing: '0.18em', gap: u(22) }}>
           <span className="h-px bg-[#cdb8ff]/55" style={{ width: u(70) }} />The challenges we solve<span className="h-px bg-[#cdb8ff]/55" style={{ width: u(70) }} />
         </motion.div>
       </A>
-      <A x={260} y={rich ? 380 : 960} w={1400}>
-        <motion.div className="relative text-center font-sans font-medium" style={{ opacity: lineOn, y: lineY, fontSize: fs(36, 22), lineHeight: 1.25 }}>
-          <span className="block bg-clip-text !text-transparent" style={{ backgroundImage: 'linear-gradient(90deg, #ffffff 0%, #ece6fa 45%, #cdb8ff 100%)' }}>Building new or already running a centre,<br />we help it keep delivering.</span>
-          <motion.span aria-hidden className="absolute left-1/2 block h-[2px] origin-center rounded-full bg-gradient-to-r from-transparent via-[#ffd166] to-transparent" style={{ bottom: "-0.7em", width: "26%", x: '-50%', scaleX: rule, opacity: rule }} />
-        </motion.div>
-      </A>
-
       </>)}
 
-      {/* ---------- what makes Finism different ---------- */}
-      <A x={182} y={1542} w={276} reveal><h2 className="whitespace-nowrap !font-sans font-medium !tracking-normal !text-white" style={{ fontSize: fs(48, 30), lineHeight: 1.264 }}>What makes</h2></A>
-      <A x={1423} y={1542} w={350} reveal delay={0.1}><p className="whitespace-nowrap font-sans font-medium !text-white" style={{ fontSize: fs(48, 30), lineHeight: 1.264 }}>Finism different?</p></A>
+      {/* ---------- what makes Finism different: its intro, then the cards ---------- */}
+      <motion.div className="absolute inset-0" style={{ opacity: introOp, scale: introScale, transformOrigin: `${u(960)} ${u(1572)}`, pointerEvents: introPe, zIndex: 3 }}>
+      <A x={480} y={INTRO_Y} w={960} reveal>
+        <div className="relative text-center font-sans font-medium" style={{ fontSize: fs(36, 22), lineHeight: 1.25 }}>
+          <span className="block bg-clip-text !text-transparent" style={{ backgroundImage: 'linear-gradient(90deg, #ffffff 0%, #ece6fa 45%, #cdb8ff 100%)' }}>Building new or already running a centre,<br />we help it keep delivering.</span>
+          <span aria-hidden className="absolute left-1/2 block h-[2px] w-[26%] -translate-x-1/2 rounded-full bg-gradient-to-r from-transparent via-[#ffd166] to-transparent" style={{ bottom: '-0.7em' }} />
+        </div>
+      </A>
+      <A x={0} y={INTRO_Y + 150} w={1920} h={53} reveal delay={0.15}>
+        <div className="flex h-full items-center justify-center" style={{ gap: u(16) }}>
+          <PillBtn to="/plan-your-gcc/readiness-check" label="Plan a new GCC" fill="bg-white" labelColor="#3b1f70" arrow={IMG.arrowInk} />
+          <PillBtn to="/plan-your-gcc/strategy-session" label="Optimise an existing centre" fill="border border-solid border-white/45 bg-white/[.08]" labelColor="#fff" arrow={IMG.arrowWhite} />
+        </div>
+      </A>
+      </motion.div>
+      <motion.div className="pointer-events-none absolute inset-0" style={{ opacity: headIn, y: headY }}>
+      <A x={182} y={1542} w={276}><h2 className="whitespace-nowrap !font-sans font-medium !tracking-normal !text-white" style={{ fontSize: fs(48, 30), lineHeight: 1.264 }}>What makes</h2></A>
+      <A x={1423} y={1542} w={350}><p className="whitespace-nowrap font-sans font-medium !text-white" style={{ fontSize: fs(48, 30), lineHeight: 1.264 }}>Finism different?</p></A>
+      </motion.div>
       <CoreCircle P={P} />
-      <Deck P={P} items={deck} />
+      <Deck P={P} items={deck} handoff />
 
       {/* ---------- why companies build a GCC ---------- */}
       <A x={622} y={2289} w={676} reveal className="text-center">

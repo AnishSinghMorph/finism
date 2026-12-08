@@ -1,3 +1,4 @@
+import { smooth } from '../../components/useSmoothScroll'
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion, useMotionValueEvent, useScroll, useSpring, useTransform } from 'motion/react'
 import { rich } from '../../components/rich'
@@ -54,7 +55,9 @@ export default function ControlScene() {
   const ref = useRef<HTMLElement>(null)
   // scroll drives it: the section holds the two cards still in the middle of the screen while you scroll through the
   // five models; each step swaps the card, its line fills with the scroll, Build-Operate-Transfer fills desk by desk
-  const { scrollYProgress: t } = useScroll({ target: ref, offset: ['start 0.2', 'end 0.8'] })
+  // the progress runs exactly over the stretch where the section is pinned (it fills the screen, so start start -> end
+  // end), each model getting an equal share: the model shown is always the one the scroll is on
+  const { scrollYProgress: t } = useScroll({ target: ref, offset: ['start start', 'end end'] })
   const x = useTransform(t, (v) => Math.min(N - 0.0001, Math.max(0, v * N)))
   const [k, setK] = useState(0), [lit, setLit] = useState(COUNT[1])
   useMotionValueEvent(x, 'change', (v) => {
@@ -65,7 +68,11 @@ export default function ControlScene() {
   })
   const fills = ORDER.map((_, i) => useTransform(x, (v) => Math.min(1, Math.max(0, v - i))))
   // the lines are buttons: scroll to that model
-  const go = (i: number) => { const el = ref.current; if (!el) return; const top = el.getBoundingClientRect().top + window.scrollY, vh = window.innerHeight, span = el.offsetHeight - vh * 0.6; window.scrollTo({ top: top - vh * 0.2 + span * ((i + 0.3) / N), behavior: 'smooth' }) }
+  const go = (i: number) => {
+    const el = ref.current; if (!el) return
+    const top = el.getBoundingClientRect().top + window.scrollY + (el.offsetHeight - window.innerHeight) * ((i + 0.4) / N)
+    if (smooth.lenis) smooth.lenis.scrollTo(top); else window.scrollTo({ top, behavior: 'smooth' })
+  }
   const m = ORDER[k]
   // the control reading glides (a spring on transforms, no layout work while scrolling)
   const level = useSpring(lit / DESKS, { stiffness: 140, damping: 26 })
@@ -74,13 +81,11 @@ export default function ControlScene() {
 
 
   return (
-    <section ref={ref} className="relative bg-pale" style={{ height: rich ? `${N * 50 + 60}vh` : 'auto' }}>
+    <section ref={ref} className="relative bg-pale" style={{ height: rich ? `${N * 55 + 100}svh` : 'auto' }}>
       {/* two equal halves: the model card and the floor, the card as tall as the floor; the control reading under the floor */}
-      <div className={`${rich ? 'sticky top-[max(5.5rem,calc(50svh-15rem))]' : ''} grid content-center gap-x-[min(4vw,56px)] gap-y-6 px-6 py-12 lg:py-14 lg:grid-cols-2 lg:px-[max(3rem,calc(50%-604px))]`}>
+      <div className={`${rich ? 'sticky top-0 min-h-svh content-start pt-[max(6rem,calc(50svh-16rem))] pb-12' : 'content-center py-12 lg:py-14'} grid gap-x-[min(4vw,56px)] gap-y-6 px-6 lg:grid-cols-2 lg:px-[max(3rem,calc(50%-604px))]`}>
         <div className="relative lg:min-h-[21rem]">
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.article key={k} className="relative flex flex-col overflow-hidden rounded-[clamp(22px,2.2vw,32px)] border border-solid border-[#3b1f70]/8 bg-white p-5 lg:h-full lg:p-8 shadow-[0_30px_70px_-40px_rgba(59,31,112,.45)]"
-              initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }} transition={{ duration: 0.4, ease }}>
+            <article className="relative flex flex-col overflow-hidden rounded-[clamp(22px,2.2vw,32px)] border border-solid border-[#3b1f70]/8 bg-white p-5 lg:h-full lg:p-8 shadow-[0_30px_70px_-40px_rgba(59,31,112,.45)]">
               <span aria-hidden className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full bg-[radial-gradient(circle,rgba(169,141,221,.28),rgba(169,141,221,0)_70%)]" />
               {/* the five models as thin lines; the one in front fills as you scroll */}
               <div className="relative -my-2 flex gap-1.5">
@@ -92,6 +97,10 @@ export default function ControlScene() {
                   </button>
                 ))}
               </div>
+              {/* only the model's content swaps (the shell and the lines stay): out and in together, no waiting */}
+              <div className="relative grid flex-1">
+              <AnimatePresence initial={false}>
+              <motion.div key={k} className="col-start-1 row-start-1 flex flex-col" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.3, ease }}>
               <div className="relative mt-4 flex items-center gap-3 lg:mt-6">
                 <span className="grid h-10 w-10 place-items-center rounded-full bg-[#f1ecfb] text-[#6d3fc0]"><Icon i={k} /></span>
                 <span className="font-body text-[12px] font-semibold uppercase tracking-[.2em] text-purple">Model 0{k + 1} <span className="text-[#3b1f70]/35">/ 0{N}</span></span>
@@ -111,8 +120,10 @@ export default function ControlScene() {
                   </span>
                 </div>
               </div>
-            </motion.article>
-          </AnimatePresence>
+              </motion.div>
+              </AnimatePresence>
+              </div>
+            </article>
         </div>
 
         <div className="mx-auto h-full w-full max-w-[300px] [container-type:inline-size] lg:max-w-none"><Floor lit={lit} full={lit === DESKS} /></div>

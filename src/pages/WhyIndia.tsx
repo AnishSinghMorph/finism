@@ -46,7 +46,7 @@ export default function WhyIndia() {
       {/* the Insights pages' purple opening; the model: three glass cards floating over their platform */}
       <DarkBlock fade="0px" round={false}>
         <HeadHero title={<>Where the talent, the ecosystem<br className="hidden sm:block" /> and <Glow>the support</Glow> already are.</>} intro="Three reasons companies place their centres in India."
-          art={{ node: <HoloArt w={1100} h={446} shift={4.4} base={[{ src: cBase }]} floats={[{ src: cLeft, origin: '17% 90%', delay: -1.6 }, { src: cRight, origin: '74% 90%', delay: -3.1 }, { src: cCentre, origin: '46% 85%', delay: 0 }]} />, className: 'w-[min(90vw,460px)] sm:w-[max(36vw,520px)]', height: 'h-[500px] sm:h-[max(38vw,600px)]' }} />
+          art={{ node: <HoloArt w={1100} h={446} shift={4.4} base={[{ src: cBase }]} floats={[{ src: cLeft, origin: '17% 90%', delay: -1.6 }, { src: cRight, origin: '74% 90%', delay: -3.1 }, { src: cCentre, origin: '46% 85%', delay: 0 }]} />, className: 'w-[min(90vw,460px)] sm:w-[max(36vw,520px)]', ratio: 1100 / 446 }} />
       </DarkBlock>
       <section className="px-4 pt-14 sm:px-6 lg:pt-20">
         <div ref={stack} className="mx-auto flex max-w-[1520px] flex-col gap-[30vh] pb-[10vh]">

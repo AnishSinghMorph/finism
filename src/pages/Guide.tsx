@@ -6,7 +6,7 @@ import CtaBand from '../components/CtaBand'
 import Stub from './Stub'
 import { guides } from '../content'
 
-// Placeholder guide template until Finism supplies the written guides.
+// A guide: why it matters (the banner line), then what to know, what to decide and what to do next.
 export default function Guide() {
   const { slug } = useParams()
   const i = guides.findIndex((g) => g.slug === slug)
@@ -15,15 +15,21 @@ export default function Guide() {
   return (
     <>
       <DarkBlock fade="0px" round={false}>
-        <HeadHero title={<>{g.title}<Glow>.</Glow></>} intro="Placeholder: a plain-language summary of this guide will go here." />
+        <HeadHero title={<>{g.title}<Glow>.</Glow></>} intro={g.intro} />
       </DarkBlock>
       <div className="h-10 lg:h-14" />
       <section className="px-6">
         <div className="mx-auto max-w-3xl space-y-12">
-          {['What to know', 'What to decide', 'What to do next'].map((h) => (
+          {([['What to know', g.know], ['What to decide', g.decide], ['What to do next', g.next]] as const).map(([h, items]) => (
             <Reveal key={h}>
               <h2 className="text-3xl font-medium">{h}</h2>
-              <p className="mt-3 text-lg leading-relaxed text-muted">Placeholder text. Finism will supply the written guide content for this section. It will be plain language, with no forms and no sales pitch.</p>
+              <ul className="mt-5 space-y-3">
+                {items.map((t) => (
+                  <li key={t} className="flex gap-4 text-lg leading-relaxed text-muted">
+                    <span aria-hidden className="mt-[.7em] h-1.5 w-1.5 shrink-0 rounded-full bg-purple" />{t}
+                  </li>
+                ))}
+              </ul>
             </Reveal>
           ))}
           <Reveal><Link to={`/insights/guides/${nxt.slug}`} className="inline-block text-[15px] font-medium text-purple">Next guide: {nxt.title} →</Link></Reveal>
