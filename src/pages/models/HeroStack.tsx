@@ -99,7 +99,8 @@ export default function HeroStack() {
   const [c, setC] = useState(0)
   useEffect(() => { if (!rich) return; const id = setInterval(() => setC((x) => x + 1), 1400); return () => clearInterval(id) }, [])
   return (
-    <section className="relative flex flex-col items-center gap-6 px-6 pb-16 pt-32 sm:px-8 lg:gap-4 lg:pb-16 lg:pt-36">
+    // the same height and top spacing as every other banner (HeadHero); the stack sits in the room left under the text
+    <section className="relative flex flex-col items-center gap-6 overflow-hidden px-6 pb-8 pt-28 sm:h-[clamp(540px,min(44vw,78svh),960px)] sm:px-8 lg:gap-4 lg:pt-[max(7rem,6.6vw)]">
       {/* a faint dot grid behind */}
       <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(rgba(205,184,255,.22)_1px,transparent_1.6px)] [background-size:30px_30px] [mask-image:radial-gradient(ellipse_70%_60%_at_50%_55%,#000_30%,transparent_80%)]" />
       <div className="relative text-center">
@@ -111,7 +112,7 @@ export default function HeroStack() {
         <motion.p {...enter(0.35)} className="mx-auto mt-5 max-w-[30em] font-body text-[17px] leading-[1.55] text-white/80 lg:text-[18px]">No model is best for everyone. Compare them on control, speed and investment.</motion.p>
       </div>
       {/* below the text: the stack centred; the models step in the hero's bottom-left corner, in line with the logo */}
-      <motion.div {...enter(0.3)} className="relative mx-auto w-full max-w-[min(600px,92vw)] lg:mt-4"><Stack a={rich ? c % 5 : 4} /></motion.div>
+      <motion.div {...enter(0.3)} className="relative mx-auto flex w-full max-w-[min(600px,92vw)] flex-1 items-center lg:mt-2"><Stack a={rich ? c % 5 : 4} /></motion.div>
       <motion.div {...enter(0.5)} className="absolute bottom-10 left-[max(2.5rem,calc(50%-44rem))] hidden w-[17rem] lg:block"><Steps c={c} /></motion.div>
     </section>
   )

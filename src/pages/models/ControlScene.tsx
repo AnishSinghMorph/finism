@@ -1,4 +1,4 @@
-import { smooth } from '../../components/useSmoothScroll'
+import { smooth, wheelGate } from '../../components/useSmoothScroll'
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion, useMotionValueEvent, useScroll, useSpring, useTransform } from 'motion/react'
 import { rich } from '../../components/rich'
@@ -63,16 +63,40 @@ export default function ControlScene() {
   useMotionValueEvent(x, 'change', (v) => {
     const i = Math.floor(v), f = v - i, m = ORDER[i]
     setK((o) => (o === i ? o : i))
-    const n = m.rising ? Math.round(COUNT[2] + (DESKS - COUNT[2]) * Math.min(1, Math.max(0, (f - 0.1) / 0.75))) : COUNT[m.control]
+    // (Build-Operate-Transfer hands over desk by desk on the way in: full by the time it is centred)
+    const n = m.rising ? Math.round(COUNT[2] + (DESKS - COUNT[2]) * Math.min(1, Math.max(0, f / 0.5))) : COUNT[m.control]
     setLit((o) => (o === n ? o : n))
   })
-  const fills = ORDER.map((_, i) => useTransform(x, (v) => Math.min(1, Math.max(0, v - i))))
+  const fills = ORDER.map((_, i) => useTransform(x, (v) => Math.min(1, Math.max(0, (v - i) / 0.5))))
   // the lines are buttons: scroll to that model
-  const go = (i: number) => {
-    const el = ref.current; if (!el) return
-    const top = el.getBoundingClientRect().top + window.scrollY + (el.offsetHeight - window.innerHeight) * ((i + 0.4) / N)
-    if (smooth.lenis) smooth.lenis.scrollTo(top); else window.scrollTo({ top, behavior: 'smooth' })
+  // each model rests at the middle of its share of the scroll
+  const stepY = (i: number) => { const el = ref.current!; return el.getBoundingClientRect().top + window.scrollY + (el.offsetHeight - window.innerHeight) * ((i + 0.5) / N) }
+  const lock = useRef({ on: false, done: true, last: 0 })
+  const glide = (y: number) => {
+    const L = lock.current; L.on = true; L.done = false
+    if (smooth.lenis) smooth.lenis.scrollTo(y, { duration: 0.85, onComplete: () => { L.done = true } })
+    else { window.scrollTo({ top: y, behavior: 'smooth' }); setTimeout(() => { L.done = true }, 850) }
   }
+  const go = (i: number) => { if (ref.current) glide(stepY(i)) }
+  // one wheel gesture = one model: while the section is pinned the wheel is taken over, each gesture glides to the
+  // next (or previous) model and the rest of that gesture (trackpad momentum) is swallowed; past the first or last
+  // model the page scrolls on as normal
+  useEffect(() => {
+    if (!rich) return
+    wheelGate.fn = (d) => {
+      const el = ref.current, ln = smooth.lenis
+      if (!el || !ln || !(d.event instanceof WheelEvent) || !d.deltaY) return true
+      const L = lock.current, now = performance.now(), quiet = now - L.last > 240
+      if (L.on) { L.last = now; if (!(L.done && quiet)) return false; L.on = false }
+      const y = ln.scroll, dir = Math.sign(d.deltaY), a = stepY(0), b = stepY(N - 1), gap = (b - a) / (N - 1)
+      if (y < a - 2) { if (dir > 0 && ln.targetScroll + d.deltaY >= a) { L.last = now; glide(a); return false } return true }
+      if (y > b + 2) { if (dir < 0 && ln.targetScroll + d.deltaY <= b) { L.last = now; glide(b); return false } return true }
+      const cur = Math.min(N - 1, Math.max(0, Math.round((y - a) / gap))), nxt = cur + dir
+      if (nxt < 0 || nxt > N - 1) return true
+      L.last = now; glide(stepY(nxt)); return false
+    }
+    return () => { wheelGate.fn = null }
+  }, [])
   const m = ORDER[k]
   // the control reading glides (a spring on transforms, no layout work while scrolling)
   const level = useSpring(lit / DESKS, { stiffness: 140, damping: 26 })
