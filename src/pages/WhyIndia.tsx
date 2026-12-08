@@ -65,7 +65,7 @@ export default function WhyIndia() {
   return (
     <>
       {/* the purple opening shared with the other pages: the map of India */}
-      <DarkBlock fade="0px">
+      <DarkBlock round={false} fade="0px">
         <HeadHero full title={<>Where the talent, the ecosystem<br className="hidden sm:block" /> and <Glow>the support</Glow> already are.</>} intro="Three reasons companies place their centres in India."
           art={{ node: <IndiaMap />, className: ART_W, ratio: 720 / 790 }} />
       </DarkBlock>

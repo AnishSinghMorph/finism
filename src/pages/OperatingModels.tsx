@@ -8,7 +8,7 @@ export default function OperatingModels() {
   return (
     <>
       {/* a short fade, so the black gives way before the glow ends (no dark band across the middle) */}
-      <DarkBlock fade="520px"><HeroStack /></DarkBlock>
+      <DarkBlock round={false} fade="520px"><HeroStack /></DarkBlock>
       <ControlScene />
     </>
   )
