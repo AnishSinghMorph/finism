@@ -7,7 +7,7 @@ import { models } from '../../content'
 // Operating Models (Figma 247:287), the whole page: a GCC floor (40 seats in four pods on a dark plate). The desks that light up are the control
 // you hold under each model, so the five read from least to most control:
 //   Employer of Record   8 desks            Managed GCC   24 desks
-//   Hybrid               24 desks ("Varies")
+//   Hybrid               shifts between 16 and 32 desks ("Varies")
 //   Build-Operate-Transfer   starts at 16 and hands over desk by desk to all 40 as you scroll ("Rises over time")
 //   Company-owned        the whole floor, and the floor's outline lights
 // Held in the middle of the screen while you scroll: the model as a card on the left (it fades from one model to the
@@ -98,9 +98,14 @@ export default function ControlScene() {
     return () => { wheelGate.fn = null }
   }, [])
   const m = ORDER[k]
+  // Hybrid's control "varies": its floor keeps shifting between less and more (16 <-> 32 desks), so it never reads
+  // the same as Managed GCC's steady 24
+  const [alt, setAlt] = useState(false)
+  useEffect(() => { if (!rich || !m.varies) return; setAlt(true); const id = setInterval(() => setAlt((a) => !a), 1300); return () => clearInterval(id) }, [m.varies])
+  const shown = rich && m.varies ? (alt ? 32 : 16) : lit
   // the control reading glides (a spring on transforms, no layout work while scrolling)
-  const level = useSpring(lit / DESKS, { stiffness: 140, damping: 26 })
-  useEffect(() => { level.set(lit / DESKS) }, [lit, level])
+  const level = useSpring(shown / DESKS, { stiffness: 140, damping: 26 })
+  useEffect(() => { level.set(shown / DESKS) }, [shown, level])
   const knobX = useTransform(level, (v) => `${v * 100}%`)
 
 
@@ -150,7 +155,7 @@ export default function ControlScene() {
             </article>
         </div>
 
-        <div className="mx-auto h-full w-full max-w-[300px] [container-type:inline-size] lg:max-w-none"><Floor lit={lit} full={lit === DESKS} /></div>
+        <div className="mx-auto h-full w-full max-w-[300px] [container-type:inline-size] lg:max-w-none"><Floor lit={shown} full={shown === DESKS} /></div>
 
         <div className="hidden lg:block" />
         {/* the control reading, under the floor */}

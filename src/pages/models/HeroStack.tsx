@@ -24,7 +24,7 @@ function Stack({ a }: { a: number }) {
   useEffect(() => { if (!rich) return; const id = setInterval(() => setLit([0, 0, 0].map(() => Math.floor(Math.random() * 25))), 1500); return () => clearInterval(id) }, [])
 
   return (
-    <motion.svg viewBox="-90 0 680 450" className="mx-auto block w-full max-w-[600px] overflow-visible" aria-hidden
+    <motion.svg viewBox="-90 0 680 450" className="mx-auto block w-full max-w-[600px] overflow-visible sm:h-full sm:w-auto sm:max-w-full" aria-hidden
       animate={rich ? { y: [0, -6, 0] } : undefined} transition={{ duration: 7, ease: 'easeInOut', repeat: Infinity }}>
       <defs>
         <linearGradient id="st-face" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#cdb8ff" stopOpacity=".2" /><stop offset=".55" stopColor="#6d3fc0" stopOpacity=".14" /><stop offset="1" stopColor="#3b1f70" stopOpacity=".1" /></linearGradient>
@@ -112,7 +112,7 @@ export default function HeroStack() {
         <motion.p {...enter(0.35)} className="mx-auto mt-5 max-w-[30em] font-body text-[17px] leading-[1.55] text-white/80 lg:text-[18px]">No model is best for everyone. Compare them on control, speed and investment.</motion.p>
       </div>
       {/* below the text: the stack centred; the models step in the hero's bottom-left corner, in line with the logo */}
-      <motion.div {...enter(0.3)} className="relative mx-auto flex w-full max-w-[min(600px,92vw)] flex-1 items-center lg:mt-2"><Stack a={rich ? c % 5 : 4} /></motion.div>
+      <motion.div {...enter(0.3)} className="relative mx-auto flex w-full max-w-[min(600px,92vw)] justify-center sm:min-h-0 sm:flex-1 lg:mt-2"><Stack a={rich ? c % 5 : 4} /></motion.div>
       <motion.div {...enter(0.5)} className="absolute bottom-10 left-[max(2.5rem,calc(50%-44rem))] hidden w-[17rem] lg:block"><Steps c={c} /></motion.div>
     </section>
   )
