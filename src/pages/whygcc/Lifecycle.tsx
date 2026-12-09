@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'motion/react'
 import { rich } from '../../components/rich'
+import { HOLD, useMedia } from '../../components/useMedia'
 import { smooth } from '../../components/useSmoothScroll'
 import { buyerQs, lifecycle } from '../../content'
 import s1q1 from '../../assets/why/life-1-1.webp'
@@ -69,6 +70,11 @@ function Card({ c }: { c: (typeof CARDS)[number] }) {
                         <ul className="mt-1 pb-3">
                           {dt.checks.map((x) => <li key={x} className="relative py-1 pl-4 font-body text-[14px] text-muted before:absolute before:left-0 before:top-[.8em] before:h-1.5 before:w-1.5 before:rounded-full before:bg-[#a98ddd] lg:text-[clamp(13px,min(.9vw,2svh),16px)]">{x}</li>)}
                         </ul>
+                        {/* phones and tablets: the question's photograph (and its outcome) right here, as the side column is laptop only */}
+                        <div className="relative mb-4 aspect-[16/10] overflow-hidden rounded-[14px] bg-[#2a1d48] lg:hidden">
+                          <img src={PICS[c.n][k]} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
+                          {dt.outcome && <p className="absolute inset-x-3 bottom-3 rounded-[12px] bg-black/55 px-4 py-3 font-body text-[14px] text-white"><span className="font-semibold text-[#ffd166]">Outcome:</span> {dt.outcome}</p>}
+                        </div>
                       </motion.div>
                     )}
                   </AnimatePresence>
@@ -97,21 +103,32 @@ export default function Lifecycle() {
   const ref = useRef<HTMLElement>(null)
   const { scrollYProgress: p } = useScroll({ target: ref, offset: ['start start', 'end end'] })
   const [a, setA] = useState(0)
-  useMotionValueEvent(p, 'change', (v) => { const i = Math.min(TOTAL - 1, Math.floor(v * TOTAL)); setA((x) => (x === i ? x : i)) })
+  // played by scroll (held on screen) only where a card fits on one screen; elsewhere the tabs switch the card
+  const fits = useMedia(HOLD), hold = rich && fits
+  useMotionValueEvent(p, 'change', (v) => { if (!hold) return; const i = Math.min(TOTAL - 1, Math.floor(v * TOTAL)); setA((x) => (x === i ? x : i)) })
   const stage = a
   const go = (n: number) => {
+    if (!hold) { setA(n); return }
     const el = ref.current; if (!el) return
     const top = el.getBoundingClientRect().top + window.scrollY + (el.offsetHeight - window.innerHeight) * ((n + 0.5) / TOTAL)
     if (smooth.lenis) smooth.lenis.scrollTo(top); else window.scrollTo({ top, behavior: 'smooth' })
   }
 
   return (
-    <section ref={ref} className="relative bg-[#241640]" style={{ height: rich ? `${TOTAL * 70 + 100}svh` : 'auto' }}>
-      <div className={`${rich ? 'sticky top-0 flex min-h-svh flex-col justify-center' : ''} overflow-hidden px-5 pb-[clamp(18px,4svh,64px)] pt-[clamp(5rem,12svh,8rem)] sm:px-8`}>
+    <section ref={ref} className="relative bg-[#241640]" style={{ height: hold ? `${TOTAL * 70 + 100}svh` : 'auto' }}>
+      <div className={`${hold ? 'sticky top-0 flex min-h-svh flex-col justify-center' : 'pb-14'} overflow-hidden px-5 pb-[clamp(18px,4svh,64px)] pt-[clamp(5rem,12svh,8rem)] sm:px-8`}>
         <h2 className="!font-sans font-medium !tracking-normal !text-white lg:mx-auto lg:w-[min(62vw,1180px)]" style={{ fontSize: 'clamp(28px, min(2.4vw, 5svh), 46px)', lineHeight: 1.15 }}>Explore the <span className="!text-[#8b5cf6]">lifecycle</span></h2>
         <p className="mt-3 font-body text-[16px] text-white/90 lg:mx-auto lg:w-[min(62vw,1180px)] lg:text-[clamp(16px,1.1vw,20px)]">Choose a stage to see how each question is handled. Every stage ends in an outcome you can measure.</p>
 
         {/* the cards: the one in front, the next waiting blurred at the right, the ones before gone to the left */}
+        {!hold ? (
+          // phones, tablets, short screens: just the chosen stage's card, in the flow (it grows with its open question)
+          <div className="relative mt-6 lg:mx-auto lg:w-[min(62vw,1180px)]">
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div key={a} initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -24 }} transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}><Card c={CARDS[a]} /></motion.div>
+            </AnimatePresence>
+          </div>
+        ) : (
         <div className="relative mt-6 lg:mt-[clamp(10px,2svh,36px)] lg:mx-auto lg:w-[min(62vw,1180px)]">
           <div className="invisible" aria-hidden><Card c={CARDS[0]} /></div>
           {CARDS.map((c, i) => {
@@ -127,6 +144,7 @@ export default function Lifecycle() {
             )
           })}
         </div>
+        )}
 
         {/* the stages: the open one's gold line is full; a tab takes you to its stage */}
         <div className="mt-5 flex justify-center gap-5 lg:mt-[clamp(10px,2svh,32px)]" role="tablist" aria-label="Lifecycle stage">

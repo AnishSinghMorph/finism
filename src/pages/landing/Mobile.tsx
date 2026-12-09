@@ -40,20 +40,115 @@ function HeroBtn({ to, label, cls, arrow }: { to: string; label: string; cls: st
     </Link>
   )
 }
-// a glass tag centred on (x, y) of the hero canvas; fades itself in (so its blur never pops), then floats
-function Tag({ i, x, y, rot, text, dot, fade }: { i: number; x: number; y: number; rot: number; text: string; dot: string; fade: MotionValue<number> }) {
+// THE OPENING (phones and tablets): the desktop's three states, played by scroll while the section is pinned.
+//   1. the headline, its paragraph and buttons over the sphere's glowing lower arc
+//   2. the sphere shrinks to a whole dark ball mid-screen: "The challenges we solve." inside it, the four problems around
+//      it, each with a cursor pointing at it
+//   3. the ball sinks; the closing line and the "Why Finism" button appear above it, the button on its top
+// Then the deck section's travelling sphere takes the ball from where it rests (see DeckScene).
+const smt = (t: number, a: number, b: number) => { const x = Math.min(1, Math.max(0, (t - a) / (b - a))); return x * x * (3 - 2 * x) }
+// the ball's size and centres on the pinned screen (px): mid-screen for state 2, lower for state 3
+export function ballGeo() {
+  const W = Math.min(window.innerWidth, 640), vh = window.innerHeight
+  const r = Math.min(W * 0.34, vh * 0.2)
+  return { r, mid: vh * 0.5, low: vh * 0.56 + r }
+}
+function HeroM({ G, tab }: { G: typeof PHONE; tab: boolean }) {
+  const TAGS_M = [
+    { t: 'Fragmented delivery', x: 0.36, offset: -72, rot: -4, dot: 0 },
+    { t: 'Unclear accountability', x: 0.64, offset: -24, rot: 3, dot: 1 },
+    { t: 'Difficulty scaling', x: 0.62, offset: 24, rot: 4, dot: 1 },
+    { t: 'Not delivering what was planned', x: 0.42, offset: 72, rot: -3, dot: 0 },
+  ] as const
+  const ref = useRef<HTMLElement>(null)
+  const { scrollYProgress: t } = useScroll({ target: ref, offset: ['start start', 'end end'] })
+  const T = (f: (v: number) => number, still: number) => useTransform(t, (v) => (rich ? f(v) : still)) // eslint-disable-line react-hooks/rules-of-hooks
+  const heroOp = T((v) => 1 - smt(v, 0.04, 0.16), 1), heroY = T((v) => -40 * smt(v, 0.04, 0.16), 0)
+  const chIn = T((v) => smt(v, 0.28, 0.36) * (1 - smt(v, 0.58, 0.64)), 0)
+  const tagOn = [0, 1, 2, 3].map((k) => T((v) => smt(v, 0.32 + 0.05 * k, 0.39 + 0.05 * k) * (1 - smt(v, 0.58, 0.64)), 0))
+  const lineIn = T((v) => smt(v, 0.66, 0.74), 1), btnIn = T((v) => smt(v, 0.72, 0.78), 1)
+  const cue = T((v) => 1 - smt(v, 0.86, 0.95), 0)
+  // the ball: the hero arc (its canvas geometry) -> mid-screen -> low; hidden once the deck's travelling sphere takes it
+  const ball = useTransform(t, (v) => {
+    const mm = Math.min(window.innerWidth, G.cap) / G.base, g = ballGeo()
+    if (!rich) return { r: G.r * mm, y: G.cy * mm, o: 1 }
+    const a = smt(v, 0.08, 0.3), b = smt(v, 0.62, 0.78)
+    const r = G.r * mm + (g.r - G.r * mm) * a, y = G.cy * mm + (g.mid - G.cy * mm) * a
+    return { r, y: y + (g.low - g.mid) * b, o: v > 0.999 ? 0 : 1 }
+  })
+  const bx = { left: useTransform(ball, (q) => `calc(50% - ${q.r}px)`), top: useTransform(ball, (q) => q.y - q.r), width: useTransform(ball, (q) => 2 * q.r), height: useTransform(ball, (q) => 2 * q.r), opacity: useTransform(ball, (q) => q.o) }
+  const spots = TAGS_M.map(({ x, offset }) => useTransform(ball, (q) => {
+    const width = Math.min(window.innerWidth, G.cap)
+    const dx = (x - 0.5) * width * 1.5
+    const side = Math.sign(offset)
+    // The cursor centre sits on a circle 14px outside the ball, towards the outer end of its tag.
+    const dy = side * Math.sqrt(Math.max(0, (q.r + 14) ** 2 - dx ** 2))
+    return { tagY: q.y + side * q.r + offset, cursorX: width / 2 + dx, cursorY: q.y + dy, angle: Math.atan2(-dy, -dx) * 180 / Math.PI }
+  }))
+  const enter = (d: number) => (rich ? { initial: { opacity: 0, y: 20 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.9, delay: d, ease: [0.22, 1, 0.36, 1] as const } } : {})
   return (
-    <div className="absolute" style={{ left: m(x), top: m(y), transform: 'translate(-50%, -50%)' }}>
-    <motion.div style={{ opacity: fade }}
-      initial={rich ? { scale: 0.94 } : false} animate={rich ? { scale: 1, y: [0, -6, 0] } : undefined}
-      transition={{ scale: { delay: 0.6 + i * 0.12, duration: 1.1, ease: [0.22, 1, 0.36, 1] }, y: { duration: 4.6 + i * 0.6, repeat: Infinity, ease: 'easeInOut', delay: 1.4 + i * 0.3 } }}>
-      <motion.span className={`${glass} inline-flex items-center whitespace-nowrap rounded-full font-body text-white`}
-        style={{ rotate: rot, fontSize: m(heroGeo().tagF), gap: m(7), paddingLeft: m(13), paddingRight: m(13), height: m(34), boxShadow: '0 7px 16px rgba(0,0,0,.1)' }}
-        initial={rich ? { opacity: 0 } : false} animate={{ opacity: 1 }} transition={{ delay: 0.6 + i * 0.12, duration: 1.1, ease: [0.22, 1, 0.36, 1] }}>
-        <img alt="" src={dot} style={{ width: m(6), height: m(6) }} />{text}
-      </motion.span>
-    </motion.div>
-    </div>
+    <section ref={ref} id="hero-m" className="relative bg-black" style={{ height: rich ? '330svh' : 'auto' }}>
+      <div className={`${rich ? 'sticky top-0 h-svh' : 'relative min-h-svh pb-16'} overflow-hidden`} style={{ ['--m' as string]: `calc(min(100vw, ${G.cap}px) / ${G.base})` }}>
+        <div className="relative mx-auto h-full" style={{ width: `min(100vw, ${G.cap}px)` }}>
+          {/* the sphere: its glow and dark body (its lower rim lit) */}
+          <motion.div aria-hidden className="pointer-events-none absolute" style={bx}>
+            <div className="absolute rounded-full" style={{ inset: '-9.23%', background: GLOW, opacity: 0.85 }} />
+            <div className="absolute inset-0 rounded-full" style={{ background: SPHERE }} />
+          </motion.div>
+
+          {/* 1. the hero */}
+          <motion.div className="absolute inset-0 z-[47]" style={{ opacity: heroOp, y: heroY, pointerEvents: useTransform(heroOp, (o) => (o > 0.3 ? 'auto' : 'none')) }}>
+            <motion.h1 {...enter(0.1)} className="absolute text-center !font-sans font-bold !tracking-[-0.01em] !text-white" style={{ left: m(G.h1[0]), right: m(G.h1[0]), top: m(G.h1[1]), fontSize: m(G.h1[2]), lineHeight: 1.15 }}>
+              Build your <span className="bg-clip-text text-transparent" style={{ backgroundImage: 'linear-gradient(90deg, #c9b6f2 0%, #a98ddd 55%, #8f6fd8 100%)' }}>Global Capability Centre</span> right the first time.
+            </motion.h1>
+            <motion.p {...enter(0.3)} className="absolute text-center font-body text-white/90" style={{ left: m(G.p[0]), right: m(G.p[0]), top: m(G.p[1]), fontSize: m(G.p[2]), lineHeight: 1.5 }}>
+              A launch is a milestone. A centre that keeps delivering business value is the outcome. Finism designs it around your operating objectives and stays accountable from first decision to scale.
+            </motion.p>
+            <motion.div {...enter(0.45)} className={`absolute flex ${tab ? 'flex-row justify-center' : 'flex-col'}`} style={{ left: m(G.btn[0]), right: m(G.btn[0]), top: m(G.btn[1]), gap: m(tab ? 14 : 10) }}>
+              <HeroBtn to="/plan-your-gcc/readiness-check" label="Plan a new GCC" cls="bg-white text-deep" arrow={IMG.arrowInk} />
+              <HeroBtn to="/plan-your-gcc/strategy-session" label="Optimise an existing centre" cls="border border-solid border-white/45 bg-white/[.08] text-white" arrow={IMG.arrowWhite} />
+            </motion.div>
+          </motion.div>
+
+          {rich && (<>
+            {/* 2. the challenges, inside the ball, and the four problems around it */}
+            <motion.h2 className="pointer-events-none absolute inset-x-0 z-[47] text-center !font-sans font-bold !tracking-[-0.01em] !text-white" style={{ top: useTransform(ball, (q) => q.y), y: '-50%', opacity: chIn, fontSize: 'clamp(30px, 10vw, 56px)', lineHeight: 1.15 }}>
+              The challenges<br /><span className="!text-[#a98ddd]">we solve.</span>
+            </motion.h2>
+            {TAGS_M.map((g, i) => {
+              const sp = spots[i]
+              return (
+                <motion.div key={g.t} className="pointer-events-none absolute left-0 top-0 z-[47]" style={{ opacity: tagOn[i] }}>
+                  <motion.svg viewBox="0 0 32 32" className="absolute h-5 w-5 drop-shadow-[0_3px_8px_rgba(0,0,0,.5)]" style={{ x: useTransform(sp, (s) => s.cursorX - 10), y: useTransform(sp, (s) => s.cursorY - 10), rotate: useTransform(sp, (s) => s.angle) }}>
+                    <path d="M3 4 L29 16 L3 28 L9 16 Z" fill="#fff" />
+                  </motion.svg>
+                  <motion.span className={`${glass} absolute inline-flex items-center whitespace-nowrap rounded-full font-body text-white`}
+                    style={{ x: `clamp(14px, calc(${m(G.base * g.x)} - 50%), calc(${m(G.base)} - 14px - 100%))`, y: useTransform(sp, (s) => s.tagY), translateY: '-50%', rotate: g.rot, fontSize: m(G.tagF), gap: m(7), paddingLeft: m(13), paddingRight: m(13), height: m(34), boxShadow: '0 7px 16px rgba(0,0,0,.25)' }}>
+                    <img alt="" src={g.dot ? IMG.chipDotB : IMG.chipDotA} style={{ width: m(6), height: m(6) }} />{g.t}
+                  </motion.span>
+                </motion.div>
+              )
+            })}
+          </>)}
+
+          {/* 3. the closing line and its next step, the button resting on the ball's top */}
+          <motion.p className="absolute inset-x-0 z-[47] px-5 text-center font-sans font-bold text-white" style={rich ? { top: useTransform(ball, (q) => q.y - q.r - 24), y: '-100%', opacity: lineIn, fontSize: 'clamp(26px, 7.6vw, 44px)', lineHeight: 1.18, marginTop: -56 } : { position: 'relative', marginTop: m(G.btn[1] + 150), fontSize: 26, lineHeight: 1.2 }}>
+            Building new or already running a centre we <span className="text-[#a98ddd]">help it keep delivering</span>.
+          </motion.p>
+          <motion.div className="absolute inset-x-0 z-[47] flex justify-center" style={rich ? { top: useTransform(ball, (q) => q.y - q.r - 24), opacity: btnIn, pointerEvents: useTransform(btnIn, (o) => (o > 0.3 ? 'auto' : 'none')) } : { position: 'relative', marginTop: 20 }}>
+            <HeroBtn to="/why-finism" label="Why Finism" cls="bg-white text-deep" arrow={IMG.arrowInk} />
+          </motion.div>
+
+          {/* scroll down */}
+          {rich && (
+            <motion.button type="button" aria-label="Scroll down" onClick={() => window.scrollBy({ top: window.innerHeight * 0.7, behavior: 'smooth' })} style={{ opacity: cue }}
+              className="absolute bottom-5 left-1/2 z-[47] grid h-10 w-10 -translate-x-1/2 place-items-center rounded-full border border-solid border-white/45 text-white">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5"><path d="M12 4v16M5 13l7 7 7-7" /></svg>
+            </motion.button>
+          )}
+        </div>
+      </div>
+    </section>
   )
 }
 
@@ -81,11 +176,13 @@ function DeckScene() {
       const sec = ref.current, core = sec?.querySelector('#orb-core') as HTMLElement | null
       if (!sec || !core) return
       const sy = window.scrollY, top = sec.offsetTop
-      if (sy > top + 2) { if (tr.get().o) tr.set({ ...tr.get(), o: 0 }); return }
-      const G = heroGeo(), mm = Math.min(window.innerWidth, G.cap) / G.base, y0 = G.cy * mm, r0 = G.r * mm
+      // it takes over from the opening's ball the moment the opening unpins (until then the ball is drawn there)
+      const hero = document.getElementById('hero-m'), h0 = hero ? hero.offsetTop + hero.offsetHeight - window.innerHeight : 0
+      if (sy > top + 2 || (rich && sy < h0)) { if (tr.get().o) tr.set({ ...tr.get(), o: 0 }); return }
+      const g = ballGeo(), r0 = g.r
       const c = core.getBoundingClientRect(), y1 = c.top + sy + c.height / 2, r1 = c.width / 2
-      const e = rich ? Math.min(1, Math.max(0, sy / top)) : 1, ee = e * e * (3 - 2 * e)
-      const yEnd = y1 - top, yStart = y0 - sy * (1 - ee) * 0.35
+      const e = rich ? Math.min(1, Math.max(0, (sy - h0) / Math.max(1, top - h0))) : 1, ee = e * e * (3 - 2 * e)
+      const yEnd = y1 - top, yStart = g.low - (sy - h0)
       tr.set({ r: r0 * Math.pow(r1 / r0, ee), y: yStart + (yEnd - yStart) * ee, e: ee, o: 1 })
     }
     const id = requestAnimationFrame(update)
@@ -320,48 +417,12 @@ function OrbRider() {
 }
 
 export default function Mobile() {
-  // hero scroll: the sphere sinks and shrinks as you leave the hero, the tags fade before the next section
-  const { scrollY } = useScroll()
-  const hp = useTransform(scrollY, (y) => (rich ? Math.min(1, y / (window.innerHeight * 0.9)) : 0))
-  const sphY = useTransform(hp, (p) => `${p * 26}%`)
-  const tagFade = useTransform(hp, (p) => 1 - Math.min(1, Math.max(0, (p - 0.06) * 4)))
   const [G, setG] = useState(heroGeo)
   useEffect(() => { const f = () => setG(heroGeo()); window.addEventListener('resize', f); return () => window.removeEventListener('resize', f) }, [])
   const tab = G === TABLET
   return (
     <div className="landing overflow-x-clip bg-pale">
-      {/* hero: the desktop hero on a 390-unit portrait canvas. The same sphere art (glow + sphere) at the desktop's
-          proportions, the content-doc copy, both buttons, and the four glass tags straddling the sphere's rim. */}
-      <section className="relative overflow-x-clip bg-black" style={{ ['--m' as string]: `calc(min(100vw, ${G.cap}px) / ${G.base})` }}>
-        <div className="relative mx-auto" style={{ width: `min(100vw, ${G.cap}px)`, height: m(G.H) }}>
-          <motion.h1 className="absolute z-[47] text-center font-sans font-bold" style={{ left: m(G.h1[0]), right: m(G.h1[0]), top: m(G.h1[1]), fontSize: m(G.h1[2]), lineHeight: 1.1, letterSpacing: '-0.015em' }}
-            initial={rich ? { opacity: 0, y: 22 } : false} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}>
-            <span className="bg-clip-text text-transparent" style={{ backgroundImage: 'linear-gradient(90deg, #d9cdf3 0%, #ffffff 50%, #ece6fa 100%)' }}>Build your Global Capability Centre, </span>
-            <span className="bg-clip-text text-transparent" style={{ backgroundImage: 'linear-gradient(90deg, #b7a2e0 0%, #d6caf1 60%, #c4b2ea 100%)' }}>right the first time.</span>
-          </motion.h1>
-          <motion.p className="absolute z-[47] text-center font-body text-white/90" style={{ left: m(G.p[0]), right: m(G.p[0]), top: m(G.p[1]), fontSize: m(G.p[2]), lineHeight: 1.5 }}
-            initial={rich ? { opacity: 0, y: 18 } : false} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}>
-            A launch is a milestone. A centre that keeps delivering business value is the outcome. Finism designs it around your operating objectives and stays accountable from first decision to scale.
-          </motion.p>
-          <motion.div className={`absolute z-[47] flex ${tab ? 'flex-row justify-center' : 'flex-col'}`} style={{ left: m(G.btn[0]), right: m(G.btn[0]), top: m(G.btn[1]), gap: m(tab ? 14 : 10) }}
-            initial={rich ? { opacity: 0, y: 18 } : false} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, delay: 0.45, ease: [0.22, 1, 0.36, 1] }}>
-            <HeroBtn to="/plan-your-gcc/readiness-check" label="Plan a new GCC" cls="bg-white text-deep" arrow={IMG.arrowInk} />
-            <HeroBtn to="/plan-your-gcc/strategy-session" label="Optimise an existing centre" cls="border border-solid border-white/45 bg-white/[.08] text-white" arrow={IMG.arrowWhite} />
-          </motion.div>
-          <motion.div className="pointer-events-none absolute inset-0 z-[47]" style={{ y: sphY }}>
-          {(['Fragmented delivery', 'Unclear accountability', 'Not delivering what was planned', 'Difficulty scaling'] as const).map((t, i) => (
-            <Tag key={t} i={i} x={G.tags[i][0]} y={G.tags[i][1]} rot={G.tags[i][2]} text={t} dot={i % 2 ? IMG.chipDotB : IMG.chipDotA} fade={tagFade} />
-          ))}
-          </motion.div>
-          <motion.p className="pointer-events-none absolute inset-x-0 z-[47] text-center font-body font-medium text-[#b9a2ec]" style={{ top: m(G.cap2), fontSize: m(tab ? 16 : 13.5), letterSpacing: "0.02em", opacity: tagFade }}>The challenges we solve</motion.p>
-          <p className="absolute z-[47] text-center font-sans font-medium text-[#f3eeff]" style={{ left: m(G.p[0]), right: m(G.p[0]), top: m(G.cap2 + 30), fontSize: m(tab ? 21 : 17), lineHeight: 1.3 }}>Building new or already running a centre, we help it keep delivering.</p>
-          {/* and its next step, as on desktop: why Finism */}
-          <motion.div {...rise} className="absolute inset-x-0 z-[47] flex justify-center" style={{ top: m(G.cap2 + (tab ? 100 : 92)) }}>
-            <HeroBtn to="/why-finism" label="Why Finism" cls="bg-white text-deep" arrow={IMG.arrowInk} />
-          </motion.div>
-        </div>
-        <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-[22%]" style={{ background: 'linear-gradient(180deg, transparent, #241640)' }} />
-      </section>
+      <HeroM G={G} tab={tab} />
 
       {/* what makes Finism different: the desktop deck scene itself, pinned while it plays (see DeckScene) */}
       <DeckScene />

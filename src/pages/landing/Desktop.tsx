@@ -8,7 +8,7 @@ import { A as IMG } from './assets'
 import { A, u, fs, FIG_SHADOW, useUnit } from './u'
 import { deck, questions } from './copy'
 import { Deck, HOLD_TOTAL, CoreCircle, OrbBead, RowShift, Surface, useHeldLayer, useHero, useJ, useP, useScanState, useViewSync, viewVer } from './Live'
-import { FREEZE_TOTAL, HERO_L, PAGE_H, freezeT, orbs, surface, view } from './journey'
+import { BALL, FREEZE_TOTAL, HERO_L, LINE_AT, PAGE_H, freezeT, orbs, surface, view } from './journey'
 import { FooterFx, IndiaScene, JourneyScene, WordmarkSheen } from './Scenes'
 import ScaleScene from './ScaleScene'
 
@@ -18,7 +18,7 @@ import ScaleScene from './ScaleScene'
 
 // the closing line, revealed letter by letter (each rising from behind its baseline) while the page pauses on it (journey.ts FREEZES[0]), its gold rule and a
 // "Why Finism" button after it; then the section's heading slides out from where the line was
-const LINE = ['Building new or already running a centre,', 'we help it keep delivering.'] as const
+const LINE = ['Building new or already running a centre', 'we help it keep delivering.'] as const
 const WORDS = LINE.map((l) => l.split(' '))
 const CHAR_N = LINE.join('').replace(/ /g, '').length
 const U = (n: number) => `${n * view.u}px` // design units -> px, for values computed per frame
@@ -44,7 +44,7 @@ function useNudge(cx: number, cy: number) {
   return { x: sx, y: sy }
 }
 const CK = 1.25 // the tags, a quarter larger than the design
-function Chip({ cx, cy, w, rot, text, dot, depth, P, show, lift, i = 0 }: { cx: number; cy: number; w: number; rot: number; text: string; dot: string; depth: number; P: MotionValue<number>; show: MotionValue<number>; lift: MotionValue<string>; i?: number }) {
+function Chip({ cx, cy, w, rot, text, dot, depth, P, show, lift, i = 0, arrow }: { cx: number; cy: number; w: number; rot: number; text: string; dot: string; depth: number; P: MotionValue<number>; show: MotionValue<number>; lift: MotionValue<string>; i?: number; arrow: [number, number] }) {
   // the problem tags drift away as the hero is left behind, and give very slightly when the orb lands or rolls near them
   const bump = (p: number) => {
     const o = orbs(p)[0]; if (!o || p > 1500) return { x: 0, y: 0 }
@@ -65,7 +65,18 @@ function Chip({ cx, cy, w, rot, text, dot, depth, P, show, lift, i = 0 }: { cx: 
   const enter = useMotionValue(rich ? 0 : 1)
   useEffect(() => { if (rich) { const c = animate(enter, 1, { delay: 0.6 + i * 0.12, duration: 1.1, ease: [0.22, 1, 0.36, 1] }); return () => c.stop() } }, [enter, i])
   const glassOp = useTransform([o, enter, show] as MotionValue<number>[], ([a, b, c]: number[]) => a * b * c)
+  // the cursor beside the tag, pointing at the ball's centre
+  const aim = (Math.atan2(BALL.cy - arrow[1], 960 - arrow[0]) * 180) / Math.PI
   return (
+    <>
+    <A x={arrow[0] - 17} y={arrow[1] - 17} w={34} h={34}>
+      <motion.div className="h-full w-full" style={{ x, y, opacity: glassOp }}>
+        <motion.svg viewBox="0 0 32 32" className="h-full w-full drop-shadow-[0_4px_10px_rgba(0,0,0,.5)]" style={{ rotate: aim }}
+          animate={rich ? { x: [0, 4, 0] } : undefined} transition={{ duration: 1.8 + i * 0.2, repeat: Infinity, ease: 'easeInOut' }}>
+          <path d="M3 4 L29 16 L3 28 L9 16 Z" fill="#fff" />
+        </motion.svg>
+      </motion.div>
+    </A>
     <A x={cx - (w * CK) / 2} y={cy - 27.5 * CK} w={w * CK} h={55 * CK} style={nudge}>
       {/* entrance (once) and float (forever) are separate layers: a looping keyframe list that starts at the entrance
           offset would snap back to it every cycle (the old jerk). The float starts and ends at 0, so it loops seamlessly. */}
@@ -83,6 +94,7 @@ function Chip({ cx, cy, w, rot, text, dot, depth, P, show, lift, i = 0 }: { cx: 
       </motion.div>
       </motion.div>
     </A>
+    </>
   )
 }
 
@@ -159,8 +171,8 @@ export default function Desktop() {
   const heroOp = useTransform(e1, (t) => 1 - t), heroY = useTransform(e1, (t) => U(-70 * t)), heroScale = useTransform(e1, (t) => 1 - 0.05 * t)
   const heroPe = useTransform(heroOp, (o) => (o > 0.2 ? 'auto' : 'none'))
   // step 2's heading takes the hero headline's place, then the four tags come in one by one (left to right)
-  const chIn = R(ph(0.26, 0.4))
-  const tag = (k: number) => useTransform(H, (t) => (rich ? ph(0.38 + 0.07 * k, 0.48 + 0.07 * k)(t) : 1)) // eslint-disable-line react-hooks/rules-of-hooks
+  const chIn = R(ph(0.36, 0.5))
+  const tag = (k: number) => useTransform(H, (t) => (rich ? ph(0.5 + 0.08 * k, 0.6 + 0.08 * k)(t) : 1)) // eslint-disable-line react-hooks/rules-of-hooks
   const tagOn = [tag(0), tag(3), tag(2), tag(1)] // by chip: Fragmented, Unclear, Difficulty, Not delivering
   const tagUp = tagOn.map((v) => useTransform(v, (a) => U(rich ? 46 * (1 - a) : 0))) // eslint-disable-line react-hooks/rules-of-hooks
   // the label leaves with its tags once the page moves on (they ride the sinking bowl; it would otherwise slide off alone)
@@ -175,11 +187,12 @@ export default function Desktop() {
   // pause: a wave running through the line
   const chars = [...Array(CHAR_N).keys()].map((k) => useTransform(typeT, (t) => (rich ? `${(1 - ph((k / CHAR_N) * 0.6, (k / CHAR_N) * 0.6 + 0.15)(t)) * 110}%` : '0%'))) // eslint-disable-line react-hooks/rules-of-hooks
   const btnIn = useTransform(typeT, (t) => (rich ? ph(0.8, 0.95)(t) : 1)), btnY = useTransform(btnIn, (a) => U(16 * (1 - a)))
-  const ruleOn = useTransform(typeT, (t) => (rich ? ph(0.72, 0.9)(t) : 1))
   const lineOut = useJ(P, (p) => ph(1300, 1400)(p), 0)
   const lineOp = useTransform(lineOut, (t) => 1 - t), lineLift = useTransform(lineOut, (t) => U(-40 * t))
   const btnOp = useTransform([btnIn, lineOp] as MotionValue<number>[], ([a, b]: number[]) => a * b), btnPe2 = useTransform(btnOp, (o) => (o > 0.3 ? 'auto' : 'none'))
   const headIn = useJ(P, (p) => ph(1330, 1450)(p), 1)
+  // the scroll cue stays through the opening and leaves as the deck's heading arrives
+  const scrollCue = useJ(P, (p) => 1 - ph(LINE_AT + 60, LINE_AT + 200)(p), 0), cuePe = useTransform(scrollCue, (o) => (o > 0.3 ? 'auto' : 'none'))
   const headL = useTransform(headIn, (t) => U(520 * (1 - t))), headR = useTransform(headIn, (t) => U(-520 * (1 - t)))
 
   return (
@@ -193,37 +206,39 @@ export default function Desktop() {
       <img alt="" src={IMG.diffBg} className="absolute max-w-none" style={{ left: 'calc((100% - 100vw) / 2)', width: '100vw', top: u(499), height: u(1693) }} />
       <A z={false} y={4} w={1920} h={1791} style={{ left: 'calc((100% - 100vw) / 2)', width: '100vw', backgroundImage: 'linear-gradient(180deg, rgb(0,0,0) 57.733%, rgb(16,10,29) 66.3%, rgb(24,15,43) 76.132%, rgba(31,19,56,.84) 82.324%, rgba(36,22,64,.33) 88.16%)' }} />
       {/* the bowl: stretches downward and becomes the orbit (see Live.tsx / journey.ts) */}
-      <Surface P={P} />
+      <Surface P={P} H={H} />
 
       {/* ---------- hero ---------- */}
       {heroGo && (<>
       <motion.div className="absolute inset-0" style={{ opacity: heroOp, y: heroY, scale: heroScale, transformOrigin: `${u(960)} ${u(300)}`, pointerEvents: heroPe }}>
-      <A x={260} y={222} w={1400} reveal delay={0.08} className="text-center">
-        <h1 className="!font-sans font-bold !tracking-[-0.015em]" style={{ fontSize: fs(66, 38), lineHeight: 1.1 }}>
-          <span className="block bg-clip-text !text-transparent" style={{ backgroundImage: 'linear-gradient(90deg, #d9cdf3 0%, #ffffff 50%, #ece6fa 100%)' }}>Build your Global Capability Centre,</span>
-          <span className="block bg-clip-text !text-transparent" style={{ backgroundImage: 'linear-gradient(90deg, #b7a2e0 0%, #d6caf1 60%, #c4b2ea 100%)' }}>right the first time.</span>
+      <A x={160} y={232} w={1600} reveal delay={0.08} className="text-center">
+        <h1 className="!font-sans font-bold !tracking-[-0.01em] !text-white" style={{ fontSize: fs(80, 38), lineHeight: 1.3 }}>
+          <span className="block">Build your <span className="bg-clip-text !text-transparent" style={{ backgroundImage: 'linear-gradient(90deg, #c9b6f2 0%, #a98ddd 55%, #8f6fd8 100%)' }}>Global Capability Centre</span></span>
+          <span className="block">right the first time.</span>
         </h1>
       </A>
-      <A x={420} y={404} w={1080} className="text-center font-body font-normal text-white/90" style={{ fontSize: fs(21), lineHeight: 1.45 }} reveal delay={0.25}>
+      <A x={420} y={466} w={1080} className="text-center font-body font-normal text-white/90" style={{ fontSize: fs(21), lineHeight: 1.45 }} reveal delay={0.25}>
         A launch is a milestone. A centre that keeps delivering business value is the outcome. Finism designs it around your operating objectives and stays accountable from first decision to scale.
       </A>
-      <A x={0} y={536} w={1920} h={53} reveal delay={0.35}>
+      <A x={0} y={587} w={1920} h={53} reveal delay={0.35}>
         <div className="flex h-full items-center justify-center" style={{ gap: u(16) }}>
           <PillBtn to="/plan-your-gcc/readiness-check" label="Plan a new GCC" fill="bg-white" labelColor="#3b1f70" arrow={IMG.arrowInk} />
           <PillBtn to="/plan-your-gcc/strategy-session" label="Optimise an existing centre" fill="border border-solid border-white/45 bg-white/[.08]" labelColor="#fff" arrow={IMG.arrowWhite} />
         </div>
       </A>
       </motion.div>
-      <Chip P={P} cx={336.07} cy={694.68} w={268} rot={-5.7} text="Fragmented delivery" show={tagOn[0]} lift={tagUp[0]} dot={IMG.chipDotA} depth={90} i={0} />
-      <Chip P={P} cx={1632.5} cy={674.5} w={279} rot={-1.05} text="Unclear accountability" show={tagOn[1]} lift={tagUp[1]} dot={IMG.chipDotB} depth={70} i={1} />
-      <Chip P={P} cx={1326.5} cy={827.5} w={227} rot={7.07} text="Difficulty scaling" show={tagOn[2]} lift={tagUp[2]} dot={IMG.chipDotB} depth={110} i={2} />
-      <Chip P={P} cx={594} cy={827.5} w={392} rot={-7.07} text="Not delivering what was planned" show={tagOn[3]} lift={tagUp[3]} dot={IMG.chipDotA} depth={100} i={3} />
+      {/* the four problems around the ball, each with a cursor pointing at it */}
+      <Chip P={P} cx={455} cy={375} w={268} rot={3} text="Fragmented delivery" show={tagOn[0]} lift={tagUp[0]} dot={IMG.chipDotA} depth={90} i={0} arrow={[640, 380]} />
+      <Chip P={P} cx={1440} cy={272} w={279} rot={-10} text="Unclear accountability" show={tagOn[1]} lift={tagUp[1]} dot={IMG.chipDotB} depth={70} i={1} arrow={[1258, 318]} />
+      <Chip P={P} cx={1340} cy={812} w={227} rot={7} text="Difficulty scaling" show={tagOn[2]} lift={tagUp[2]} dot={IMG.chipDotB} depth={110} i={2} arrow={[1180, 772]} />
+      <Chip P={P} cx={440} cy={745} w={392} rot={-8} text="Not delivering what was planned" show={tagOn[3]} lift={tagUp[3]} dot={IMG.chipDotA} depth={100} i={3} arrow={[712, 700]} />
       {rich ? (
         // a headline in its own right, where the hero's stood
-        <A x={260} y={262} w={1400} className="text-center">
-          <motion.h2 className="!font-sans font-bold !tracking-[-0.015em]" style={{ opacity: labelOp, y: chY, willChange: 'transform, opacity', fontSize: fs(66, 38), lineHeight: 1.1 }}>
-            <span className="bg-clip-text !text-transparent" style={{ backgroundImage: 'linear-gradient(90deg, #d9cdf3 0%, #ffffff 50%, #ece6fa 100%)' }}>The challenges </span>
-            <span className="bg-clip-text !text-transparent" style={{ backgroundImage: 'linear-gradient(90deg, #b7a2e0 0%, #d6caf1 60%, #c4b2ea 100%)' }}>we solve.</span>
+        // in the middle of the ball
+        <A x={560} y={BALL.cy - 92} w={800} className="text-center">
+          <motion.h2 className="!font-sans font-bold !tracking-[-0.01em] !text-white" style={{ opacity: labelOp, y: chY, willChange: 'transform, opacity', fontSize: fs(80, 36), lineHeight: 1.18 }}>
+            <span className="block">The challenges</span>
+            <span className="block !text-[#a98ddd]">we solve.</span>
           </motion.h2>
         </A>
       ) : (
@@ -237,27 +252,26 @@ export default function Desktop() {
 
       {/* ---------- the closing line, letter by letter, and its button ---------- */}
       <motion.div className="pointer-events-none absolute inset-0" style={{ opacity: lineOp, y: lineLift, zIndex: 3 }}>
-      <A x={260} y={1150} w={1400}>
-        <p aria-label={`${LINE[0]} ${LINE[1]}`} className="relative text-center font-sans font-medium" style={{ fontSize: fs(36, 22), lineHeight: 1.25 }}>
+      <A x={160} y={1010} w={1600}>
+        <p aria-label={`${LINE[0]} ${LINE[1]}`} className="relative text-center font-sans font-bold" style={{ fontSize: fs(80, 32), lineHeight: 1.18, letterSpacing: '-0.01em' }}>
           {(() => {
             let c = 0
             return WORDS.map((ws, k) => (
               <span key={k} aria-hidden className="block">
                 {ws.map((w, j) => (
                   <span key={j} className="inline-block whitespace-nowrap" style={{ marginRight: j < ws.length - 1 ? '0.28em' : 0 }}>
-                    {[...w].map((ch, m) => { const y = chars[c++]; return <span key={m} className="inline-block overflow-hidden align-bottom" style={{ paddingBottom: '0.12em', marginBottom: '-0.12em' }}><motion.span className="inline-block text-[#f3eeff]" style={{ y }}>{ch}</motion.span></span> })}
+                    {[...w].map((ch, m) => { const y = chars[c++]; return <span key={m} className="inline-block overflow-hidden align-bottom" style={{ paddingBottom: '0.12em', marginBottom: '-0.12em' }}><motion.span className={`inline-block ${k === 1 && j > 0 ? 'text-[#a98ddd]' : 'text-white'}`} style={{ y }}>{ch}</motion.span></span> })}
                   </span>
                 ))}
               </span>
             ))
           })()}
-          <motion.span aria-hidden className="absolute left-1/2 block h-[2px] w-[26%] origin-center rounded-full bg-gradient-to-r from-transparent via-[#ffd166] to-transparent" style={{ bottom: '-0.7em', x: '-50%', scaleX: ruleOn, opacity: ruleOn }} />
         </p>
       </A>
       </motion.div>
       {/* and its next step: why Finism */}
       <motion.div className="absolute inset-0" style={{ opacity: btnOp, y: btnY, pointerEvents: btnPe2, zIndex: 3 }}>
-        <A x={0} y={1298} w={1920} h={53}>
+        <A x={0} y={1236} w={1920} h={53}>
           <div className="flex h-full items-center justify-center">
             <PillBtn to="/why-finism" label="Why Finism" fill="bg-white" labelColor="#3b1f70" arrow={IMG.arrowInk} />
           </div>
@@ -329,6 +343,16 @@ export default function Desktop() {
       <A x={1490} y={6210} w={230} h={230} reveal><PlanBadge /></A>
       </motion.div>
       <OrbBead P={P} />
+      {/* scroll down: a small round arrow at the foot of the screen through the opening (hero, ball, closing line); a click
+          moves one step on */}
+      {rich && (
+        <motion.button type="button" aria-label="Scroll down" onClick={() => window.dispatchEvent(new WheelEvent('wheel', { deltaY: 120, bubbles: true, cancelable: true }))}
+          className="fixed left-1/2 z-[48] grid -translate-x-1/2 place-items-center rounded-full border border-solid border-white/45 text-white transition-colors hover:bg-white/10"
+          style={{ bottom: u(22), width: u(42), height: u(42), opacity: scrollCue, pointerEvents: cuePe }}>
+          <motion.svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" style={{ width: '50%', height: '50%' }}
+            animate={{ y: [0, 3, 0] }} transition={{ duration: 1.6, repeat: Infinity, ease: 'easeInOut' }}><path d="M12 4v16M5 13l7 7 7-7" /></motion.svg>
+        </motion.button>
+      )}
     </div>
     </div>
   )

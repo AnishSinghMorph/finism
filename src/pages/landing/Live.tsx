@@ -5,7 +5,7 @@ import { rich } from '../../components/rich'
 import { jumpTo } from '../../components/useSmoothScroll'
 import { A as IMG } from './assets'
 import { A, R, u, fs, FIG_SHADOW } from './u'
-import { deckC, deckD, deckFill, CORE, CARD_P, CARD_ORDER, CORE_OUT, LAND, MARK, SCANNER_FADE, SCAN, jPhoto, jState, orbs, qLayout, scanA, sm, surface, view, win, holdPx, heroLen, HOLD_TOTAL, effY, rawY } from './journey'
+import { deckC, deckD, deckFill, CORE, CARD_P, CARD_ORDER, CORE_OUT, LAND, LINE_AT, MARK, SCANNER_FADE, SCAN, jPhoto, jState, orbs, qLayout, scanA, sm, surface, view, win, holdPx, heroLen, HOLD_TOTAL, effY, rawY } from './journey'
 
 // DOM that moves with the orb journey. Everything is a pure function of P (journey.ts); nothing here re-renders on scroll.
 // With reduced motion (`rich` false) the functions are not evaluated and the static design shows.
@@ -54,22 +54,26 @@ const px = (v: number) => `calc(var(--u) * ${v})`
 // SVG re-rasterised at every scale while the bowl moves
 export const SPHERE = 'radial-gradient(80.64% 80.64% at 50% 19.36%, #000 78.12%, #3b1f70 92.02%, #6d3fc0 100%)'
 export const GLOW = 'radial-gradient(circle closest-side, rgba(91,56,153,1) 0%, rgba(91,56,153,.995) 64.1%, rgba(91,56,153,.964) 70.4%, rgba(91,56,153,.885) 75.1%, rgba(91,56,153,.726) 79.7%, rgba(91,56,153,.5) 84.4%, rgba(91,56,153,.274) 89.1%, rgba(91,56,153,.115) 93.8%, rgba(91,56,153,.036) 98.4%, rgba(91,56,153,0) 100%)'
-export function Surface({ P }: { P: MotionValue<number> }) {
-  const S = (p: number) => surface(p)
-  const x = useJ(P, (p) => `${(S(p).cx - 1141.5) * view.u}px`, '0px')
-  const y = useJ(P, (p) => `${(S(p).cy - S(p).R) * view.u}px`, '0px')
-  const sx = useJ(P, (p) => (S(p).R / 1141.5) * S(p).sx, 1), sy = useJ(P, (p) => (S(p).R / 1141.5) * S(p).stretchY * S(p).sy, 1)
-  const hero = useJ(P, (p) => S(p).hero, 1), ring = useJ(P, (p) => S(p).ring, 0), rot = useJ(P, (p) => S(p).rot, 0)
-  const line = useJ(P, (p) => S(p).line, 0)
+export function Surface({ P, H }: { P: MotionValue<number>; H: MotionValue<number> }) {
+  // the sphere follows both the journey (P) and the hero's held intro (H), which shrinks it into the ball
+  const st = useTransform([P, H] as MotionValue<number>[], ([p, h]: number[]) => (rich ? surface(p, h) : null))
+  const S = (f: (v: ReturnType<typeof surface>) => number | string, still: number | string) => useTransform(st, (v) => (v ? f(v) : still)) // eslint-disable-line react-hooks/rules-of-hooks
+  const x = S((v) => `${(v.cx - 1141.5) * view.u}px`, '0px')
+  const y = S((v) => `${(v.cy - v.R) * view.u}px`, '0px')
+  const sx = S((v) => (v.R / 1141.5) * v.sx, 1), sy = S((v) => (v.R / 1141.5) * v.stretchY * v.sy, 1)
+  const hero = S((v) => v.hero, 1), ring = S((v) => v.ring, 0), rot = S((v) => v.rot, 0)
+  const line = S((v) => v.line, 0)
   const lineY = useJ(P, () => 2951 * view.u, 2951 * view.u)
   return (
     <>
       <motion.div aria-hidden className="pointer-events-none absolute left-0 top-0" style={{ width: px(2283), height: px(2283), x, y, scaleX: sx, scaleY: sy, transformOrigin: '50% 0', willChange: 'transform' }}>
         {/* the glow: the design's ellipse (r 1141.5, #5B3899) under a 105px Gaussian blur, drawn as the same falloff in a
             gradient. As an SVG filter it was re-blurred on every scroll frame while the bowl moved. */}
-        <motion.div className="absolute rounded-full" style={{ left: px(-210.8), top: px(-210.8), width: px(2704.6), height: px(2704.6), opacity: hero, background: GLOW }} />
-        <motion.div className="absolute inset-0 rounded-full" style={{ opacity: hero, background: SPHERE }} />
-        <motion.div className="absolute inset-0" style={{ opacity: ring, rotate: rot }}><img alt="" src={IMG.ringDashed} className="h-full w-full max-w-none" /></motion.div>
+        {/* each part its own layer: the ring turns and the glow fades every frame, and inside one layer that repainted
+            the whole 1,700px sphere each time (measured: frames ~2x as costly) */}
+        <motion.div className="absolute rounded-full" style={{ left: px(-210.8), top: px(-210.8), width: px(2704.6), height: px(2704.6), opacity: hero, background: GLOW, willChange: 'opacity' }} />
+        <motion.div className="absolute inset-0 rounded-full" style={{ opacity: hero, background: SPHERE, willChange: 'opacity' }} />
+        <motion.div className="absolute inset-0" style={{ opacity: ring, rotate: rot, willChange: 'transform, opacity' }}><img alt="" src={IMG.ringDashed} className="h-full w-full max-w-none" /></motion.div>
       </motion.div>
       <motion.div aria-hidden className="pointer-events-none absolute left-0 z-[45] w-full" style={{ top: lineY, height: 2, opacity: line, background: 'linear-gradient(90deg, transparent, rgba(169,141,221,.7) 18%, rgba(109,63,192,.85) 50%, rgba(169,141,221,.7) 82%, transparent)' }} />
     </>
@@ -300,20 +304,20 @@ function DeckFace({ item, white, fill }: { item: DeckItem; white: boolean; fill:
     </>
   )
 }
-function DeckCard({ item, i, d, c, P }: { item: DeckItem; i: number; d: MotionValue<number>; c: MotionValue<number>; P: MotionValue<number> }) {
+function DeckCard({ item, i, d, c, P, e }: { item: DeckItem; i: number; d: MotionValue<number>; c: MotionValue<number>; P: MotionValue<number>; e: MotionValue<number> }) {
   const fill = useJ(P, (p) => deckFill(p, i), 0)
   // j > 0: still in the queue below the stack (j = 1 is the next one up); j <= 0: on the stack, -j cards deep
   const j = useTransform(d, (v) => i - v)
   const arrive = useTransform(j, (v) => Math.min(1, Math.max(0, 1 - v)))
   const darkVis = useTransform(arrive, (a) => (a > 0.999 ? 'hidden' : 'visible')) // under a fully white face: nothing to draw
-  const y = useTransform([j, c], ([v, k]: number[]) => (v > 0 ? 430 * v : 14 * Math.min(3, -v)) * view.u * (1 - k))
+  const y = useTransform([j, c, e], ([v, k, n]: number[]) => ((v > 0 ? 430 * v : 14 * Math.min(3, -v)) * (1 - k) + 160 * (1 - n)) * view.u)
   const rotate = useTransform(j, (v) => {
     if (v >= 1) return QUEUE_ROT[i]
     if (v > 0) return QUEUE_ROT[i] + (STACK_ROT[i] - QUEUE_ROT[i]) * (1 - v)
     return STACK_ROT[i]
   })
   const scale = useTransform([j, c], ([v, k]: number[]) => (v > 0 ? 1 + 0.04 * Math.sin(Math.PI * Math.min(1, v)) : 1 - 0.035 * Math.min(3, -v)) * (1 - 0.75 * k))
-  const opacity = useTransform([j, c], ([v, k]: number[]) => (v > 1 ? Math.max(0, 2 - v) : 1) * (1 - k))
+  const opacity = useTransform([j, c, e], ([v, k, n]: number[]) => (v > 1 ? Math.max(0, 2 - v) : 1) * (1 - k) * n)
   return (
     <motion.div className="absolute z-[45]" style={{ left: px(CORE.x - DECK_CARD.w / 2), top: px(CORE.y - DECK_CARD.h / 2), width: px(DECK_CARD.w), height: px(DECK_CARD.h), zIndex: 45 + i, y, rotate, scale, opacity, willChange: 'transform' }}>
       <motion.div className="absolute inset-0 border border-solid border-[rgba(255,255,255,0.1)] bg-[rgba(255,255,255,0.06)]" style={{ borderRadius: px(20), visibility: darkVis }}>
@@ -327,5 +331,7 @@ function DeckCard({ item, i, d, c, P }: { item: DeckItem; i: number; d: MotionVa
 }
 export function Deck({ P, items }: { P: MotionValue<number>; items: DeckItem[] }) {
   const d = useJ(P, deckD, 3), c = useJ(P, deckC, 0)
-  return <>{items.map((it, i) => <DeckCard key={it.n} item={it} i={i} d={d} c={c} P={P} />)}</>
+  // the deck rises in only once the closing line has lifted away (the ball sits here, alone, while the line is read)
+  const e = useJ(P, (p) => win(p, LINE_AT + 120, LAND - 20), 1)
+  return <>{items.map((it, i) => <DeckCard key={it.n} item={it} i={i} d={d} c={c} P={P} e={e} />)}</>
 }

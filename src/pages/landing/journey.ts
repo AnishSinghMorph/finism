@@ -81,19 +81,29 @@ export const CORE_OUT = [2395, 2425] as const // the circle hands over to the or
 
 // ---- the hero surface (the giant sphere's bowl) ----
 const H = { cx: 960, cy: -257, R: 1141.5 }
+// the sphere's three looks before it becomes the finism circle (design units, the screen during the held hero):
+//   the hero: its glowing lower arc under the headline (H above)
+//   BALL: shrunk to a whole dark ball, mid-screen, with the challenges inside it (played by the hero's own scroll, h)
+//   LOW: sunk to sit under the closing line, its top behind the "Why Finism" button (when the line is centred, LINE_AT)
+export const BALL = { cy: 490, R: 343 }
+const LOW = { cy: 1565, R: 343 }
 
-export function surface(P: number) {
-  const m = win(P, top() + 380, LAND) // bowl -> ring (finished before the section is on screen)
+// h: 0..1 through the hero's held intro (it only moves the sphere while P is still at the top)
+export function surface(P: number, h = 1) {
+  const k = win(h, 0.08, 0.42) // hero arc -> whole ball
+  const d = win(P, top(), LINE_AT) // the ball sinks under the closing line as the page moves on
+  const m = win(P, LINE_AT + 40, LAND) // ... then shrinks into the finism circle
   const c = win(P, COLLAPSE[0], COLLAPSE[1]) // ring contracts around the orb
   const s = win(P, STRETCH[0], STRETCH[1]) // ring -> horizontal line
-  const R = lerp(lerp(H.R, 277, m), 100, c)
-  const cy = lerp(lerp(H.cy, CORE.y, m), SEAM, sm(lin(P, TRAV[0], TRAV[1])))
+  const R0 = lerp(lerp(H.R, BALL.R, k), LOW.R, d), cy0 = lerp(lerp(H.cy, BALL.cy, k), LOW.cy, d)
+  const R = lerp(lerp(R0, 277, m), 100, c)
+  const cy = lerp(lerp(cy0, CORE.y, m), SEAM, sm(lin(P, TRAV[0], TRAV[1])))
   const stretchY = 1 // stays a true circle while it shrinks into the ring
   const sx = lerp(1, 4.6, s), sy = lerp(1, 0.07, s)
   return {
     cx: H.cx, cy, R, sx, sy, stretchY,
-    hero: 1 - win(P, top() + 640, LAND - 60), // hero look fades as the ring takes over
-    ring: win(P, top() + 640, LAND - 60) * (1 - win(P, STRETCH[0] + 80, STRETCH[1])),
+    hero: 1 - win(P, LINE_AT + 80, LAND - 20), // the dark ball's look stays until it shrinks into the circle
+    ring: win(P, top() + 200, LINE_AT - 80) * (1 - win(P, STRETCH[0] + 80, STRETCH[1])), // the dashed ring joins as it sinks
     line: win(P, STRETCH[0] + 120, STRETCH[1]) * (1 - win(P, SCANNER_FADE, SCANNER_FADE + 220)),
     rot: P * 0.004, // the orbit turns extremely slowly
   }

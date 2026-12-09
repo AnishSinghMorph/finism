@@ -23,7 +23,9 @@ type Layers = { top: string; base: string; cut: number }
 // every illustrated banner: one height on every page (shorter than the screen), and the picture fills the room under
 // the paragraph by HEIGHT (its width follows from its own proportions), with the same gap above and below it, so all
 // read the same size whatever their shape. (A very wide one stops at the banner's width.)
-export const BANNER_H = 'h-[clamp(500px,79svh,660px)] sm:h-[clamp(520px,min(41vw,74svh),900px)]'
+// Phones: no set height (a wide picture would leave an empty band above it); the banner is as tall as its words and
+// its picture, the picture as wide as the screen (a tall one stops at about half the screen's height).
+export const BANNER_H = 'sm:h-[clamp(520px,min(41vw,74svh),900px)]'
 // full: a page whose opening takes the whole screen (the picture grows with it)
 export const ART_W = '' // kept so pages can still pass it; the size comes from the height now
 // art: any other illustration (its own layers and motion), with its wrapper's width classes and its width / height
@@ -44,7 +46,7 @@ export default function HeadHero({ title, intro, img, imgW = 734, imgH = 1485, l
     // every banner with a picture is the same height on every page, never more than about three quarters of the
     // screen; the picture fits the room left under the heading (a size container), with a small gap under it (the heads
     // and the globe sit on the foot)
-    <section className={`relative overflow-hidden px-6 text-center ${fig ? `flex flex-col ${full ? 'h-svh min-h-[560px]' : BANNER_H}` : 'pb-24 lg:pb-[7vw]'}`}>
+    <section className={`relative overflow-hidden px-6 text-center ${fig ? `flex flex-col ${full ? 'sm:h-svh sm:min-h-[560px]' : BANNER_H}` : 'pb-24 lg:pb-[7vw]'}`}>
       {/* as the design: the purple deepens to near black at the foot and in the lower corners */}
       <div aria-hidden className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(12,7,22,0)_35%,rgba(12,7,22,.55)_75%,rgba(10,6,18,.92)_100%)]" />
       <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_75%_90%_at_50%_30%,rgba(12,7,22,0)_55%,rgba(10,6,18,.6)_100%)]" />
@@ -54,9 +56,9 @@ export default function HeadHero({ title, intro, img, imgW = 734, imgH = 1485, l
         </motion.h1>
         <motion.p {...enter(0.35)} className="mx-auto mt-[max(12px,0.8vw)] max-w-[684px] font-body text-[17px] text-white lg:text-[clamp(17px,1.042vw,20px)]">{intro}</motion.p>
       </div>
-      {fig && (<div className={`flex min-h-0 flex-1 items-end justify-center pt-[clamp(14px,1.6vw,28px)] ${art ? (art.flush ? '' : 'pb-[clamp(12px,1.2vw,24px)]') : ''}`} style={{ containerType: 'size' }}>
+      {fig && (<div className={`flex min-h-0 flex-1 items-end justify-center pt-7 sm:pt-[clamp(14px,1.6vw,28px)] sm:[container-type:size] ${art ? (art.flush ? '' : 'pb-7 sm:pb-[clamp(12px,1.2vw,24px)]') : ''}`}>
       {/* the head, rising from the bottom edge */}
-      <motion.div className="relative shrink-0" style={{ width: art?.flush ? `calc(100cqh * ${ratio})` : `min(calc(100cqh * ${ratio}), ${art?.max ?? 94}cqw)` }}
+      <motion.div className="relative w-[var(--wm)] shrink-0 sm:w-[var(--wd)]" style={{ '--wd': art?.flush ? `calc(100cqh * ${ratio})` : `min(calc(100cqh * ${ratio}), ${art?.max ?? 94}cqw)`, '--wm': `min(calc(100vw - 32px), calc(50svh * ${ratio}))` } as React.CSSProperties}
         initial={rich ? { opacity: 0, y: 60 } : false} animate={!rich || loaded ? { opacity: 1, y: 0 } : undefined} transition={{ duration: 1.2, delay: 0.1, ease }}>
         {/* a glow breathing above the open head */}
         {!art && <div aria-hidden className={`absolute left-[-30%] right-[-30%] top-[-6%] aspect-square rounded-full bg-[radial-gradient(closest-side,rgba(169,141,221,.35),rgba(109,63,192,.15)_55%,rgba(109,63,192,0))] ${rich ? 'brain-breathe' : ''}`} />}
