@@ -8,7 +8,7 @@ import { u } from './u'
 
 export const SITEMAP = [
   { h: 'Solutions', links: [['Services', '/solutions/services'], ['Operating Models', '/solutions/operating-models'], ['Who We Help', '/solutions/who-we-help']] },
-  { h: 'Why GCC?', links: [['Why a GCC?', '/why-gcc'], ['Why India?', '/why-gcc/why-india']] },
+  { h: 'Why a GCC?', links: [['Why a GCC?', '/why-gcc'], ['Why India?', '/why-gcc/why-india']] },
   { h: 'Why Finism?', links: [['Why Finism?', '/why-finism'], ['Contact us', '/contact']] },
   { h: 'Insights', links: [['Guides', '/insights'], ['FAQ', '/insights/faq'], ['Research and events', '/insights/research']] },
 ] as const

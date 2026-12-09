@@ -21,7 +21,7 @@ const SPOTS = [
   { card: [1335, 358], dot: [1079, 498], elbow: [1146, 431], from: [1335, 431] },
   { card: [1251, 776], dot: [1053, 735], elbow: [1165, 847], from: [1251, 847] },
 ] as const
-const CARD_W = 323, CARD_H = 145
+const CARD_W = 323, CARD_H = 145 // a card's least height: it grows when its text (which never goes below 14px) needs more
 // as the design: solid #6D3FC0, a 2px white (38%) stroke inside, radius 20, the title in teal
 const CARD = 'rounded-[20px] bg-[#6d3fc0] shadow-[inset_0_0_0_2px_rgba(255,255,255,.38),0_24px_40px_-18px_rgba(59,31,112,.45)]'
 
@@ -117,10 +117,10 @@ export default function Brain() {
           </svg>
 
           {SPOTS.map((s, i) => (
-            <motion.div key={brain[i][0]} className="absolute" style={{ left: u(s.card[0]), top: u(s.card[1]), width: u(CARD_W), height: u(CARD_H) }}
+            <motion.div key={brain[i][0]} className="absolute" style={{ left: u(s.card[0]), top: u(s.card[1]), width: u(CARD_W) }}
               variants={{ h: { opacity: 0, y: 24 }, s: { opacity: 1, y: 0, transition: { duration: 0.8, delay: 0.15 + i * 0.12, ease } } }}
               onMouseEnter={() => { setHold(true); setStep(i) }} onMouseLeave={() => setHold(false)}>
-              <Card on={step === i} t={brain[i][0]} d={brain[i][1]} style={{ height: '100%', padding: `${u(26)} ${u(20)}`, '--ct': u(22), '--cd': u(15) } as React.CSSProperties} />
+              <Card on={step === i} t={brain[i][0]} d={brain[i][1]} style={{ minHeight: u(CARD_H), padding: `${u(26)} ${u(20)}`, '--ct': u(22), '--cd': u(15) } as React.CSSProperties} />
             </motion.div>
           ))}
 

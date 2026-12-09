@@ -3,7 +3,10 @@ import { useEffect, useRef, useState } from 'react'
 import { motion, useAnimationFrame, useMotionValue, useMotionValueEvent, useScroll, useTransform, type MotionValue } from 'motion/react'
 import { CoreCircle, Deck, GLOW, SPHERE } from './Live'
 import { CH_IMG } from './Scenes'
-import JourneyArc, { ARC_PHONE, WHO } from './JourneyArc'
+import { WHO } from './JourneyArc'
+import scaleMid from '../../assets/landing/scale-mid.webp'
+import scalePe from '../../assets/landing/scale-pe.webp'
+import scaleEnt from '../../assets/landing/scale-enterprise.webp'
 import { PlanBadge, SITEMAP } from './brand'
 import { WordmarkSheen } from './Scenes'
 import { CORE, view } from './journey'
@@ -25,9 +28,9 @@ const m = (n: number) => `calc(var(--m) * ${n})`
 const phoneImg = (src: string) => src.replace('w=1800', 'w=900')
 // hero canvas: phones a 390-unit portrait canvas (max 640px wide); tablets (>=768px) a wider 768-unit canvas (max 1032px)
 // with the buttons side by side and the tags spread along a bigger sphere's rim. The travelling sphere reads the same numbers.
-const PHONE = { base: 390, cap: 640, H: 880, cy: 488, r: 232, h1: [18, 116, 37], p: [24, 272, 15.5], btn: [24, 424], cap2: 796, btnF: 15.5, tagF: 13,
+const PHONE = { base: 390, cap: 640, H: 960, cy: 488, r: 232, h1: [18, 116, 37], p: [24, 272, 15.5], btn: [24, 424], cap2: 796, btnF: 15.5, tagF: 13,
   tags: [[100, 612, -6], [286, 628, -2], [140, 694, 5], [300, 752, 7]] }
-const TABLET = { base: 768, cap: 1032, H: 1130, cy: 700, r: 340, h1: [90, 140, 56], p: [140, 372, 19], btn: [0, 526], cap2: 1030, btnF: 17, tagF: 15,
+const TABLET = { base: 768, cap: 1032, H: 1205, cy: 700, r: 340, h1: [90, 140, 56], p: [140, 372, 19], btn: [0, 526], cap2: 1030, btnF: 17, tagF: 15,
   tags: [[205, 858, -6], [565, 846, -3], [300, 948, 5], [585, 975, 7]] }
 const heroGeo = () => (window.innerWidth >= 768 ? TABLET : PHONE)
 function HeroBtn({ to, label, cls, arrow }: { to: string; label: string; cls: string; arrow: string }) {
@@ -184,26 +187,27 @@ function JourneyM() {
     <section ref={ref} className="relative bg-pale" style={{ height: rich ? '420vh' : 'auto' }}>
       <div className={`${rich ? 'sticky top-0 flex flex-col overflow-hidden sm:justify-center' : 'py-14'} px-[max(0px,calc((100%-880px)/2))]`} style={{ height: rich ? '100dvh' : 'auto', paddingTop: rich ? 'max(78px, 9dvh)' : undefined }}>
         <h2 className="px-5 text-center !font-sans font-medium !tracking-normal" style={{ fontSize: 'clamp(26px, 7.4vw, 36px)', lineHeight: 1.15 }}><span className="!text-black">Where are you on </span><span className="!text-deep">the journey?</span></h2>
-        {/* the three stages as boxes; the open one is full colour and its edge fills */}
+        {/* the three stages as boxes, coloured as on desktop (lavender, cream, slate) with their drawings in the corner;
+            the open one is full colour and its edge fills */}
         <div className="mx-4 mt-4 grid grid-cols-3 gap-2">
-          {['rgba(109,63,192,.2)', 'rgba(255,209,102,.22)', 'rgba(169,141,221,.32)'].map((bg, i) => (
+          {([['rgba(109,63,192,.2)', 'text-black', IMG.stageExploring], ['rgba(255,209,102,.2)', 'text-deep', IMG.stageSettingUp], ['#726887', 'text-white', IMG.stageRunning]] as const).map(([bg, ink, art], i) => (
             <motion.div key={i} className="relative overflow-hidden rounded-[14px]" style={{ background: bg, opacity: useTransform(on[i], (v) => (rich ? 0.45 + 0.55 * v : 1)) }}>
-              <motion.div aria-hidden className="absolute left-0 top-0 w-[3px] bg-[#6d3fc0]" style={{ height: useTransform(on[i], (v) => `${v * 100}%`) }} />
-              <Link to={TO[i]} className="flex h-full min-h-[64px] flex-col justify-between gap-1 p-3">
-                <p className="font-sans text-[13.5px] font-medium leading-tight text-deep sm:text-[17px]">{journeyCopy[i].t}</p>
-                <img alt="" src={IMG.arrowRightMuted} className="h-3.5 w-3.5" />
+              <motion.div aria-hidden className="absolute left-0 top-0 z-[1] w-[3px] bg-[#6d3fc0]" style={{ height: useTransform(on[i], (v) => `${v * 100}%`) }} />
+              <img alt="" src={art} className="pointer-events-none absolute bottom-0 right-0 h-[58%] w-auto max-w-none" />
+              <Link to={TO[i]} className="relative flex h-full min-h-[96px] flex-col p-3 sm:min-h-[120px]">
+                <p className={`font-sans text-[13.5px] font-medium leading-tight sm:text-[17px] ${ink}`}>{journeyCopy[i].t}</p>
               </Link>
             </motion.div>
           ))}
         </div>
         {/* story panel */}
-        <Link to={TO[st]} aria-label={journeyCopy[st].link} className="relative mx-4 mt-3 block overflow-hidden rounded-[18px] border border-solid border-[#ffd166] bg-[#241640]" style={{ height: 'min(56dvh, max(380px, 80vw))' }}>
+        <Link to={TO[st]} aria-label={journeyCopy[st].link} className="relative mx-4 mt-3 block overflow-hidden rounded-[18px] border border-solid border-[#ffd166] bg-[#241640]" style={{ height: 'min(52dvh, max(340px, 80vw))' }}>
           {/* one photograph per stage, all alike, each fading in over the last */}
           <img alt="" src={phoneImg(CH_IMG[0])} loading="lazy" decoding="async" onLoad={loaded} className="shimmer-dark absolute inset-0 h-full w-full max-w-none object-cover" />
           <motion.img alt="" src={phoneImg(CH_IMG[1])} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full max-w-none object-cover" style={{ opacity: a2 }} />
           <motion.img alt="An office team area" src={phoneImg(CH_IMG[2])} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full max-w-none object-cover" style={{ opacity: a3 }} />
-          <div aria-hidden className="absolute inset-0" style={{ background: 'linear-gradient(rgba(59,31,112,.42), rgba(36,22,64,.48))' }} />
-          <div className="absolute inset-0" style={{ background: 'linear-gradient(20deg, rgba(0,0,0,.9) 12%, transparent 62%)' }} />
+          {/* a soft shade at the top and foot (as on desktop), so the label and the words read on any photograph */}
+          <div aria-hidden className="absolute inset-0" style={{ background: 'linear-gradient(180deg, rgba(20,12,36,.45) 0%, rgba(20,12,36,0) 26%, rgba(20,12,36,0) 40%, rgba(20,12,36,.9) 100%)' }} />
           <div className="absolute left-3 top-3 flex items-center gap-2">
             <div className="relative h-8 w-[152px] overflow-hidden rounded-full border border-solid border-white/35 bg-black/30">
               {STAGE.map((s2, i) => <motion.span key={s2} className="absolute inset-0 flex items-center gap-2 whitespace-nowrap pl-3 font-body text-[13px] font-medium text-white" style={{ opacity: on[i] }}><span className="tabular-nums text-[#ffd166]">0{i + 1}</span>{s2}</motion.span>)}
@@ -212,8 +216,7 @@ function JourneyM() {
           </div>
           {[0, 1, 2].map((i) => (
             <motion.div key={i} className="absolute inset-x-4 bottom-4 text-white" style={{ opacity: capOn[i], y: useTransform(capOn[i], (v) => (1 - v) * 14) }}>
-              <p className="font-sans text-[22px] font-medium leading-tight">{journeyCopy[i].t}</p>
-              <p className="mt-1 font-body text-[13px] leading-snug text-white/90">{journeyCopy[i].d}</p>
+              <p className="font-sans text-[18px] leading-snug text-white sm:text-[22px]">{journeyCopy[i].d}</p>
               <p className="mt-2 inline-flex items-center gap-2 font-sans text-[14px] font-medium text-[#ffd166]">{journeyCopy[i].link}<img alt="" src={IMG.arrowRightWhite} className="h-4 w-4" /></p>
             </motion.div>
           ))}
@@ -243,14 +246,35 @@ function IndiaOpen({ i, className = '', style, border, children }: { i: number; 
   )
 }
 
-// WHERE ARE YOU ON THE JOURNEY (phone): the heading and the arc of moving circles
+// WHERE ARE YOU ON THE JOURNEY (phone): the desktop's staircase, at phone size (columns ~1.5x taller than the desktop's
+// proportions, so the narrow columns don't read as squat). The heading, its line and the gold
+// button, then the three groups as rising glass columns (Mid & Small Scale, PE-backed, Enterprise), each with its pattern
+// in the top-right corner and its name on one shared line; they rise in one after another.
+const STAIR = [
+  { label: <>Mid &amp;<br />Small Scale</>, img: scaleMid, w: 0.6, h: 0.95 },
+  { label: <>PE-backed</>, img: scalePe, w: 0.64, h: 1.35 },
+  { label: <>Enterprise</>, img: scaleEnt, w: 0.79, h: 1.85 },
+] as const
 function ScaleM() {
   return (
     <section className="relative z-[1] -my-px bg-ink px-5 pb-6 pt-10">{/* -my-px: overlaps its dark neighbours so Safari draws no hairline seam */}
-      <h2 className="!font-sans font-bold !tracking-normal leading-[1.2]" style={{ fontSize: 'clamp(30px, 9vw, 40px)' }}><span className="!text-white">Where are you on</span><br /><span className="!text-[#b9a2ec]">the journey?</span></h2>
-      <p className="mt-3 font-body text-[15px] leading-relaxed text-white/80">{WHO}</p>
-      <Link to="/solutions/who-we-help" className="mt-3 inline-flex items-center gap-2 font-sans text-[15px] font-medium text-[#ffd166]">See who we help <span aria-hidden>→</span></Link>
-      <div className="-mx-5 mt-2"><JourneyArc g={ARC_PHONE} /></div>
+      <motion.h2 {...rise} className="!font-sans font-normal !tracking-normal leading-[1.14]" style={{ fontSize: 'clamp(32px, 9.4vw, 44px)' }}><span className="!text-white">Where are you on</span><br /><span className="!text-[#b9a2ec]">the journey?</span></motion.h2>
+      <motion.p {...rise} className="mt-4 font-body text-[15px] leading-relaxed text-white/90">{WHO}</motion.p>
+      <motion.div {...rise}>
+        <Link to="/solutions/who-we-help" className="mt-5 inline-flex h-12 items-center gap-2 rounded-full bg-[#ffd166] px-6 font-sans text-[15px] font-bold text-deep">See who we help <span aria-hidden>↗</span></Link>
+      </motion.div>
+      <div className="mt-10 grid grid-cols-3 items-end">
+        {STAIR.map((c, i) => (
+          <motion.div key={i} initial={rich ? { opacity: 0, y: 40 } : false} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '0px 0px -8% 0px' }} transition={{ duration: 0.8, delay: 0.1 + i * 0.12, ease: [0.22, 1, 0.36, 1] }}>
+            <Link to="/solutions/who-we-help" className="relative block overflow-hidden border-l border-solid border-white/25"
+              style={{ containerType: 'inline-size', aspectRatio: `1 / ${c.h}`, borderTopLeftRadius: 12, borderTopRightRadius: i === 2 ? 12 : 0, background: 'linear-gradient(180deg, rgba(255,255,255,.14) 0%, rgba(255,255,255,.05) 35%, rgba(255,255,255,0) 80%)' }}>
+              <img alt="" src={c.img} className="absolute right-0 top-0 max-w-none" style={{ width: `${c.w * 100}%` }} />
+              {/* the names share one line across the staircase (their tops 40% of a column's width above the foot, as on desktop) */}
+              <span className="absolute left-2.5 font-sans font-medium leading-[1.2] text-white" style={{ bottom: '40cqw', transform: 'translateY(100%)', fontSize: 'clamp(14px, 4vw, 22px)' }}>{c.label}</span>
+            </Link>
+          </motion.div>
+        ))}
+      </div>
     </section>
   )
 }
@@ -330,7 +354,11 @@ export default function Mobile() {
           ))}
           </motion.div>
           <motion.p className="pointer-events-none absolute inset-x-0 z-[47] text-center font-body font-medium text-[#b9a2ec]" style={{ top: m(G.cap2), fontSize: m(tab ? 16 : 13.5), letterSpacing: "0.02em", opacity: tagFade }}>The challenges we solve</motion.p>
-          <p className="absolute z-[47] text-center font-body font-medium text-muted" style={{ left: m(G.p[0]), right: m(G.p[0]), top: m(G.cap2 + 34), fontSize: m(tab ? 19 : 15), lineHeight: 1.4 }}>Building new or already running a centre, we help it keep delivering.</p>
+          <p className="absolute z-[47] text-center font-sans font-medium text-[#f3eeff]" style={{ left: m(G.p[0]), right: m(G.p[0]), top: m(G.cap2 + 30), fontSize: m(tab ? 21 : 17), lineHeight: 1.3 }}>Building new or already running a centre, we help it keep delivering.</p>
+          {/* and its next step, as on desktop: why Finism */}
+          <motion.div {...rise} className="absolute inset-x-0 z-[47] flex justify-center" style={{ top: m(G.cap2 + (tab ? 100 : 92)) }}>
+            <HeroBtn to="/why-finism" label="Why Finism" cls="bg-white text-deep" arrow={IMG.arrowInk} />
+          </motion.div>
         </div>
         <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-[22%]" style={{ background: 'linear-gradient(180deg, transparent, #241640)' }} />
       </section>

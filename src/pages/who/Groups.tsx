@@ -3,13 +3,15 @@ import { Link } from 'react-router-dom'
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'motion/react'
 import { jumpTo } from '../../components/useSmoothScroll'
 import { rich } from '../../components/rich'
+import { HOLD, useMedia } from '../../components/useMedia'
 import { segments, situations } from '../../content'
 import pic1 from '../../assets/who/situation-1.webp'
 import pic2 from '../../assets/who/situation-2.webp'
 import pic3 from '../../assets/who/situation-3.webp'
 
-// The three situations and their groups in one section, played by scroll: it holds on screen while they go by (a
-// third of the scroll each; picking one scrolls to it). The situations down the left as a ruled list (the open one
+// The three situations and their groups in one section, played by scroll on laptops and up: it holds on screen while
+// they go by (a third of the scroll each; picking one scrolls to it). On phones, tablets and short screens (it would not
+// fit on one screen) it is an accordion: each situation opens its own card right under it, one at a time. The situations down the left as a ruled list (the open one
 // in full ink with its arrow, the others dimmed); on the right one white panel: the group, the others it also fits
 // (one pill), the picture, and the group's risk, need and next step.
 const ease = [0.22, 1, 0.36, 1] as const
@@ -25,65 +27,102 @@ const Swap = ({ k, className, children }: { k: number; className?: string; child
   </AnimatePresence>
 )
 
+// the group's card: who it is, who else it fits, the picture (whole: the drawings are portrait, so the frame is 4:3 and
+// they are never cut), then the risk, the need and the next step
+function Panel({ a }: { a: number }) {
+  const s = segments[a], [title, , also] = situations[a]
+  return (
+    <div className="rounded-[24px] bg-white p-4 shadow-[0_24px_60px_-28px_rgba(59,31,112,.25)] sm:p-6 lg:rounded-[40px] lg:p-[clamp(20px,2.6svh,32px)]">
+      <Swap k={a} className="px-1 pb-4 lg:pb-[clamp(12px,2svh,24px)]">
+        <h3 className="!font-sans font-normal !tracking-normal !text-black" style={{ fontSize: 'clamp(26px, min(2.4vw, 5svh), 44px)', lineHeight: 1.15 }}>{s.name}</h3>
+        <div className="mt-3 flex flex-wrap gap-3">
+          <span className="rounded-[20px] border border-solid border-[#a98ddd] bg-[#6d3fc0] px-4 py-1.5 font-body text-[14px] leading-snug text-white lg:px-5 lg:text-[clamp(14px,.95vw,17px)]">{also[0].toUpperCase() + also.slice(1)}</span>
+        </div>
+      </Swap>
+      <div className="grid gap-3 sm:grid-cols-2 sm:items-center lg:gap-4">
+        {/* the picture (all three stacked, crossfading) */}
+        <div className="relative aspect-[4/3] overflow-hidden rounded-[18px] bg-[#2a1258] lg:rounded-[24px]">
+          {PICS.map((src, i) => (
+            <img key={src} src={src} alt={i === a ? title : ''} aria-hidden={i !== a} loading="lazy" decoding="async"
+              className="absolute inset-0 h-full w-full object-cover object-[50%_52%] transition-opacity duration-500" style={{ opacity: i === a ? 1 : 0 }} />
+          ))}
+        </div>
+        {/* risk, need, next step */}
+        <div className="flex h-full flex-col justify-center rounded-[18px] px-6 py-6 text-left lg:rounded-[24px] lg:px-[clamp(24px,2.4vw,36px)] lg:py-[clamp(20px,3svh,40px)]" style={{ background: GRAD }}>
+          <Swap k={a}>
+            <p className="font-body text-[13px] uppercase text-[#ffd166] lg:text-[15px]">Risk</p>
+            <p className="mt-2 font-body text-[16px] leading-snug text-[#ffd166] lg:text-[clamp(15px,1.1vw,20px)]">{s.risk}</p>
+            <span aria-hidden className="my-5 block h-px bg-white/70 lg:my-[clamp(14px,2.4svh,28px)]" />
+            <p className="font-body text-[13px] uppercase text-white lg:text-[15px]">Need</p>
+            <p className="mt-2 font-body text-[16px] leading-snug text-white lg:text-[clamp(15px,1.1vw,20px)]">{s.need}</p>
+            <Link to={NEXT[a].to} className="group mt-6 inline-flex h-11 items-center gap-2 rounded-full bg-[#ffd166] px-6 font-sans text-[14px] font-bold text-deep shadow-[0_10px_24px_-12px_rgba(0,0,0,.45)] transition-transform duration-300 hover:-translate-y-0.5 lg:h-12 lg:text-[15px]">
+              {NEXT[a].l}<span aria-hidden className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5">↗</span>
+            </Link>
+          </Swap>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 export default function Groups() {
   const track = useRef<HTMLElement>(null)
   const { scrollYProgress: p } = useScroll({ target: track, offset: ['start start', 'end end'] })
   const [a, setA] = useState(0)
-  useMotionValueEvent(p, 'change', (v) => { const i = Math.min(2, Math.floor(v * 3)); setA((x) => (x === i ? x : i)) })
+  const fits = useMedia(HOLD), hold = rich && fits
+  useMotionValueEvent(p, 'change', (v) => { if (!hold) return; const i = Math.min(2, Math.floor(v * 3)); setA((x) => (x === i ? x : i)) })
   const go = (i: number) => { const el = track.current; if (!el) return; const top = el.getBoundingClientRect().top + window.scrollY; jumpTo(top + (el.offsetHeight - window.innerHeight) * ((i + 0.5) / 3)) }
-  const s = segments[a], [title, , also] = situations[a]
+  const heading = <h2 className="!font-sans font-bold !tracking-normal !text-deep" style={{ fontSize: 'clamp(32px, min(3.4vw, 7svh), 60px)', lineHeight: 1.05 }}>Find your situation</h2>
 
+  // phones, tablets, short screens: an accordion, each card opening under its situation
+  if (!hold) return (
+    <section className="relative bg-[#f4f1fb] px-5 pb-14 pt-24 sm:px-8">
+      <div className="mx-auto max-w-3xl">
+        {heading}
+        <div className="mt-5 border-t border-[#b9b2cc] sm:mt-8">
+          {situations.map(([t], i) => {
+            const on = a === i
+            return (
+              <div key={t} className="border-b border-[#b9b2cc]">
+                <button type="button" aria-expanded={on} onClick={() => setA(i)} className="group flex w-full items-center justify-between gap-3 py-4 text-left">
+                  <span className={`font-sans text-[17px] leading-tight transition-colors duration-300 sm:text-[20px] ${on ? 'text-black' : 'text-black/55'}`}>{t}</span>
+                  <span aria-hidden className={`grid h-8 w-8 shrink-0 place-items-center rounded-full text-[14px] transition-[background-color,color,transform] duration-300 ${on ? 'rotate-90 bg-deep text-white' : 'bg-[#e9e2f7] text-deep'}`}>→</span>
+                </button>
+                <AnimatePresence initial={false}>
+                  {on && (
+                    <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.4, ease }} className="overflow-hidden">
+                      <div className="pb-5"><Panel a={i} /></div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            )
+          })}
+        </div>
+      </div>
+    </section>
+  )
+
+  // laptops and up: held on screen, played by scroll
   return (
-    <section ref={track} className="relative bg-[#f4f1fb]" style={{ height: rich ? '300svh' : 'auto' }}>
-      <div className={`${rich ? 'sticky top-0 lg:flex lg:min-h-svh lg:flex-col lg:justify-center' : ''} px-5 pb-8 pt-24 sm:px-8 lg:px-[max(2.5rem,calc(50%-47.5rem))] lg:pb-10`}>
-        <h2 className="!font-sans font-bold !tracking-normal !text-deep" style={{ fontSize: 'clamp(32px, 3.4vw, 60px)', lineHeight: 1.05 }}>Find your situation</h2>
-
-        <div className="mt-5 grid gap-5 sm:mt-8 lg:mt-12 lg:grid-cols-[minmax(240px,0.85fr)_minmax(0,2.4fr)] lg:items-start lg:gap-14">
+    <section ref={track} className="relative bg-[#f4f1fb]" style={{ height: '300svh' }}>
+      <div className="sticky top-0 flex min-h-svh flex-col justify-center px-[max(2.5rem,calc(50%-47.5rem))] pb-[clamp(16px,3svh,40px)] pt-[clamp(76px,11svh,110px)]">
+        {heading}
+        <div className="mt-[clamp(16px,3svh,48px)] grid grid-cols-[minmax(240px,0.85fr)_minmax(0,2.4fr)] items-start gap-14">
           {/* the situations */}
-          <div role="tablist" aria-label="Who we help" className="grid grid-cols-3 gap-3 border-[#b9b2cc] lg:block lg:border-t">
+          <div role="tablist" aria-label="Who we help" className="border-t border-[#b9b2cc]">
             {situations.map(([t], i) => {
               const on = a === i
               return (
-                <button key={t} role="tab" aria-selected={on} onClick={() => (rich ? go(i) : setA(i))}
-                  className="group relative flex w-full items-center justify-between gap-3 border-b border-[#b9b2cc] py-3 text-left lg:px-8 lg:py-9">
-                  <span className={`font-sans text-[15px] leading-tight transition-colors duration-300 sm:text-[20px] lg:text-[clamp(20px,1.5vw,28px)] ${on ? 'text-black' : 'text-black/50 group-hover:text-black'}`}>{t}</span>
-                  <span aria-hidden className={`hidden h-8 w-8 shrink-0 place-items-center rounded-full bg-deep text-[14px] text-white transition-[opacity,transform] duration-300 lg:grid ${on ? 'scale-100 opacity-100' : 'scale-75 opacity-0'}`}>↗</span>
+                <button key={t} role="tab" aria-selected={on} onClick={() => go(i)}
+                  className="group relative flex w-full items-center justify-between gap-3 border-b border-[#b9b2cc] px-8 py-[clamp(18px,3svh,36px)] text-left">
+                  <span className={`font-sans leading-tight transition-colors duration-300 text-[clamp(20px,1.5vw,28px)] ${on ? 'text-black' : 'text-black/50 group-hover:text-black'}`}>{t}</span>
+                  <span aria-hidden className={`grid h-8 w-8 shrink-0 place-items-center rounded-full bg-deep text-[14px] text-white transition-[opacity,transform] duration-300 ${on ? 'scale-100 opacity-100' : 'scale-75 opacity-0'}`}>↗</span>
                 </button>
               )
             })}
           </div>
-
-          {/* the panel: who it is, who else it fits, the picture, then the risk, the need and the next step */}
-          <div role="tabpanel" className="rounded-[24px] bg-white p-4 shadow-[0_24px_60px_-28px_rgba(59,31,112,.25)] sm:p-6 lg:rounded-[40px] lg:p-8">
-            <Swap k={a} className="px-1 pb-4 lg:pb-6">
-              <h3 className="!font-sans font-normal !tracking-normal !text-black" style={{ fontSize: 'clamp(28px, 2.4vw, 44px)', lineHeight: 1.15 }}>{s.name}</h3>
-              <div className="mt-3 flex flex-wrap gap-3 lg:mt-4">
-                <span className="rounded-full border border-solid border-[#a98ddd] bg-[#6d3fc0] px-5 py-1.5 font-body text-[14px] text-white lg:text-[clamp(14px,.95vw,17px)]">{also[0].toUpperCase() + also.slice(1)}</span>
-              </div>
-            </Swap>
-            <div className="grid gap-3 sm:grid-cols-[1.4fr_1fr] lg:gap-4">
-              {/* the picture (all three stacked, crossfading) */}
-              <div className="relative h-[22svh] overflow-hidden rounded-[18px] bg-[#2a1258] sm:h-auto sm:min-h-[320px] lg:min-h-[min(46svh,480px)] lg:rounded-[24px]">
-                {PICS.map((src, i) => (
-                  <img key={src} src={src} alt={i === a ? title : ''} aria-hidden={i !== a} loading="lazy" decoding="async"
-                    className="absolute inset-0 h-full w-full object-cover object-[50%_55%] transition-opacity duration-500" style={{ opacity: i === a ? 1 : 0 }} />
-                ))}
-              </div>
-              {/* risk, need, next step */}
-              <div className="flex flex-col justify-center rounded-[18px] px-6 py-6 text-left lg:rounded-[24px] lg:px-9 lg:py-10" style={{ background: GRAD }}>
-                <Swap k={a}>
-                  <p className="font-body text-[13px] uppercase text-[#ffd166] lg:text-[16px]">Risk</p>
-                  <p className="mt-2 font-body text-[16px] leading-snug text-[#ffd166] lg:text-[clamp(16px,1.15vw,21px)]">{s.risk}</p>
-                  <span aria-hidden className="my-5 block h-px bg-white/70 lg:my-7" />
-                  <p className="font-body text-[13px] uppercase text-white lg:text-[16px]">Need</p>
-                  <p className="mt-2 font-body text-[16px] leading-snug text-white lg:text-[clamp(16px,1.15vw,21px)]">{s.need}</p>
-                  <Link to={NEXT[a].to} className="group mt-7 inline-flex h-11 items-center gap-2 rounded-full bg-[#ffd166] px-6 font-sans text-[14px] font-bold text-deep shadow-[0_10px_24px_-12px_rgba(0,0,0,.45)] transition-transform duration-300 hover:-translate-y-0.5 lg:h-12 lg:text-[15px]">
-                    {NEXT[a].l}<span aria-hidden className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5">↗</span>
-                  </Link>
-                </Swap>
-              </div>
-            </div>
-          </div>
+          <div role="tabpanel"><Panel a={a} /></div>
         </div>
       </div>
     </section>

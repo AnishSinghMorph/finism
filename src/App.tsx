@@ -1,6 +1,5 @@
 import { lazy, Suspense, useEffect, useLayoutEffect } from 'react'
 import { Route, Routes, useLocation } from 'react-router-dom'
-import { motion } from 'motion/react'
 import Nav from './components/Nav'
 import Footer from './components/Footer'
 import ContactDialog from './components/ContactDialog'
@@ -92,14 +91,9 @@ export default function App() {
   return (
     <>
       <Nav />
-      {/* No exit animation: unmounting the old page before the new one mounts leaves <main> empty and the footer jumps to the top. */}
-      <motion.main
-        key={location.pathname}
-        className="min-h-screen"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-      >
+      {/* One lasting Suspense boundary, no fade: the router changes pages inside a transition, so the old page stays on
+          screen until the new one is ready and then swaps in one frame (no white flash, no blank loading box). */}
+      <main className="min-h-screen">
         <Suspense fallback={<div className="min-h-screen" />}>
           <Routes location={location}>
             <Route path="/" element={<Home />} />
@@ -108,7 +102,7 @@ export default function App() {
             <Route path="*" element={<Stub title="Page not found" />} />
           </Routes>
         </Suspense>
-      </motion.main>
+      </main>
       {location.pathname !== '/' && <Footer />}
       <ContactDialog />
     </>

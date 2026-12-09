@@ -6,7 +6,7 @@ export const nav: NavItem[] = [
     { label: 'Operating Models', to: '/solutions/operating-models' },
     { label: 'Who We Help', to: '/solutions/who-we-help' },
   ] },
-  { label: 'Why GCC', to: '/why-gcc', children: [
+  { label: 'Why a GCC', to: '/why-gcc', children: [
     { label: 'Why a GCC', to: '/why-gcc' },
     { label: 'Why India', to: '/why-gcc/why-india' },
   ] },
