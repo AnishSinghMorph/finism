@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import { useEffect, useRef, useState } from 'react'
 import { motion, useAnimationFrame, useMotionValue, useMotionValueEvent, useScroll, useTransform, type MotionValue } from 'motion/react'
 import { CoreCircle, Deck, GLOW, SPHERE } from './Live'
-import { CH_IMG } from './Scenes'
+import { StagePhotos } from './Scenes'
 import { WHO } from './JourneyArc'
 import scaleMid from '../../assets/landing/scale-mid.webp'
 import scalePe from '../../assets/landing/scale-pe.webp'
@@ -24,8 +24,6 @@ const bandPos = ['50% 78%', '50% 60%', '50% 50%', '50% 50%', '50% 62%']
 const bands = [IMG.bandTalent, IMG.bandBusiness, IMG.bandControl, IMG.bandIntegration, IMG.bandSuccess]
 
 const m = (n: number) => `calc(var(--m) * ${n})`
-// phones fetch the remote photos at a phone-sized width
-const phoneImg = (src: string) => src.replace('w=1800', 'w=900')
 // hero canvas: phones a 390-unit portrait canvas (max 640px wide); tablets (>=768px) a wider 768-unit canvas (max 1032px)
 // with the buttons side by side and the tags spread along a bigger sphere's rim. The travelling sphere reads the same numbers.
 const PHONE = { base: 390, cap: 640, H: 960, cy: 488, r: 232, h1: [18, 116, 37], p: [24, 272, 15.5], btn: [24, 424], cap2: 796, btnF: 15.5, tagF: 13,
@@ -44,44 +42,46 @@ function HeroBtn({ to, label, cls, arrow }: { to: string; label: string; cls: st
 //   1. the headline, its paragraph and buttons over the sphere's glowing lower arc
 //   2. the sphere shrinks to a whole dark ball mid-screen: "The challenges we solve." inside it, the four problems around
 //      it, each with a cursor pointing at it
-//   3. the ball sinks; the closing line and the "Why Finism" button appear above it, the button on its top
+//   3. the ball sinks; the closing line sits above it
 // Then the deck section's travelling sphere takes the ball from where it rests (see DeckScene).
 const smt = (t: number, a: number, b: number) => { const x = Math.min(1, Math.max(0, (t - a) / (b - a))); return x * x * (3 - 2 * x) }
 // the ball's size and centres on the pinned screen (px): mid-screen for state 2, lower for state 3
-export function ballGeo() {
-  const W = Math.min(window.innerWidth, 640), vh = window.innerHeight
+export function ballGeo(vh = window.innerHeight) {
+  const W = Math.min(window.innerWidth, 640)
   const r = Math.min(W * 0.34, vh * 0.2)
   return { r, mid: vh * 0.5, low: vh * 0.56 + r }
 }
-function HeroM({ G, tab }: { G: typeof PHONE; tab: boolean }) {
+type SpherePhase = 'hero' | 'travel' | 'deck'
+function HeroM({ G, tab, phase }: { G: typeof PHONE; tab: boolean; phase: MotionValue<SpherePhase> }) {
   const tagRows = [
     ['Fragmented delivery', 'Unclear accountability'],
     ['Not delivering what was planned', 'Difficulty scaling'],
   ] as const
   const ref = useRef<HTMLElement>(null)
   const { scrollYProgress: t } = useScroll({ target: ref, offset: ['start start', 'end end'] })
-  const T = (f: (v: number) => number, still: number) => useTransform(t, (v) => (rich ? f(v) : still)) // eslint-disable-line react-hooks/rules-of-hooks
+  // the three states play over the first 75% of the pinned scroll; the rest is a pause on the finished closing line
+  const S = (v: number) => Math.min(1, v / 0.75)
+  const T = (f: (v: number) => number, still: number) => useTransform(t, (v) => (rich ? f(S(v)) : still)) // eslint-disable-line react-hooks/rules-of-hooks
   const heroOp = T((v) => 1 - smt(v, 0.04, 0.16), 1), heroY = T((v) => -40 * smt(v, 0.04, 0.16), 0)
   const chIn = T((v) => smt(v, 0.28, 0.36) * (1 - smt(v, 0.58, 0.64)), 0)
   const tagOn = [0, 1, 2, 3].map((k) => T((v) => smt(v, 0.32 + 0.05 * k, 0.39 + 0.05 * k) * (1 - smt(v, 0.58, 0.64)), 0))
-  const lineIn = T((v) => smt(v, 0.66, 0.74), 1), btnIn = T((v) => smt(v, 0.72, 0.78), 1)
-  const cue = T((v) => 1 - smt(v, 0.86, 0.95), 0)
+  const lineIn = T((v) => smt(v, 0.66, 0.74), 1)
   // the ball: the hero arc (its canvas geometry) -> mid-screen -> low; hidden once the deck's travelling sphere takes it
   const ball = useTransform(t, (v) => {
-    const mm = Math.min(window.innerWidth, G.cap) / G.base, g = ballGeo()
-    if (!rich) return { r: G.r * mm, y: G.cy * mm, o: 1 }
-    const a = smt(v, 0.08, 0.3), b = smt(v, 0.62, 0.78)
+    const mm = Math.min(window.innerWidth, G.cap) / G.base, g = ballGeo(ref.current?.firstElementChild?.clientHeight)
+    if (!rich) return { r: G.r * mm, y: G.cy * mm }
+    const w = S(v), a = smt(w, 0.08, 0.3), b = smt(w, 0.62, 0.78)
     const r = G.r * mm + (g.r - G.r * mm) * a, y = G.cy * mm + (g.mid - G.cy * mm) * a
-    return { r, y: y + (g.low - g.mid) * b, o: v > 0.999 ? 0 : 1 }
+    return { r, y: y + (g.low - g.mid) * b }
   })
-  const bx = { left: useTransform(ball, (q) => `calc(50% - ${q.r}px)`), top: useTransform(ball, (q) => q.y - q.r), width: useTransform(ball, (q) => 2 * q.r), height: useTransform(ball, (q) => 2 * q.r), opacity: useTransform(ball, (q) => q.o) }
+  const bx = { left: useTransform(ball, (q) => `calc(50% - ${q.r}px)`), top: useTransform(ball, (q) => q.y - q.r), width: useTransform(ball, (q) => 2 * q.r), height: useTransform(ball, (q) => 2 * q.r), opacity: useTransform(phase, (p) => (!rich || p === 'hero' ? 1 : 0)) }
   const rowTop = [useTransform(ball, (q) => q.y - q.r - 9), useTransform(ball, (q) => q.y + q.r + 9)]
   const rowWidth = useTransform(ball, (q) => `min(calc(100% - 28px), ${2 * q.r + 100}px)`)
   const challengeFont = useTransform(ball, (q) => Math.min(48, q.r * 0.23))
   const enter = (d: number) => (rich ? { initial: { opacity: 0, y: 20 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.9, delay: d, ease: [0.22, 1, 0.36, 1] as const } } : {})
   return (
-    <section ref={ref} id="hero-m" className="relative bg-black" style={{ height: rich ? '330svh' : 'auto' }}>
-      <div className={`${rich ? 'sticky top-0 h-svh' : 'relative min-h-svh pb-16'} overflow-hidden`} style={{ ['--m' as string]: `calc(min(100vw, ${G.cap}px) / ${G.base})` }}>
+    <section ref={ref} id="hero-m" className="relative bg-black" style={{ height: rich ? '420svh' : 'auto' }}>
+      <div className={`${rich ? 'sticky top-0 z-[45] h-svh' : 'relative min-h-svh pb-16'} overflow-hidden`} style={{ ['--m' as string]: `calc(min(100vw, ${G.cap}px) / ${G.base})` }}>
         <div className="relative mx-auto h-full" style={{ width: `min(100vw, ${G.cap}px)` }}>
           {/* the sphere: its glow and dark body (its lower rim lit) */}
           <motion.div aria-hidden className="pointer-events-none absolute" style={bx}>
@@ -92,7 +92,7 @@ function HeroM({ G, tab }: { G: typeof PHONE; tab: boolean }) {
           {/* 1. the hero */}
           <motion.div className="absolute inset-0 z-[47]" style={{ opacity: heroOp, y: heroY, pointerEvents: useTransform(heroOp, (o) => (o > 0.3 ? 'auto' : 'none')) }}>
             <motion.h1 {...enter(0.1)} className="absolute text-center !font-sans font-bold !tracking-[-0.01em] !text-white" style={{ left: m(G.h1[0]), right: m(G.h1[0]), top: m(G.h1[1]), fontSize: m(G.h1[2]), lineHeight: 1.15 }}>
-              Build your <span className="bg-clip-text text-transparent" style={{ backgroundImage: 'linear-gradient(90deg, #c9b6f2 0%, #a98ddd 55%, #8f6fd8 100%)' }}>Global Capability Centre</span> right the first time.
+              Build your <span className="hero-title-gradient">Global Capability Centre</span> right the first time.
             </motion.h1>
             <motion.p {...enter(0.3)} className="absolute text-center font-body text-white/90" style={{ left: m(G.p[0]), right: m(G.p[0]), top: m(G.p[1]), fontSize: m(G.p[2]), lineHeight: 1.5 }}>
               A launch is a milestone. A centre that keeps delivering business value is the outcome. Finism designs it around your operating objectives and stays accountable from first decision to scale.
@@ -106,7 +106,7 @@ function HeroM({ G, tab }: { G: typeof PHONE; tab: boolean }) {
           {rich && (<>
             {/* 2. the challenges, inside the ball, and the four problems around it */}
             <motion.h2 className="pointer-events-none absolute inset-x-0 z-[47] text-center !font-sans font-bold !tracking-[-0.01em] !text-white" style={{ top: useTransform(ball, (q) => q.y), y: '-50%', opacity: chIn, fontSize: challengeFont, lineHeight: 1.15 }}>
-              The challenges<br /><span className="!text-[#a98ddd]">we solve.</span>
+              The challenges<br /><span className="hero-title-gradient">we solve.</span>
             </motion.h2>
             {tagRows.map((labels, row) => (
               <motion.div key={labels[0]} className="pointer-events-none absolute left-1/2 z-[47] flex items-center justify-center gap-2.5"
@@ -125,21 +125,11 @@ function HeroM({ G, tab }: { G: typeof PHONE; tab: boolean }) {
             ))}
           </>)}
 
-          {/* 3. the closing line and its next step, the button resting on the ball's top */}
-          <motion.p className="absolute inset-x-0 z-[47] px-5 text-center font-sans font-bold text-white" style={rich ? { top: useTransform(ball, (q) => q.y - q.r - 24), y: '-100%', opacity: lineIn, fontSize: 'clamp(26px, 7.6vw, 44px)', lineHeight: 1.18, marginTop: -56 } : { position: 'relative', marginTop: m(G.btn[1] + 150), fontSize: 26, lineHeight: 1.2 }}>
-            Building new or already running a centre we <span className="text-[#a98ddd]">help it keep delivering</span>.
+          {/* 3. the closing line above the ball and its action just inside the upper arc */}
+          <motion.p className="absolute inset-x-0 z-[47] px-5 text-center font-sans font-bold text-white" style={rich ? { top: useTransform(ball, (q) => q.y - q.r - 18), y: '-100%', opacity: lineIn, fontSize: 'clamp(26px, 7.6vw, 44px)', lineHeight: 1.18 } : { position: 'relative', marginTop: m(G.btn[1] + 150), fontSize: 26, lineHeight: 1.2 }}>
+            Building new or already running a centre, we <span className="hero-title-gradient">help it keep delivering</span>.
           </motion.p>
-          <motion.div className="absolute inset-x-0 z-[47] flex justify-center" style={rich ? { top: useTransform(ball, (q) => q.y - q.r - 24), opacity: btnIn, pointerEvents: useTransform(btnIn, (o) => (o > 0.3 ? 'auto' : 'none')) } : { position: 'relative', marginTop: 20 }}>
-            <HeroBtn to="/why-finism" label="Why Finism" cls="bg-white text-deep" arrow={IMG.arrowInk} />
-          </motion.div>
 
-          {/* scroll down */}
-          {rich && (
-            <motion.button type="button" aria-label="Scroll down" onClick={() => window.scrollBy({ top: window.innerHeight * 0.7, behavior: 'smooth' })} style={{ opacity: cue }}
-              className="absolute bottom-5 left-1/2 z-[47] grid h-10 w-10 -translate-x-1/2 place-items-center rounded-full border border-solid border-white/45 text-white">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5"><path d="M12 4v16M5 13l7 7 7-7" /></svg>
-            </motion.button>
-          )}
         </div>
       </div>
     </section>
@@ -148,7 +138,7 @@ function HeroM({ G, tab }: { G: typeof PHONE; tab: boolean }) {
 
 // The desktop deck + circle, re-centred and scaled for a phone. The section pins (sticky) while its scroll progress is
 // mapped onto the desktop timeline, so the cards rise, the gold bars fill and the stack collapses exactly as on desktop.
-function DeckScene() {
+function DeckScene({ phase }: { phase: MotionValue<SpherePhase> }) {
   const ref = useRef<HTMLElement>(null)
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] })
   const P = useTransform(scrollYProgress, (t) => (rich ? 1450 + t * 990 : 2240)) // desktop P: before card 1 fills -> stack collapsed
@@ -157,35 +147,35 @@ function DeckScene() {
     const set = () => { const v = Math.min(window.innerWidth, 760) * 0.9 / 687; setK(v); view.u = v }
     set(); window.addEventListener('resize', set); return () => window.removeEventListener('resize', set)
   }, [])
-  const pinned = useTransform(scrollYProgress, (t) => (!rich || t > 0.002 ? 1 : 0))
+  const pinned = useTransform(phase, (p) => (p === 'deck' ? 1 : 0))
   const ringOp = useTransform(P, (p) => Math.min(1, Math.max(0, (p - 1385) / 40)) * (1 - Math.min(1, Math.max(0, (p - 2290) / 110))))
 
-  // the hero sphere travels down into this section's circle: from its place in the hero (lower half lit, top hidden)
+  // the hero sphere travels down into this section's circle: from its place in the hero
   // it sinks and shrinks onto the circle; the moment the section pins, the circle itself takes over
   // measured live (not cached): a stale measurement after a resize or toolbar change left the sphere parked in the wrong place
-  const { scrollY } = useScroll()
-  const tr = useMotionValue({ r: 0, y: 0, e: 0, o: 0 })
+  const tr = useMotionValue({ r: 0, y: 0, e: 0 })
   useEffect(() => {
+    if (!rich) return
+    const sec = ref.current, stage = document.querySelector<HTMLElement>('#hero-m > div')
+    const core = sec?.querySelector<HTMLElement>('#orb-core')
+    if (!sec || !stage || !core) return
     const update = () => {
-      const sec = ref.current, core = sec?.querySelector('#orb-core') as HTMLElement | null
-      if (!sec || !core) return
-      const sy = window.scrollY, top = sec.offsetTop
-      // it takes over from the opening's ball the moment the opening unpins (until then the ball is drawn there)
-      const hero = document.getElementById('hero-m'), h0 = hero ? hero.offsetTop + hero.offsetHeight - window.innerHeight : 0
-      if (sy > top + 2 || (rich && sy < h0)) { if (tr.get().o) tr.set({ ...tr.get(), o: 0 }); return }
-      const g = ballGeo(), r0 = g.r
-      const c = core.getBoundingClientRect(), y1 = c.top + sy + c.height / 2, r1 = c.width / 2
-      const e = rich ? Math.min(1, Math.max(0, (sy - h0) / Math.max(1, top - h0))) : 1, ee = e * e * (3 - 2 * e)
-      const yEnd = y1 - top, yStart = g.low - (sy - h0)
-      tr.set({ r: r0 * Math.pow(r1 / r0, ee), y: yStart + (yEnd - yStart) * ee, e: ee, o: 1 })
+      // Mobile browser chrome can change innerHeight while the sticky hero keeps its small viewport height.
+      const distance = sec.getBoundingClientRect().top, height = stage.clientHeight
+      if (distance >= height) { phase.set('hero'); return }
+      if (distance <= 0) { phase.set('deck'); return }
+      const g = ballGeo(height), c = core.getBoundingClientRect()
+      const e = smt(1 - distance / height, 0, 1)
+      const startY = g.low - (height - distance), endY = c.top + c.height / 2
+      tr.set({ r: g.r * Math.pow(c.width / (2 * g.r), e), y: startY + (endY - startY) * e, e })
+      phase.set('travel')
     }
     const id = requestAnimationFrame(update)
-    const off = scrollY.on('change', update)
+    window.addEventListener('scroll', update, { passive: true })
     window.addEventListener('resize', update)
-    return () => { cancelAnimationFrame(id); off(); window.removeEventListener('resize', update) }
-  }, [k, scrollY, tr])
-  const box = { left: useTransform(tr, (t) => `calc(50% - ${t.r}px)`), top: useTransform(tr, (t) => t.y - t.r), width: useTransform(tr, (t) => 2 * t.r), height: useTransform(tr, (t) => 2 * t.r), opacity: useTransform(tr, (t) => t.o) }
-  const cut = 'linear-gradient(180deg, transparent 0%, transparent 22%, #000 60%)'
+    return () => { cancelAnimationFrame(id); window.removeEventListener('scroll', update); window.removeEventListener('resize', update) }
+  }, [k, tr, phase])
+  const box = { left: useTransform(tr, (t) => `calc(50% - ${t.r}px)`), top: useTransform(tr, (t) => t.y - t.r), width: useTransform(tr, (t) => 2 * t.r), height: useTransform(tr, (t) => 2 * t.r), opacity: useTransform(phase, (p) => (p === 'travel' ? 1 : 0)) }
   // the glowing rim turns into the solid circle as it arrives, so the hand-over to the section's circle is exact
   const solidOp = useTransform(tr, (t) => Math.min(1, Math.max(0, (t.e - 0.62) / 0.36)))
   const rimOp = useTransform(tr, (t) => 1 - Math.min(1, Math.max(0, (t.e - 0.7) / 0.3)))
@@ -193,9 +183,9 @@ function DeckScene() {
     <section ref={ref} data-deck className="relative bg-ink" style={{ height: rich ? '420vh' : 'auto' }}>
         <div aria-hidden className="pointer-events-none fixed inset-0 z-[44] overflow-hidden">
         <motion.div className="absolute" style={box}>
-          <motion.div className="absolute" style={{ inset: '-9.23%', opacity: rimOp, mixBlendMode: 'screen', WebkitMaskImage: cut, maskImage: cut }}>
-            <div className="absolute inset-0 rounded-full" style={{ background: GLOW }} />
-            <div className="absolute rounded-full" style={{ left: '7.79%', top: '7.79%', width: '84.42%', height: '84.42%', background: SPHERE }} />
+          <motion.div className="absolute inset-0" style={{ opacity: rimOp }}>
+            <div className="absolute rounded-full" style={{ inset: '-9.23%', background: GLOW, opacity: 0.85 }} />
+            <div className="absolute inset-0 rounded-full" style={{ background: SPHERE }} />
           </motion.div>
           <motion.img alt="" src={IMG.circleCore} className="absolute max-w-none" style={{ opacity: solidOp, left: `${-1 / 3.74}%`, top: `${-5 / 3.74}%`, width: `${398 / 3.74}%`, height: `${388 / 3.74}%` }} />
         </motion.div>
@@ -263,17 +253,12 @@ function QuestionsScene() {
 function JourneyM() {
   const ref = useRef<HTMLElement>(null)
   const { scrollYProgress: t } = useScroll({ target: ref, offset: ['start start', 'end end'] })
-  const w = (a: number, b: number) => (v: number) => { const x = Math.min(1, Math.max(0, (v - a) / (b - a))); return x * x * (3 - 2 * x) }
-  const a2 = useTransform(t, (v) => (rich ? w(0.3, 0.5)(v) : 1)), a3 = useTransform(t, (v) => (rich ? w(0.64, 0.82)(v) : 1))
-  const cap = useTransform(t, (v) => (rich ? w(0.84, 0.95)(v) : 1))
-  const e1 = useTransform(a2, (b) => 1 - b), e2 = useTransform([a2, a3] as MotionValue<number>[], ([b, c]: number[]) => b * (1 - c))
-  const on = [e1, e2, a3], STAGE = ['Exploring', 'Setting up', 'Already running']
-  const bars = [useTransform(t, (v) => w(0, 0.3)(v)), useTransform(t, (v) => w(0.34, 0.62)(v)), useTransform(t, (v) => w(0.66, 0.9)(v))]
+  const a2 = useTransform(t, (v) => rich ? smt(v, 0.3, 0.5) : 0), a3 = useTransform(t, (v) => rich ? smt(v, 0.64, 0.82) : 0)
+  const on = [useTransform(a2, (v) => 1 - v), useTransform([a2, a3], ([a, b]: number[]) => a - b), a3]
   // every stage is told inside the picture, one at a time; the panel links to the open stage
   const [st, setSt] = useState(0)
-  useMotionValueEvent(t, 'change', (v) => { const i = v < 0.42 ? 0 : v < 0.76 ? 1 : 2; setSt((x) => (x === i ? x : i)) })
+  useMotionValueEvent(t, 'change', (v) => { const i = !rich || v < 0.4 ? 0 : v < 0.73 ? 1 : 2; setSt((x) => (x === i ? x : i)) })
   const TO = ['/plan-your-gcc/readiness-check', '/plan-your-gcc/business-case', '/plan-your-gcc/strategy-session']
-  const capOn = [useTransform(e1, (v) => (rich ? v : 1)), e2, cap]
   return (
     <section ref={ref} className="relative bg-pale" style={{ height: rich ? '420vh' : 'auto' }}>
       <div className={`${rich ? 'sticky top-0 flex flex-col overflow-hidden sm:justify-center' : 'py-14'} px-[max(0px,calc((100%-880px)/2))]`} style={{ height: rich ? '100dvh' : 'auto', paddingTop: rich ? 'max(78px, 9dvh)' : undefined }}>
@@ -293,20 +278,10 @@ function JourneyM() {
         </div>
         {/* story panel */}
         <Link to={TO[st]} aria-label={journeyCopy[st].link} className="relative mx-4 mt-3 block overflow-hidden rounded-[18px] border border-solid border-[#ffd166] bg-[#241640]" style={{ height: 'min(52dvh, max(340px, 80vw))' }}>
-          {/* one photograph per stage, all alike, each fading in over the last */}
-          <img alt="" src={phoneImg(CH_IMG[0])} loading="lazy" decoding="async" onLoad={loaded} className="shimmer-dark absolute inset-0 h-full w-full max-w-none object-cover" />
-          <motion.img alt="" src={phoneImg(CH_IMG[1])} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full max-w-none object-cover" style={{ opacity: a2 }} />
-          <motion.img alt="An office team area" src={phoneImg(CH_IMG[2])} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full max-w-none object-cover" style={{ opacity: a3 }} />
-          {/* a soft shade at the top and foot (as on desktop), so the label and the words read on any photograph */}
+          <StagePhotos settingUp={a2} running={a3} />
           <div aria-hidden className="absolute inset-0" style={{ background: 'linear-gradient(180deg, rgba(20,12,36,.45) 0%, rgba(20,12,36,0) 26%, rgba(20,12,36,0) 40%, rgba(20,12,36,.9) 100%)' }} />
-          <div className="absolute left-3 top-3 flex items-center gap-2">
-            <div className="relative h-8 w-[152px] overflow-hidden rounded-full border border-solid border-white/35 bg-black/30">
-              {STAGE.map((s2, i) => <motion.span key={s2} className="absolute inset-0 flex items-center gap-2 whitespace-nowrap pl-3 font-body text-[13px] font-medium text-white" style={{ opacity: on[i] }}><span className="tabular-nums text-[#ffd166]">0{i + 1}</span>{s2}</motion.span>)}
-            </div>
-            <div className="flex gap-1">{bars.map((b, i) => <div key={i} className="h-[3px] w-7 overflow-hidden rounded-full bg-white/25"><motion.div className="h-full bg-[#ffd166]" style={{ width: useTransform(b, (v) => `${v * 100}%`) }} /></div>)}</div>
-          </div>
           {[0, 1, 2].map((i) => (
-            <motion.div key={i} className="absolute inset-x-4 bottom-4 text-white" style={{ opacity: capOn[i], y: useTransform(capOn[i], (v) => (1 - v) * 14) }}>
+            <motion.div key={i} className="absolute inset-x-4 bottom-4 text-white" style={{ opacity: on[i], y: useTransform(on[i], (v) => (1 - v) * 14) }}>
               <p className="font-sans text-[18px] leading-snug text-white sm:text-[22px]">{journeyCopy[i].d}</p>
               <p className="mt-2 inline-flex items-center gap-2 font-sans text-[14px] font-medium text-[#ffd166]">{journeyCopy[i].link}<img alt="" src={IMG.arrowRightWhite} className="h-4 w-4" /></p>
             </motion.div>
@@ -337,7 +312,7 @@ function IndiaOpen({ i, className = '', style, border, children }: { i: number; 
   )
 }
 
-// WHERE ARE YOU ON THE JOURNEY (phone): the desktop's staircase, at phone size (columns ~1.5x taller than the desktop's
+// ENTERPRISE-GRADE DELIVERY, SIZED TO YOUR SCALE (phone): the desktop's staircase, at phone size (columns ~1.5x taller than the desktop's
 // proportions, so the narrow columns don't read as squat). The heading, its line and the gold
 // button, then the three groups as rising glass columns (Mid & Small Scale, PE-backed, Enterprise), each with its pattern
 // in the top-right corner and its name on one shared line; they rise in one after another.
@@ -349,7 +324,7 @@ const STAIR = [
 function ScaleM() {
   return (
     <section className="relative z-[1] -my-px bg-ink px-5 pb-6 pt-10">{/* -my-px: overlaps its dark neighbours so Safari draws no hairline seam */}
-      <motion.h2 {...rise} className="!font-sans font-normal !tracking-normal leading-[1.14]" style={{ fontSize: 'clamp(32px, 9.4vw, 44px)' }}><span className="!text-white">Where are you on</span><br /><span className="!text-[#b9a2ec]">the journey?</span></motion.h2>
+      <motion.h2 {...rise} className="!font-sans text-[34px] font-medium !tracking-normal leading-[1.2]"><span className="!text-white">Enterprise-grade delivery, </span><span className="!text-[#b9a2ec]">sized to your scale.</span></motion.h2>
       <motion.p {...rise} className="mt-4 font-body text-[15px] leading-relaxed text-white/90">{WHO}</motion.p>
       <motion.div {...rise}>
         <Link to="/solutions/who-we-help" className="mt-5 inline-flex h-12 items-center gap-2 rounded-full bg-[#ffd166] px-6 font-sans text-[15px] font-bold text-deep">See who we help <span aria-hidden>↗</span></Link>
@@ -411,15 +386,16 @@ function OrbRider() {
 }
 
 export default function Mobile() {
+  const phase = useMotionValue<SpherePhase>(rich ? 'hero' : 'deck')
   const [G, setG] = useState(heroGeo)
   useEffect(() => { const f = () => setG(heroGeo()); window.addEventListener('resize', f); return () => window.removeEventListener('resize', f) }, [])
   const tab = G === TABLET
   return (
     <div className="landing overflow-x-clip bg-pale">
-      <HeroM G={G} tab={tab} />
+      <HeroM G={G} tab={tab} phase={phase} />
 
       {/* what makes Finism different: the desktop deck scene itself, pinned while it plays (see DeckScene) */}
-      <DeckScene />
+      <DeckScene phase={phase} />
       <OrbRider />
 
       <QuestionsScene />

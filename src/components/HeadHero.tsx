@@ -31,7 +31,7 @@ export const ART_W = '' // kept so pages can still pass it; the size comes from 
 // art: any other illustration (its own layers and motion), with its wrapper's width classes and its width / height
 // ratio (of the part that must stay clear of the heading); no sparks. flush: it runs off the foot (no gap under it)
 type Art = { node: ReactNode; className: string; ratio: number; flush?: boolean; max?: number } // max: widest it may be, as a share of the banner (cqw)
-export default function HeadHero({ title, intro, img, imgW = 734, imgH = 1485, layers, art, pops = false, pad = 'pt-28 lg:pt-[max(7rem,6.6vw)]', full = false }: { title: ReactNode; intro: string; img?: string; imgW?: number; imgH?: number; layers?: Layers; art?: Art; pops?: boolean; pad?: string; full?: boolean }) {
+export default function HeadHero({ title, intro, img, imgW = 734, imgH = 1485, layers, art, pops = false, pad = 'pt-28 lg:pt-[max(7rem,6.6vw)]', full = false, overlapCopy = false }: { title: ReactNode; intro: string; img?: string; imgW?: number; imgH?: number; layers?: Layers; art?: Art; pops?: boolean; pad?: string; full?: boolean; overlapCopy?: boolean }) {
   // the head rises in once its picture has loaded; the sparks and pops start only after that, so nothing appears
   // before the head does
   const [loaded, setLoaded] = useState(false)
@@ -56,9 +56,9 @@ export default function HeadHero({ title, intro, img, imgW = 734, imgH = 1485, l
         </motion.h1>
         <motion.p {...enter(0.35)} className="mx-auto mt-[max(12px,0.8vw)] max-w-[684px] font-body text-[17px] text-white lg:text-[clamp(17px,1.042vw,20px)]">{intro}</motion.p>
       </div>
-      {fig && (<div className={`flex min-h-0 flex-1 items-end justify-center pt-7 sm:pt-[clamp(14px,1.6vw,28px)] sm:[container-type:size] ${art ? (art.flush ? '' : 'pb-7 sm:pb-[clamp(12px,1.2vw,24px)]') : ''}`}>
+      {fig && (<div className={`flex min-h-0 flex-1 items-end justify-center ${overlapCopy ? '-mt-20 sm:-mt-[clamp(52px,6vw,96px)] [mask-image:linear-gradient(to_bottom,transparent,rgba(0,0,0,.25)_22%,black_42%)]' : ''} pt-7 sm:pt-[clamp(14px,1.6vw,28px)] sm:[container-type:size] ${art ? (art.flush ? '' : 'pb-7 sm:pb-[clamp(12px,1.2vw,24px)]') : ''}`}>
       {/* the head, rising from the bottom edge */}
-      <motion.div className="relative w-[var(--wm)] shrink-0 sm:w-[var(--wd)]" style={{ '--wd': art?.flush ? `calc(100cqh * ${ratio})` : `min(calc(100cqh * ${ratio}), ${art?.max ?? 94}cqw)`, '--wm': `min(calc(100vw - 32px), calc(50svh * ${ratio}))` } as React.CSSProperties}
+      <motion.div className="relative w-[var(--wm)] shrink-0 sm:w-[var(--wd)]" style={{ '--wd': art?.flush ? `calc(100cqh * ${ratio})` : `min(calc(100cqh * ${ratio}), ${art?.max ?? 94}cqw)`, '--wm': `min(calc(100vw - 32px), calc(${overlapCopy ? 'min(44svh, 66vw)' : '50svh'} * ${ratio}))` } as React.CSSProperties}
         initial={rich ? { opacity: 0, y: 60 } : false} animate={!rich || loaded ? { opacity: 1, y: 0 } : undefined} transition={{ duration: 1.2, delay: 0.1, ease }}>
         {/* a glow breathing above the open head */}
         {!art && <div aria-hidden className={`absolute left-[-30%] right-[-30%] top-[-6%] aspect-square rounded-full bg-[radial-gradient(closest-side,rgba(169,141,221,.35),rgba(109,63,192,.15)_55%,rgba(109,63,192,0))] ${rich ? 'brain-breathe' : ''}`} />}

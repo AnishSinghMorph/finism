@@ -17,8 +17,8 @@ import ScaleScene from './ScaleScene'
 //   #dot-end   the dot of the big finism logo in the footer, where the orb finally docks
 
 // the closing line, revealed letter by letter (each rising from behind its baseline) while the page pauses on it (journey.ts FREEZES[0]), its gold rule and a
-// "Why Finism" button after it; then the section's heading slides out from where the line was
-const LINE = ['Building new or already running a centre', 'we help it keep delivering.'] as const
+// then (after a pause on the finished line) the section's heading slides out from where the line was
+const LINE = ['Building new or already running a centre,', 'we help it keep delivering.'] as const
 const WORDS = LINE.map((l) => l.split(' '))
 const CHAR_N = LINE.join('').replace(/ /g, '').length
 const U = (n: number) => `${n * view.u}px` // design units -> px, for values computed per frame
@@ -162,7 +162,7 @@ export default function Desktop() {
   // each step has the stage to itself: one leaves before the next arrives.
   //   1. the promise: the headline and its paragraph (on load; the two buttons come with the closing line, step 3)
   //   2. the problem: they lift away; "The challenges we solve" and the four tags rise in and hold, then the page moves on
-  //   3. the answer: below, as the page moves on, the closing line rises in letter by letter with a "Why Finism" button,
+  //   3. the answer: below, as the page moves on, the closing line rises in letter by letter and is held a while,
   //      and "What makes Finism different?" slides out of its centre
   const H = useHero()
   const ph = (a: number, b: number) => (t: number) => { const x = Math.min(1, Math.max(0, (t - a) / (b - a))); return x * x * (3 - 2 * x) }
@@ -185,11 +185,9 @@ export default function Desktop() {
   const typeT = useTransform([scrollY, viewVer] as MotionValue<number>[], ([y]: number[]) => (rich ? freezeT(y, 0) : 1))
   // each letter rises from behind its own baseline (clipped as it comes), one after another, over the first 75% of the
   // pause: a wave running through the line
-  const chars = [...Array(CHAR_N).keys()].map((k) => useTransform(typeT, (t) => (rich ? `${(1 - ph((k / CHAR_N) * 0.6, (k / CHAR_N) * 0.6 + 0.15)(t)) * 110}%` : '0%'))) // eslint-disable-line react-hooks/rules-of-hooks
-  const btnIn = useTransform(typeT, (t) => (rich ? ph(0.8, 0.95)(t) : 1)), btnY = useTransform(btnIn, (a) => U(16 * (1 - a)))
+  const chars = [...Array(CHAR_N).keys()].map((k) => useTransform(typeT, (t) => (rich ? `${(1 - ph((k / CHAR_N) * 0.35, (k / CHAR_N) * 0.35 + 0.12)(t)) * 110}%` : '0%'))) // eslint-disable-line react-hooks/rules-of-hooks
   const lineOut = useJ(P, (p) => ph(1300, 1400)(p), 0)
   const lineOp = useTransform(lineOut, (t) => 1 - t), lineLift = useTransform(lineOut, (t) => U(-40 * t))
-  const btnOp = useTransform([btnIn, lineOp] as MotionValue<number>[], ([a, b]: number[]) => a * b), btnPe2 = useTransform(btnOp, (o) => (o > 0.3 ? 'auto' : 'none'))
   const headIn = useJ(P, (p) => ph(1330, 1450)(p), 1)
   // the scroll cue stays through the opening and leaves as the deck's heading arrives
   const scrollCue = useJ(P, (p) => 1 - ph(LINE_AT + 60, LINE_AT + 200)(p), 0), cuePe = useTransform(scrollCue, (o) => (o > 0.3 ? 'auto' : 'none'))
@@ -213,7 +211,7 @@ export default function Desktop() {
       <motion.div className="absolute inset-0" style={{ opacity: heroOp, y: heroY, scale: heroScale, transformOrigin: `${u(960)} ${u(300)}`, pointerEvents: heroPe }}>
       <A x={160} y={232} w={1600} reveal delay={0.08} className="text-center">
         <h1 className="!font-sans font-bold !tracking-[-0.01em] !text-white" style={{ fontSize: fs(80, 38), lineHeight: 1.3 }}>
-          <span className="block">Build your <span className="bg-clip-text !text-transparent" style={{ backgroundImage: 'linear-gradient(90deg, #c9b6f2 0%, #a98ddd 55%, #8f6fd8 100%)' }}>Global Capability Centre</span></span>
+          <span className="block">Build your <span className="hero-title-gradient">Global Capability Centre</span></span>
           <span className="block">right the first time.</span>
         </h1>
       </A>
@@ -238,7 +236,7 @@ export default function Desktop() {
         <A x={560} y={BALL.cy - 92} w={800} className="text-center">
           <motion.h2 className="!font-sans font-bold !tracking-[-0.01em] !text-white" style={{ opacity: labelOp, y: chY, willChange: 'transform, opacity', fontSize: fs(80, 36), lineHeight: 1.18 }}>
             <span className="block">The challenges</span>
-            <span className="block !text-[#a98ddd]">we solve.</span>
+            <span className="block"><span className="hero-title-gradient">we solve.</span></span>
           </motion.h2>
         </A>
       ) : (
@@ -260,7 +258,7 @@ export default function Desktop() {
               <span key={k} aria-hidden className="block">
                 {ws.map((w, j) => (
                   <span key={j} className="inline-block whitespace-nowrap" style={{ marginRight: j < ws.length - 1 ? '0.28em' : 0 }}>
-                    {[...w].map((ch, m) => { const y = chars[c++]; return <span key={m} className="inline-block overflow-hidden align-bottom" style={{ paddingBottom: '0.12em', marginBottom: '-0.12em' }}><motion.span className={`inline-block ${k === 1 && j > 0 ? 'text-[#a98ddd]' : 'text-white'}`} style={{ y }}>{ch}</motion.span></span> })}
+                    {[...w].map((ch, m) => { const y = chars[c++]; return <span key={m} className="inline-block overflow-hidden align-bottom" style={{ paddingBottom: '0.12em', marginBottom: '-0.12em' }}><motion.span className={`inline-block ${k === 1 && j > 0 ? 'hero-title-gradient' : 'text-white'}`} style={{ y }}>{ch}</motion.span></span> })}
                   </span>
                 ))}
               </span>
@@ -268,14 +266,6 @@ export default function Desktop() {
           })()}
         </p>
       </A>
-      </motion.div>
-      {/* and its next step: why Finism */}
-      <motion.div className="absolute inset-0" style={{ opacity: btnOp, y: btnY, pointerEvents: btnPe2, zIndex: 3 }}>
-        <A x={0} y={1236} w={1920} h={53}>
-          <div className="flex h-full items-center justify-center">
-            <PillBtn to="/why-finism" label="Why Finism" fill="bg-white" labelColor="#3b1f70" arrow={IMG.arrowInk} />
-          </div>
-        </A>
       </motion.div>
       {/* the section's heading: its two halves slide out from where the line was */}
       <motion.div className="pointer-events-none absolute inset-0" style={{ opacity: headIn }}>

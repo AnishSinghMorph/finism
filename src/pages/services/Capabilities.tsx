@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
-import { AnimatePresence, motion, useMotionValueEvent, useScroll, useTransform, type MotionValue } from 'motion/react'
+import { AnimatePresence, motion, useMotionValueEvent, useScroll, useTransform } from 'motion/react'
+import { OrbPhotoLayer, PhotoOrb } from '../../components/OrbPhoto'
 import { rich } from '../../components/rich'
 import { matrix, stages } from '../../content'
 import talentImg from '../../assets/solutions/cap-talent.webp'
@@ -21,7 +22,6 @@ const ease = [0.22, 1, 0.36, 1] as const
 // the design's photographs (Figma 274:252-257), in matrix row order
 const IMGS = [talentImg, workspaceImg, infrastructureImg, operationsImg, consultingImg, governanceImg]
 const N = matrix.length
-const ORB = '7.86% 8.65%' // the orb's centre on the photograph (design: 61px circle at 32, 37 of 795 x 912)
 const stageName = (c: number) => stages[c].title
 
 function Heading() {
@@ -62,21 +62,6 @@ function Panel({ r }: { r: number }) {
 const PANEL = 'rounded-[max(16px,1.38cqw)] bg-[linear-gradient(129.5deg,#3b1f70_7%,#6d3fc0_70.7%,#a98ddd_98%)]'
 const SHADOW = 'shadow-[5px_11px_13px_rgba(0,0,0,.1),20px_43px_23.5px_rgba(0,0,0,.09),45px_96px_32px_rgba(0,0,0,.05)]'
 
-// one photograph layer, opened out of the orb as `open` goes 0 -> 1
-function Layer({ src, open }: { src: string; open: MotionValue<number> }) {
-  const clipPath = useTransform(open, (v) => `circle(${v * 150}% at ${ORB})`)
-  const scale = useTransform(open, [0, 1], [1.14, 1])
-  return (
-    <motion.div className="absolute inset-0" style={{ clipPath }}>
-      <motion.img alt="" src={src} loading="lazy" decoding="async" className="h-full w-full object-cover grayscale" style={{ scale }} />
-    </motion.div>
-  )
-}
-
-function Orb({ id = false }: { id?: boolean }) {
-  return <span data-cap-dot={id ? '' : undefined} aria-hidden className="absolute z-10 rounded-full bg-[#6d3fc0] shadow-[0_0_0_6px_rgba(109,63,192,.25)]" style={{ left: '4.03%', top: '4.74%', width: '7.67%', aspectRatio: '1', opacity: id ? 'var(--cap-dot, 1)' : 1 }} />
-}
-
 // desktop: held while the six play
 function Deck() {
   const ref = useRef<HTMLElement>(null)
@@ -95,8 +80,8 @@ function Deck() {
         <Heading />
         <motion.div className={`relative [container-type:inline-size] ${SHADOW} rounded-[max(16px,1.38cqw)]`} style={{ width: 'min(79.17vw, 1520px, calc((100svh - 17.5rem) * 1.9487))', aspectRatio: '1520 / 780', scale }}>
           <div className="absolute inset-y-0 left-0 w-[52.3%] overflow-hidden rounded-[0.86cqw] bg-[#241640]">
-            {IMGS.map((src, j) => <Layer key={j} src={src} open={opens[j]} />)}
-            <Orb id />
+            {IMGS.map((src, j) => <OrbPhotoLayer grayscale key={j} src={src} open={opens[j]} />)}
+            <PhotoOrb id />
           </div>
           <div className={`absolute inset-y-0 right-0 w-1/2 px-[2.37cqw] pb-[2.6cqw] pt-[3.1cqw] ${PANEL}`}>
             {/* old and new words cross at once (no waiting), so the words keep time with the photograph */}
@@ -122,8 +107,8 @@ function PhoneCard({ r }: { r: number }) {
   return (
     <div ref={ref} className={`sticky overflow-hidden rounded-[22px] bg-white [container-type:inline-size] ${SHADOW}`} style={{ top: `calc(7rem + ${r * 12}px)` }}>
       <div className="relative aspect-[16/10] overflow-hidden bg-[#241640]">
-        <Layer src={IMGS[r]} open={open} />
-        <Orb id={r === 0} />
+        <OrbPhotoLayer grayscale src={IMGS[r]} open={open} />
+        <PhotoOrb id={r === 0} />
       </div>
       <div className={`-mt-5 p-6 pt-12 ${PANEL}`}>
         {/* mounted hidden to hold its height, mounted again when the card arrives so its lines rise in */}

@@ -5,9 +5,10 @@ import { jumpTo } from '../../components/useSmoothScroll'
 import { rich } from '../../components/rich'
 import { HOLD, useMedia } from '../../components/useMedia'
 import { segments, situations } from '../../content'
-import pic1 from '../../assets/who/situation-1.webp'
-import pic2 from '../../assets/who/situation-2.webp'
-import pic3 from '../../assets/who/situation-3.webp'
+import arrowRight from '../../assets/landing/arrow-right-white.svg'
+import pic1 from '../../assets/who/situation-1.svg?raw'
+import pic2 from '../../assets/who/situation-2.svg?raw'
+import pic3 from '../../assets/who/situation-3.svg?raw'
 
 // The three situations and their groups in one section, played by scroll on laptops and up: it holds on screen while
 // they go by (a third of the scroll each; picking one scrolls to it). On phones, tablets and short screens (it would not
@@ -15,7 +16,22 @@ import pic3 from '../../assets/who/situation-3.webp'
 // in full ink with its arrow, the others dimmed); on the right one white panel: the group, the others it also fits
 // (one pill), the picture, and the group's risk, need and next step.
 const ease = [0.22, 1, 0.36, 1] as const
-const PICS = [pic1, pic2, pic3]
+// The three drawings, inline so their parts can move: when a situation opens its drawing builds itself (each shape
+// rising into place in drawing order, as the Operating Models drawings do, index.css op-*), then its cubes keep floating.
+// Their own float classes are renamed (inline, a bare .float/.left/.right would style the whole page) and lifted further.
+function build(raw: string): string {
+  const src = raw.replace(/\b(float|left|right)\b/g, 'sit-$1').replace('translateY(-4px) rotate(-1.5deg)', 'translateY(-9px) rotate(-2.5deg)')
+  const doc = new DOMParser().parseFromString(src, 'image/svg+xml'), svg = doc.documentElement, ns = 'http://www.w3.org/2000/svg'
+  const body = [...svg.children].find((e) => e.tagName === 'g') ?? svg
+  const parts = [...body.children].filter((e) => !['mask', 'defs', 'clipPath'].includes(e.tagName))
+  const step = Math.min(0.07, 0.9 / parts.length)
+  parts.forEach((e, i) => { const g = doc.createElementNS(ns, 'g'); g.setAttribute('class', 'op-p'); g.setAttribute('style', `--d:${(i * step).toFixed(3)}s`); e.before(g); g.appendChild(e) })
+  svg.setAttribute('preserveAspectRatio', 'xMidYMid slice') // fills the 4:3 frame from the middle, like object-cover
+  svg.setAttribute('class', 'absolute inset-0 h-full w-full')
+  svg.removeAttribute('width'); svg.removeAttribute('height')
+  return new XMLSerializer().serializeToString(svg)
+}
+const PICS = [pic1, pic2, pic3].map(build)
 const NEXT = [{ l: 'Take the Readiness Check', to: '/plan-your-gcc/readiness-check' }, { l: 'Book a Strategy Session', to: '/plan-your-gcc/strategy-session' }, { l: 'Book a Strategy Session', to: '/plan-your-gcc/strategy-session' }]
 const GRAD = 'linear-gradient(160deg, #3b1f70 0%, #5a35a8 55%, #6d3fc0 80%, #a98ddd 100%)'
 
@@ -40,12 +56,10 @@ function Panel({ a }: { a: number }) {
         </div>
       </Swap>
       <div className="grid gap-3 sm:grid-cols-2 sm:items-center lg:gap-4">
-        {/* the picture (all three stacked, crossfading) */}
+        {/* the picture: the open group's drawing, building itself in */}
         <div className="relative aspect-[4/3] overflow-hidden rounded-[18px] bg-[#2a1258] lg:rounded-[24px]">
-          {PICS.map((src, i) => (
-            <img key={src} src={src} alt={i === a ? title : ''} aria-hidden={i !== a} loading="lazy" decoding="async"
-              className="absolute inset-0 h-full w-full object-cover object-[50%_52%] transition-opacity duration-500" style={{ opacity: i === a ? 1 : 0 }} />
-          ))}
+          {/* keyed by the group, so the build plays again each time it changes */}
+          <div key={a} role="img" aria-label={title} className={`${rich ? 'op-art' : ''} absolute inset-0`} dangerouslySetInnerHTML={{ __html: PICS[a] }} />
         </div>
         {/* risk, need, next step */}
         <div className="flex h-full flex-col justify-center rounded-[18px] px-6 py-6 text-left lg:rounded-[24px] lg:px-[clamp(24px,2.4vw,36px)] lg:py-[clamp(20px,3svh,40px)]" style={{ background: GRAD }}>
@@ -69,6 +83,7 @@ export default function Groups() {
   const track = useRef<HTMLElement>(null)
   const { scrollYProgress: p } = useScroll({ target: track, offset: ['start start', 'end end'] })
   const [a, setA] = useState(0)
+  const [open, setOpen] = useState<number | null>(0)
   const fits = useMedia(HOLD), hold = rich && fits
   useMotionValueEvent(p, 'change', (v) => { if (!hold) return; const i = Math.min(2, Math.floor(v * 3)); setA((x) => (x === i ? x : i)) })
   const go = (i: number) => { const el = track.current; if (!el) return; const top = el.getBoundingClientRect().top + window.scrollY; jumpTo(top + (el.offsetHeight - window.innerHeight) * ((i + 0.5) / 3)) }
@@ -81,10 +96,10 @@ export default function Groups() {
         {heading}
         <div className="mt-5 border-t border-[#b9b2cc] sm:mt-8">
           {situations.map(([t], i) => {
-            const on = a === i
+            const on = open === i
             return (
               <div key={t} className="border-b border-[#b9b2cc]">
-                <button type="button" aria-expanded={on} onClick={() => setA(i)} className="group flex w-full items-center justify-between gap-3 py-4 text-left">
+                <button type="button" aria-expanded={on} onClick={() => setOpen(current => current === i ? null : i)} className="group flex w-full items-center justify-between gap-3 py-4 text-left">
                   <span className={`font-sans text-[17px] leading-tight transition-colors duration-300 sm:text-[20px] ${on ? 'text-black' : 'text-black/55'}`}>{t}</span>
                   <span aria-hidden className={`grid h-8 w-8 shrink-0 place-items-center rounded-full text-[14px] transition-[background-color,color,transform] duration-300 ${on ? 'rotate-90 bg-deep text-white' : 'bg-[#e9e2f7] text-deep'}`}>→</span>
                 </button>
@@ -117,7 +132,7 @@ export default function Groups() {
                 <button key={t} role="tab" aria-selected={on} onClick={() => go(i)}
                   className="group relative flex w-full items-center justify-between gap-3 border-b border-[#b9b2cc] px-8 py-[clamp(18px,3svh,36px)] text-left">
                   <span className={`font-sans leading-tight transition-colors duration-300 text-[clamp(20px,1.5vw,28px)] ${on ? 'text-black' : 'text-black/50 group-hover:text-black'}`}>{t}</span>
-                  <span aria-hidden className={`grid h-8 w-8 shrink-0 place-items-center rounded-full bg-deep text-[14px] text-white transition-[opacity,transform] duration-300 ${on ? 'scale-100 opacity-100' : 'scale-75 opacity-0'}`}>↗</span>
+                  <span aria-hidden className={`grid h-8 w-8 shrink-0 place-items-center rounded-full bg-deep text-[14px] text-white transition-[opacity,transform] duration-300 ${on ? 'scale-100 opacity-100' : 'scale-75 opacity-0'}`}><img alt="" src={arrowRight} className="size-4 brightness-0 invert" /></span>
                 </button>
               )
             })}

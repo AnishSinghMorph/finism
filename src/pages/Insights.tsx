@@ -18,10 +18,10 @@ export default function Insights() {
   return (
     <>
       <DarkBlock fade="0px">
-        <HeadHero art={{ node: <HoloArt w={1622} h={881} shift={-9.2} beam={{ x: 59.1, y: 92, top: 38, width: 46 }}
+        <HeadHero art={{ node: <HoloArt w={1248} h={533} beam={{ x: 50, y: 87, top: 0, width: 60 }}
             base={[{ src: bkGlow, className: rich ? 'book-glow' : '' }, { src: bkBook }]}
-            floats={[{ src: bkVideo, origin: '42.3% 70.4%', delay: 0 }, { src: bkDoc, origin: '59.1% 60.8%', delay: -1.6 }, { src: bkChart, origin: '76.5% 68.2%', delay: -3.1 }]} />,
-            className: ART_W, ratio: 1622 / 881 }} intro="Plain-language guides, answers and research. No forms, no sales pitch."
+            floats={[{ src: bkVideo, origin: '28% 51%', delay: 0 }, { src: bkDoc, origin: '50% 35%', delay: -1.6 }, { src: bkChart, origin: '72.5% 47.5%', delay: -3.1 }]} />,
+            className: ART_W, ratio: 1248 / 533 }} intro="Plain-language guides, answers and research. No forms, no sales pitch."
           title={<>Learn before you<br /><img src={decide} alt="decide." className="mt-[.12em] inline-block" style={{ width: `${237.43 / 75}em`, height: `${54.45 / 75}em` }} /></>} />
       </DarkBlock>
       <div className="h-10 lg:h-14" />

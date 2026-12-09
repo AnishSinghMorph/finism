@@ -1,4 +1,4 @@
-// WHERE ARE YOU ON THE JOURNEY (dark band after Why India): the heading, the line and its button on the left, and the
+// ENTERPRISE-GRADE DELIVERY, SIZED TO YOUR SCALE (dark band after Why India): the heading, the line and its button on the left, and the
 // three groups as a rising staircase of glass cards (Mid & Small Scale, PE-backed, Enterprise), each with its pattern
 // in the top corner. The cards rise in one after another; each lifts and its pattern brightens on hover.
 import type { MotionValue } from 'motion/react'
@@ -29,14 +29,14 @@ export default function ScaleScene({ P }: { P: MotionValue<number> }) {
   return (
     <motion.div className="pointer-events-none absolute inset-0 z-[45]" style={{ opacity: show }}>
       <A x={193} y={Y0 + 70} w={900} reveal>
-        <h2 className="!font-sans font-normal !tracking-normal" style={{ fontSize: fs(84, 34), lineHeight: 1.14 }}>
-          <span className="!text-white">Where are you on</span><br /><span className="!text-[#b9a2ec]">the journey?</span>
+        <h2 className="!font-sans font-medium !tracking-normal" style={{ fontSize: fs(50, 32), lineHeight: 1.2 }}>
+          <span className="!text-white">Enterprise-grade delivery,</span><br /><span className="!text-[#b9a2ec]">sized to your scale.</span>
         </h2>
       </A>
-      <A x={193} y={Y0 + 311} w={740} reveal delay={0.12} className="font-body text-white/90" style={{ fontSize: fs(20, 14), lineHeight: 1.35 }}>
+      <A x={193} y={Y0 + 225} w={740} reveal delay={0.12} className="font-body text-white/90" style={{ fontSize: fs(20, 14), lineHeight: 1.35 }}>
         {WHO}
       </A>
-      <A x={193} y={Y0 + 418} reveal delay={0.2} className="pointer-events-auto">
+      <A x={193} y={Y0 + 332} reveal delay={0.2} className="pointer-events-auto">
         <Link to="/solutions/who-we-help" className="group inline-flex items-center rounded-full bg-[#ffd166] font-sans font-bold text-deep transition-transform duration-300 hover:-translate-y-0.5" style={{ height: u(57), paddingLeft: u(29), paddingRight: u(29), gap: u(12), fontSize: fs(19, 13) }}>
           See who we help <span aria-hidden className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5">↗</span>
         </Link>

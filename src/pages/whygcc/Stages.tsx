@@ -29,16 +29,17 @@ export default function Stages() {
         <div className="mt-10 grid gap-6 md:grid-cols-3 lg:mt-14">
           {STAGES.map((s, i) => (
             <Reveal key={s.n} delay={i * 0.1}>
-              <article className="group relative flex aspect-[483/477] flex-col overflow-hidden rounded-[21px] p-6 text-white transition-transform duration-500 hover:-translate-y-1 lg:p-[7%]" style={{ background: s.bg }}>
-                <span aria-hidden className={`font-sans font-bold leading-none ${s.num}`} style={{ fontSize: 'clamp(44px, 4vw, 78px)' }}>{s.n}</span>
-                {/* starts at the same height in every card (not pinned to the foot), so the stage names line up across the row */}
-                <div className="mt-[6%]">
-                  <h3 className={`!font-sans font-normal uppercase !tracking-normal ${s.label}`} style={{ fontSize: 'clamp(14px, 1vw, 18px)' }}>{s.name}</h3>
-                  <ul className="mt-3 flex flex-wrap gap-1.5">
-                    {s.pills.map((p) => <li key={p} className={`whitespace-nowrap rounded-full border border-solid px-2.5 py-1 font-body text-[12px] text-white lg:text-[clamp(12px,.8vw,15px)] ${s.pill}`}>{p}</li>)}
+              <article className="group relative flex aspect-[483/477] flex-col [container-type:inline-size] overflow-hidden rounded-[21px] p-6 text-white transition-transform duration-500 hover:-translate-y-1 lg:p-[7%]" style={{ background: s.bg }}>
+                <span aria-hidden className={`font-sans font-bold leading-none ${s.num}`} style={{ fontSize: '15.6cqw' }}>{s.n}</span>
+                {/* as the design: the words sit at the card's foot, from the bottom-left. All type is sized by the card's own width
+                    (cqw), so the three keep the design's proportions and their stage names line up at any screen size */}
+                <div className="mt-auto">
+                  <h3 className={`!font-sans font-normal uppercase !tracking-normal ${s.label}`} style={{ fontSize: 'max(13px, 3.9cqw)' }}>{s.name}</h3>
+                  <ul className="mt-[3cqw] flex flex-wrap gap-[1.6cqw]">
+                    {s.pills.map((p) => <li key={p} className={`whitespace-nowrap rounded-full border border-solid px-[2.7cqw] py-[1cqw] font-body text-[max(11px,3cqw)] text-white ${s.pill}`}>{p}</li>)}
                   </ul>
-                  <p className="mt-4 font-sans text-[17px] text-white lg:text-[clamp(16px,1.1vw,21px)]"><b className="font-bold">Milestone:</b> {s.milestone}</p>
-                  <p className="mt-1 font-sans text-[14px] text-white lg:text-[clamp(13px,.88vw,17px)]"><b className="font-bold">Outcome:</b> {s.outcome}</p>
+                  <p className="mt-[4cqw] font-sans text-[max(15px,4.35cqw)] text-white"><b className="font-bold">Milestone:</b> {s.milestone}</p>
+                  <p className="mt-[1cqw] font-sans text-[max(13px,3.5cqw)] text-white"><b className="font-bold">Outcome:</b> {s.outcome}</p>
                 </div>
               </article>
             </Reveal>

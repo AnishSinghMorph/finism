@@ -9,7 +9,7 @@ export default function Faq() {
   return (
     <>
       <DarkBlock fade="0px">
-        <HeadHero layers={{ top: head, base: head, cut: 250 / 605 }} pops imgW={363} imgH={605} intro="Straight answers to the questions teams ask before they start."
+        <HeadHero overlapCopy layers={{ top: head, base: head, cut: 250 / 605 }} pops imgW={363} imgH={605} intro="Straight answers to the questions teams ask before they start."
           title={<>Building a GCC,<br />answered <Glow>plainly.</Glow></>} />
       </DarkBlock>
       <div className="h-10 lg:h-14" />

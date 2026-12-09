@@ -28,7 +28,7 @@ export const toP = (scrollY: number) => scrollY / view.u + view.vhd / 2
 const JOURNEY_AT = 3700 + 620 + 560 // holdStart(2), written out: the journey hold, 1300 long
 export const LINE_AT = 1205 // P at which the closing line (design y ~1150-1260) is centred on screen
 export const FREEZES = [
-  { at: LINE_AT, len: 420 }, // the closing line types itself out (Desktop.tsx); its progress is freezeT(sy, 0)
+  { at: LINE_AT, len: 1000 }, // the closing line types itself out, then is held to be read (Desktop.tsx); its progress is freezeT(sy, 0)
   { at: 1600, len: 160 }, { at: 1840, len: 160 }, { at: 2080, len: 160 }, { at: 2240, len: 160 }, // each card of the deck, full
   { at: JOURNEY_AT + 0.2 * 1300, len: 260 }, { at: JOURNEY_AT + 0.53 * 1300, len: 260 }, { at: JOURNEY_AT + 0.86 * 1300, len: 260 }, // each journey stage
 ] as const

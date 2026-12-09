@@ -9,8 +9,10 @@ const BAND_BG = 'radial-gradient(ellipse 42% 75% at 50% 112%, rgba(121,76,201,.9
 // its arrow in a deep purple circle. 1520 wide at the design size, 40px corners.
 export default function CtaBand({ title, body, label, to }: { title: string; body?: string; label: string; to: string }) {
   return (
-    <section className="px-4 pb-24 pt-20 sm:px-6 lg:pt-24">
-      <Reveal className="relative mx-auto max-w-[1520px] overflow-hidden rounded-[28px] bg-[#eae9f4] lg:rounded-[40px]">
+    // the box lines up with the footer's content below it: the same side margins (24px, 40px from sm) inside the same
+    // 1520 column (1520 - 2 x 40 = 1440)
+    <section className="px-6 pb-24 pt-20 sm:px-10 lg:pt-24">
+      <Reveal className="relative mx-auto max-w-[1440px] overflow-hidden rounded-[28px] bg-[#eae9f4] lg:rounded-[40px]">
         <div aria-hidden className="absolute inset-0" style={{ backgroundImage: BAND_BG }} />
         <div className="relative flex flex-col gap-7 px-7 py-10 sm:px-12 md:flex-row md:items-center md:justify-between lg:px-[4.2%] lg:py-12">
           <div className="max-w-[760px]">
