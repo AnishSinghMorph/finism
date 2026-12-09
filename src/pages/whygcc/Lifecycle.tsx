@@ -27,9 +27,27 @@ import s3q5 from '../../assets/why/life-3-5.webp'
 // springs up into place while the last one slips away to the left. The stage tabs under it fill as you go.
 // one photograph per question at each stage
 const PICS = [[s1q1, s1q2, s1q3, s1q4, s1q5], [s2q1, s2q2, s2q3, s2q4, s2q5], [s3q1, s3q2, s3q3, s3q4, s3q5]]
-// the design's own copy where it gives it; elsewhere the stage's line from the content, split at its commas
+// what each question looks like at each stage (stage-question, questions in buyerQs order), from the Why a GCC content
+// (WhyAGCC.dc.html)
 const COPY: Record<string, { checks: string[]; outcome?: string }> = {
-  '0-0': { checks: ['Hiring plan and process agreed', 'Pay ranges, compensation and benefits benchmarked', 'Employer brand and onboarding ready before first offer'], outcome: 'Ready to hire the right people from the first week' },
+  // Set up
+  '0-0': { checks: ['Hiring plan and process agreed', 'Pay ranges, compensation and benefits benchmarked', 'Employer brand and onboarding ready before the first offer'] },
+  '0-1': { checks: ['Initial assessment of potential costs, staffing and financial feasibility, on stated assumptions', 'Finance systems, banking and billing model in place', 'Cost baseline set'] },
+  '0-2': { checks: ['Governance and roles defined on both sides', 'One accountable senior Finism lead', 'Information security and compliance from day one'] },
+  '0-3': { checks: ['Operating model and handoffs designed with your teams', 'HR policies aligned to your standards and culture', 'Change management on both sides'] },
+  '0-4': { checks: ['Success measures agreed before go-live', 'Decisions recorded in a Design Blueprint'] },
+  // Stabilise
+  '1-0': { checks: ['Smooth onboarding and change management', 'Ramp-up and attrition tracked', 'Candidate engagement and HR operations running'] },
+  '1-1': { checks: ['Actual costs reviewed against plan', 'Reporting, consolidation and filings on time', 'Financial planning in place'] },
+  '1-2': { checks: ['Service levels and a reporting rhythm', 'Risk and governance routines', 'Incident and vendor risk management'] },
+  '1-3': { checks: ['Working rhythm embedded with business units', 'Feedback loops and knowledge transfer'] },
+  '1-4': { checks: ['Initial targets reviewed with leadership', 'Lessons captured and acted on'] },
+  // Scale
+  '2-0': { checks: ['Ongoing talent acquisition', 'Retention advice and market benchmarking', 'Shared talent pipeline across centres'] },
+  '2-1': { checks: ['Expansion decided on evidence', 'Vendor consolidation and optimisation', 'Value visible to leadership'] },
+  '2-2': { checks: ['Visibility across centres in one view', 'Consistent standards as you grow', 'Continuous improvement'] },
+  '2-3': { checks: ['Centre owns whole processes, not just tasks', 'Centre of Excellence design where it helps'] },
+  '2-4': { checks: ['Contribution to strategy: capability, innovation, growth', 'Expansion and insourcing advice', 'Transformation roadmaps where needed'] },
 }
 // the outcome of each question at each stage (stage, then question in buyerQs order: talent, business case, control and
 // quality, integration, success after launch), from the outcomes sheet

@@ -18,8 +18,8 @@ html { background: #fff; color: var(--color-ink); }
 html, body { overflow-x: clip; }
 body { font-family: var(--font-body); -webkit-font-smoothing: antialiased; }
 h1, h2, h3 { font-family: var(--font-sans); color: var(--color-deep); letter-spacing: -0.02em; }
-/* accent phrase inside headings: <em>, same brand font, italic purple */
-h1 em, h2 em, h3 em { font-style: italic; font-weight: 400; color: var(--color-purple); }
+/* accent phrase inside headings: <em>, same brand font, upright (the site uses no italics), in purple */
+h1 em, h2 em, h3 em { font-style: normal; font-weight: 400; color: var(--color-purple); }
 .eyebrow { font-size: 0.8rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--color-purple); }
 :focus-visible { outline: 2px solid var(--color-purple); outline-offset: 3px; border-radius: 6px; }
 

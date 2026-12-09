@@ -29,7 +29,7 @@ export const segments = [
   { name: 'Enterprise', risk: 'Fragmented delivery, unclear accountability and centres that struggle to scale.', need: 'Build fast at scale, or fix what is not working.' },
 ]
 export const situations: [string, string, string][] = [
-  ['Building a first centre', 'Mid and small-scale company', 'PE portfolio company, enterprise business unit'],
+  ['Building a first centre', 'Mid and small-scale company', 'ALSO FITS - PE portfolio company, enterprise business unit'],
   ['Repeating the model across a portfolio', 'PE operating partner', 'Multi-division enterprise'],
   ['Scaling, consolidating or fixing centres', 'Enterprise', 'Fast-growing mid and small-scale company'],
 ]

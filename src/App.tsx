@@ -60,6 +60,9 @@ const built: Record<string, React.ComponentType> = {
 // email link still opens mail). Flip to false when the inner pages are ready.
 const LANDING_ONLY = false
 
+const HOME_TITLE = 'Finism | Build your Global Capability Centre. Right, the first time.'
+const HOME_DESC = 'Finism designs, builds and runs Global Capability Centres in India. Made to build. Made to last.'
+
 export default function App() {
   usePrefetchPages()
   useSmoothScroll()
@@ -84,7 +87,10 @@ export default function App() {
     const raf = requestAnimationFrame(() => jumpTo(0))
     // ponytail: client-side titles only; add pre-rendering if per-page SEO snippets matter.
     const t = pages.find((p) => p.path === location.pathname)?.title ?? guides.find((g) => location.pathname.endsWith(g.slug))?.title
-    document.title = t ? `${t} — Finism` : 'Finism — Build your Global Capability Centre. Right, the first time.'
+    document.title = t ? `${t} | Finism` : HOME_TITLE
+    // each page's own description (the pre-render step saves it into the page's file for search and AI tools)
+    const d = pages.find((p) => p.path === location.pathname)?.desc ?? guides.find((g) => location.pathname.endsWith(g.slug))?.intro ?? HOME_DESC
+    document.querySelector('meta[name="description"]')?.setAttribute('content', d)
     return () => cancelAnimationFrame(raf)
   }, [location.pathname])
 

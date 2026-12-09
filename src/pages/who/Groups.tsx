@@ -5,7 +5,6 @@ import { jumpTo } from '../../components/useSmoothScroll'
 import { rich } from '../../components/rich'
 import { HOLD, useMedia } from '../../components/useMedia'
 import { segments, situations } from '../../content'
-import arrowRight from '../../assets/landing/arrow-right-white.svg'
 import pic1 from '../../assets/who/situation-1.svg?raw'
 import pic2 from '../../assets/who/situation-2.svg?raw'
 import pic3 from '../../assets/who/situation-3.svg?raw'
@@ -132,7 +131,6 @@ export default function Groups() {
                 <button key={t} role="tab" aria-selected={on} onClick={() => go(i)}
                   className="group relative flex w-full items-center justify-between gap-3 border-b border-[#b9b2cc] px-8 py-[clamp(18px,3svh,36px)] text-left">
                   <span className={`font-sans leading-tight transition-colors duration-300 text-[clamp(20px,1.5vw,28px)] ${on ? 'text-black' : 'text-black/50 group-hover:text-black'}`}>{t}</span>
-                  <span aria-hidden className={`grid h-8 w-8 shrink-0 place-items-center rounded-full bg-deep text-[14px] text-white transition-[opacity,transform] duration-300 ${on ? 'scale-100 opacity-100' : 'scale-75 opacity-0'}`}><img alt="" src={arrowRight} className="size-4 brightness-0 invert" /></span>
                 </button>
               )
             })}

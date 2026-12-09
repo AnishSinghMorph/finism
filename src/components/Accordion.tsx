@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { AnimatePresence, motion } from 'motion/react'
+import { motion } from 'motion/react'
 import { ease } from './Reveal'
 
 export default function Accordion({ items }: { items: { q: string; a: string }[] }) {
@@ -20,13 +20,11 @@ export default function Accordion({ items }: { items: { q: string; a: string }[]
                 <motion.span aria-hidden animate={{ rotate: on ? 45 : 0 }} transition={{ duration: 0.25, ease }} className={`grid h-9 w-9 shrink-0 place-items-center rounded-full text-xl leading-none transition-colors duration-300 ${on ? 'bg-[#6d3fc0] text-white shadow-[0_6px_14px_-6px_rgba(109,63,192,.8)]' : 'bg-[#f1ecfb] text-[#6d3fc0] group-hover:bg-[#e3d8f8]'}`}>+</motion.span>
               </button>
             </h3>
-            <AnimatePresence initial={false}>
-              {on && (
-                <motion.div id={`faq-${n}`} initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.35, ease }} className="overflow-hidden">
-                  <p className="max-w-3xl pb-6 text-lg leading-relaxed text-muted">{it.a}</p>
-                </motion.div>
-              )}
-            </AnimatePresence>
+            {/* every answer stays in the page (closed: no height, see-through and inert, so it looks and behaves as before);
+                that way the pre-rendered page, search engines and AI tools get the answers, not just the questions */}
+            <motion.div id={`faq-${n}`} initial={false} animate={{ height: on ? 'auto' : 0, opacity: on ? 1 : 0 }} transition={{ duration: 0.35, ease }} className="overflow-hidden" inert={!on}>
+              <p className="max-w-3xl pb-6 text-lg leading-relaxed text-muted">{it.a}</p>
+            </motion.div>
           </div>
         )
       })}
