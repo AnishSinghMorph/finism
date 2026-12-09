@@ -1,24 +1,23 @@
-import { motion } from 'motion/react'
 import { rich } from '../../components/rich'
-import { BORDERS, HUB_XY, MAP_H, MAP_W, OUTLINE, STATES } from './india-states'
+import { HUB_XY, LAND, MAP_H, MAP_W, OUTLINE } from './india-states'
 
-// The Why India banner: India as India draws it (the official boundary: all of Jammu and Kashmir and Ladakh), every
-// state and union territory its own shape, in the Contact globe's lavender. On load the states light up in a ripple
-// spreading out from Bengaluru, then a slow wave of light keeps rolling across the country from there; the GCC hubs
-// sit on top in gold, pulsing, labelled like the globe's cities. Data: india-states.ts (scripts/india-map.mjs).
+// The Why India banner: India as India draws it (the official boundary: all of Jammu and Kashmir and Ladakh), one
+// still shape in the Contact globe's lavender. As in the original design: the four hotspots blink, linked by lines with a light travelling each. Data: india-states.ts (scripts/india-map.mjs).
 export const MAP_RATIO = MAP_W / MAP_H
 
-// label side per hub (Pune and Mumbai sit close: one each way)
-const SIDE: Record<string, 'left' | 'right'> = { Bengaluru: 'left', Hyderabad: 'right', Chennai: 'right', Pune: 'right', Mumbai: 'left', 'Delhi NCR': 'right' }
-const [, BX, BY] = HUB_XY[0] // Bengaluru: where the ripple starts
-const dist = (c: [number, number]) => Math.hypot(c[0] - BX, c[1] - BY) / Math.hypot(MAP_W, MAP_H) // 0..~0.8
-const ease = [0.22, 1, 0.36, 1] as const
+// the links of the original design, each a gentle curve (hotspot indices: 0 Delhi, 1 Kolkata, 2 Mumbai, 3 Bengaluru)
+const PAIRS = [[0, 1], [2, 0], [2, 1], [2, 3], [3, 1]] as const
+const LINKS = PAIRS.map(([a, b]) => {
+  const [, x0, y0] = HUB_XY[a], [, x1, y1] = HUB_XY[b], l = Math.hypot(x1 - x0, y1 - y0)
+  const cx = (x0 + x1) / 2 + ((y0 - y1) / l) * l * 0.16, cy = (y0 + y1) / 2 + ((x1 - x0) / l) * l * 0.16
+  return `M${x0} ${y0}Q${cx.toFixed(1)} ${cy.toFixed(1)} ${x1} ${y1}`
+})
 
 export default function IndiaMap() {
   return (
     <div className="relative" style={{ aspectRatio: `${MAP_W} / ${MAP_H}` }}>
       <svg viewBox={`0 0 ${MAP_W} ${MAP_H}`} className="absolute inset-0 h-full w-full overflow-visible" role="img"
-        aria-label="Map of India, by state, with Finism's GCC hubs: Bengaluru, Hyderabad, Chennai, Pune, Mumbai and Delhi NCR">
+        aria-label="Map of India with GCC hubs in Delhi, Kolkata, Mumbai and Bengaluru">
         <defs>
           <radialGradient id="in-glow" cx="50%" cy="50%" r="50%">
             <stop offset="0" stopColor="#7c4fd6" stopOpacity=".45" />
@@ -26,33 +25,27 @@ export default function IndiaMap() {
           </radialGradient>
         </defs>
         <ellipse cx={MAP_W / 2} cy={MAP_H / 2} rx={MAP_W * 0.52} ry={MAP_H * 0.5} fill="url(#in-glow)" />
-
-        {/* the states: each lights up as the ripple from Bengaluru reaches it, then the wave keeps rolling through */}
-        {STATES.map((s) => {
-          const t = dist(s.c)
-          return (
-            <motion.g key={s.name} {...(rich ? { initial: { opacity: 0 }, animate: { opacity: 1 }, transition: { duration: 0.9, delay: 0.2 + t * 2.2, ease } } : {})}>
-              <path d={s.d} fill="#cdb8ff" fillOpacity={0.24} />
-              {rich && <path d={s.d} fill="#e3d8ff" className="in-wave" style={{ animationDelay: `${2.4 + t * 4}s` }} />}
-            </motion.g>
-          )
-        })}
-        {/* state borders, then the country's edge a little brighter */}
-        <path d={BORDERS} fill="none" stroke="#e3d8ff" strokeOpacity={0.45} strokeWidth={0.8} strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+        <path d={LAND} fill="#cdb8ff" fillOpacity={0.24} />
         <path d={OUTLINE} fill="none" stroke="#cdb8ff" strokeWidth={1.5} strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
 
-        {/* the hubs: gold, pulsing, labelled like the globe's cities */}
-        {HUB_XY.map(([name, x, y], i) => {
-          const hq = i === 0, left = SIDE[name] === 'left'
-          return (
-            <motion.g key={name} {...(rich ? { initial: { opacity: 0 }, animate: { opacity: 1 }, transition: { duration: 0.6, delay: 1.2 + i * 0.12, ease } } : {})}>
-              {rich && <circle className="map-ring" cx={x} cy={y} r={hq ? 13 : 9} fill="none" stroke="#ffd166" strokeWidth={1.5} style={{ animationDelay: `${i * 0.5}s` }} />}
-              <circle cx={x} cy={y} r={hq ? 9 : 6} fill="#ffd166" />
-              <text x={x + (left ? -20 : 20)} y={y + 9} textAnchor={left ? 'end' : 'start'} fill="#f3eeff" fontFamily="Inter, sans-serif" fontWeight={500} fontSize={hq ? 30 : 26} letterSpacing={3}
-                style={{ paintOrder: 'stroke', stroke: 'rgba(36,22,64,.55)', strokeWidth: 4 }}>{name.toUpperCase()}</text>
-            </motion.g>
-          )
-        })}
+        {/* the links between the hotspots, a light travelling each (as in the original design) */}
+        {LINKS.map((d) => <path key={d} d={d} fill="none" stroke="#cdb8ff" strokeOpacity={0.55} strokeWidth={1.5} vectorEffect="non-scaling-stroke" />)}
+        {rich && LINKS.map((d, i) => (
+          <circle key={'m' + d} r={5} fill="#fff" opacity={0} style={{ filter: 'drop-shadow(0 0 6px #cdb8ff)' }}>
+            <animateMotion dur="3.2s" begin={`${i * 1.1}s`} repeatCount="indefinite" path={d} />
+            <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.15;.85;1" dur="3.2s" begin={`${i * 1.1}s`} repeatCount="indefinite" />
+          </circle>
+        ))}
+
+        {/* the hotspots, as in the original design: a white dot in a soft purple halo, a ring breathing out from each */}
+        {HUB_XY.map(([name, x, y], i) => (
+          <g key={name}>
+            <circle cx={x} cy={y} r={34} fill="#a98ddd" fillOpacity={0.22} />
+            <circle cx={x} cy={y} r={27} fill="none" stroke="#fff" strokeOpacity={0.3} strokeWidth={3} />
+            <circle cx={x} cy={y} r={18} fill="#fff" style={{ filter: 'drop-shadow(0 0 10px rgba(205,184,255,.9))' }} />
+            {rich && <circle className="map-ring" cx={x} cy={y} r={18} fill="none" stroke="#e3d8ff" strokeWidth={2} style={{ animationDelay: `${i * 0.7}s` }} />}
+          </g>
+        ))}
       </svg>
     </div>
   )
