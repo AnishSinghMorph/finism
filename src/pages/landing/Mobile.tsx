@@ -59,8 +59,8 @@ function HeroM({ G, tab, phase }: { G: typeof PHONE; tab: boolean; phase: Motion
   ] as const
   const ref = useRef<HTMLElement>(null)
   const { scrollYProgress: t } = useScroll({ target: ref, offset: ['start start', 'end end'] })
-  // the three states play over the first 75% of the pinned scroll; the rest is a pause on the finished closing line
-  const S = (v: number) => Math.min(1, v / 0.75)
+  // the three states play over the first 85% of the pinned scroll; the rest is a short pause on the finished closing line
+  const S = (v: number) => Math.min(1, v / 0.85)
   const T = (f: (v: number) => number, still: number) => useTransform(t, (v) => (rich ? f(S(v)) : still)) // eslint-disable-line react-hooks/rules-of-hooks
   const heroOp = T((v) => 1 - smt(v, 0.04, 0.16), 1), heroY = T((v) => -40 * smt(v, 0.04, 0.16), 0)
   const chIn = T((v) => smt(v, 0.28, 0.36) * (1 - smt(v, 0.58, 0.64)), 0)
@@ -80,7 +80,7 @@ function HeroM({ G, tab, phase }: { G: typeof PHONE; tab: boolean; phase: Motion
   const challengeFont = useTransform(ball, (q) => Math.min(48, q.r * 0.23))
   const enter = (d: number) => (rich ? { initial: { opacity: 0, y: 20 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.9, delay: d, ease: [0.22, 1, 0.36, 1] as const } } : {})
   return (
-    <section ref={ref} id="hero-m" className="relative bg-black" style={{ height: rich ? '420svh' : 'auto' }}>
+    <section ref={ref} id="hero-m" className="relative bg-black" style={{ height: rich ? '360svh' : 'auto' }}>
       {/* clipped sideways only: on phones the pinned frame is the small viewport (browser bars shown), and when the screen is
           taller than that, a vertical clip cut the sphere's glow with a hard line; below the frame is the section's own black */}
       <div className={`${rich ? 'sticky top-0 z-[45] h-svh' : 'relative min-h-svh pb-16'} overflow-x-clip`} style={{ ['--m' as string]: `calc(min(100vw, ${G.cap}px) / ${G.base})` }}>
@@ -183,6 +183,9 @@ function DeckScene({ phase }: { phase: MotionValue<SpherePhase> }) {
   const rimOp = useTransform(tr, (t) => 1 - Math.min(1, Math.max(0, (t.e - 0.7) / 0.3)))
   return (
     <section ref={ref} data-deck className="relative bg-ink" style={{ height: rich ? '420vh' : 'auto' }}>
+      {/* the opening above is black: this section starts black and fades into its own purple, so there is no hard edge
+          where the two meet (the ball passes over the join) */}
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[45vh]" style={{ background: 'linear-gradient(180deg, #000 0%, rgba(0,0,0,.6) 40%, rgba(36,22,64,0) 100%)' }} />
         <div aria-hidden className="pointer-events-none fixed inset-0 z-[44] overflow-hidden">
         <motion.div className="absolute" style={box}>
           <motion.div className="absolute inset-0" style={{ opacity: rimOp }}>
