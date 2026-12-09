@@ -1,11 +1,12 @@
 import { useEffect, useRef } from 'react'
-import { geoDistance, geoGraticule10, geoInterpolate, geoOrthographic, geoPath, type GeoPermissibleObjects } from 'd3-geo'
+import { geoContains, geoDistance, geoGraticule10, geoInterpolate, geoOrthographic, geoPath, type GeoPermissibleObjects } from 'd3-geo'
 import { merge, mesh } from 'topojson-client'
 import type { Topology, GeometryCollection } from 'topojson-specification'
 import world from 'world-atlas/countries-110m.json'
 import { rich } from '../../components/rich'
+import indiaOfficial from './india-official.json'
 
-// The Contact banner's globe: the real Earth (Natural Earth 110m, via world-atlas), drawn on a canvas, rising from the
+// The Contact banner's globe: the real Earth (Natural Earth 110m, via world-atlas; India with its official boundary), drawn on a canvas, rising from the
 // banner's foot. Chicago and Bengaluru are pinned with pulsing gold dots. The globe sways on its axis, bringing each city forward in turn.
 // Frames are drawn only while it is on screen; reduced motion gets one still frame.
 const CHI: [number, number] = [-87.63, 41.88], BLR: [number, number] = [77.59, 12.97]
@@ -13,7 +14,24 @@ const topo = world as unknown as Topology<{ countries: GeometryCollection }>
 // the land as one merged shape (not ~177 countries: filling those cost ~19ms a frame, so the globe ran at ~37fps);
 // the countries still show through the border lines drawn over it
 const LAND = merge(topo, topo.objects.countries.geometries as Parameters<typeof merge>[1])
-const BORDERS = mesh(topo, topo.objects.countries, (a, b) => a !== b)
+// India as India draws it (all of Jammu and Kashmir and Ladakh; scripts/india-official.mjs). The world map gives parts
+// of it to other countries, so its border lines that run through India's official territory are dropped, and India's
+// own outline is drawn instead
+const INDIA = indiaOfficial as unknown as GeoPermissibleObjects
+const inIndia = (a: number[], b: number[]) => { const m: [number, number] = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; return m[0] > 66 && m[0] < 99 && m[1] > 5 && m[1] < 38 && geoContains(INDIA, m) }
+const RAW_BORDERS = mesh(topo, topo.objects.countries, (a, b) => a !== b)
+const BORDERS = {
+  type: 'MultiLineString' as const,
+  coordinates: RAW_BORDERS.coordinates.flatMap((line) => {
+    const runs: number[][][] = []; let run: number[][] = []
+    for (let i = 1; i < line.length; i++) {
+      if (inIndia(line[i - 1], line[i])) { if (run.length > 1) runs.push(run); run = [] }
+      else { if (!run.length) run.push(line[i - 1]); run.push(line[i]) }
+    }
+    if (run.length > 1) runs.push(run)
+    return runs
+  }),
+}
 const GRID = geoGraticule10()
 const ARC = geoInterpolate(CHI, BLR)
 
@@ -68,7 +86,7 @@ export default function Earth() {
       ctx.beginPath(); path(GRID); ctx.lineWidth = 0.6; ctx.strokeStyle = 'rgba(169,141,221,.16)'; ctx.stroke()
       // the land
       ctx.beginPath(); path(LAND as GeoPermissibleObjects); ctx.fillStyle = 'rgba(205,184,255,.30)'; ctx.fill()
-      ctx.beginPath(); path(BORDERS); ctx.lineWidth = 0.5; ctx.strokeStyle = 'rgba(227,216,255,.28)'; ctx.stroke()
+      ctx.beginPath(); path(BORDERS as GeoPermissibleObjects); path(INDIA); ctx.lineWidth = 0.5; ctx.strokeStyle = 'rgba(227,216,255,.28)'; ctx.stroke()
       // the cities
       proj.rotate(rot)
       for (const [c, label, d] of [[CHI, 'CHICAGO', 0], [BLR, 'BENGALURU', 1.3]] as const) {
