@@ -73,8 +73,12 @@ const done = []
 for (const r of routes) {
   const page = await browser.newPage()
   await page.setViewport({ width: 1440, height: 900 })
-  await page.goto(`http://localhost:${port}${r}`, { waitUntil: 'networkidle0', timeout: 60000 })
-  await new Promise((ok) => setTimeout(ok, 800))
+  console.log(`pre-rendering ${r}`)
+  // wait for the page to load and its content to be drawn, not for the network to go quiet (a page with live
+  // animation may never go quiet, especially on a build machine with no graphics card)
+  await page.goto(`http://localhost:${port}${r}`, { waitUntil: 'load', timeout: 90000 })
+  await page.waitForFunction(() => (document.querySelector('main')?.textContent.trim().length ?? 0) > 100, { timeout: 60000 })
+  await new Promise((ok) => setTimeout(ok, 1500))
   const x = await page.evaluate(extract)
   await page.close()
   if (x.html.length < 200) throw new Error(`pre-render: ${r} came out (nearly) empty`)
