@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { geoContains, geoDistance, geoGraticule10, geoInterpolate, geoOrthographic, geoPath, type GeoPermissibleObjects } from 'd3-geo'
+import { geoContains, geoDistance, geoGraticule10, geoOrthographic, geoPath, type GeoPermissibleObjects } from 'd3-geo'
 import { merge, mesh } from 'topojson-client'
 import type { Topology, GeometryCollection } from 'topojson-specification'
 import world from 'world-atlas/countries-110m.json'
@@ -33,21 +33,12 @@ const BORDERS = {
   }),
 }
 const GRID = geoGraticule10()
-const ARC = geoInterpolate(CHI, BLR)
 
-// unit vectors, for placing the view
-const vec = ([l, p]: [number, number]) => { const L = (l * Math.PI) / 180, P = (p * Math.PI) / 180; return [Math.cos(P) * Math.cos(L), Math.cos(P) * Math.sin(L), Math.sin(P)] }
-const ll = ([x, y, z]: number[]): [number, number] => [(Math.atan2(y, x) * 180) / Math.PI, (Math.asin(Math.max(-1, Math.min(1, z))) * 180) / Math.PI]
-const cross = (a: number[], b: number[]) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
-const norm = (a: number[]) => { const n = Math.hypot(a[0], a[1], a[2]); return a.map((v) => v / n) }
-
-// the view: centred a little off the pair's midpoint (towards the equator), so the two cities sit up on the globe's
-// shoulders with the arc over its crown
-const TILT = 58
-// biased towards Bengaluru: India is small and needs to sit well on the face; North America still reads at the edge
-const M = vec(ARC(0.5)), N = norm(cross(vec(CHI), vec(BLR)))
-const t = (TILT * Math.PI) / 180
-const C = ll(norm(M.map((m, i) => m * Math.cos(t) - N[i] * Math.sin(t))))
+// the view: the Earth upright (its axis straight up), seen from just south of the equator, so India (8-37 N) and North
+// America (25-50 N) both cross the visible top of the globe whole. On load Bengaluru is on the left, coming forward;
+// the globe turns eastward, so India crosses the face first, then the Pacific, the Americas and back round.
+const VIEW_LAT = -8
+const START_LON = BLR[0] + 40
 
 export default function Earth() {
   const ref = useRef<HTMLCanvasElement>(null)
@@ -55,17 +46,14 @@ export default function Earth() {
     const cv = ref.current!, ctx = cv.getContext('2d')!
     const proj = geoOrthographic().clipAngle(90).precision(0) // no adaptive resampling: the outlines are dense enough, and it roughly halves the per-frame maths
     const path = geoPath(proj, ctx)
-    let W = 0, H = 0, R = 0, cx = 0, cy = 0, gamma = 0
+    let W = 0, H = 0, R = 0, cx = 0, cy = 0
     const size = () => {
       const dpr = Math.min(1.25, window.devicePixelRatio || 1) // redrawn every frame (it spins): 1.25x is sharp enough for a soft globe, and holds 60fps
       W = cv.clientWidth; H = cv.clientHeight
       cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr)
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
       R = W * 0.42; cx = W / 2; cy = H + R * 0.1
-      // roll the view so Chicago sits level with Bengaluru, Chicago on the left
-      proj.scale(R).translate([cx, cy]).rotate([-C[0], -C[1], 0])
-      const a = proj(CHI)!, b = proj(BLR)!
-      gamma = (Math.atan2(b[1] - a[1], b[0] - a[0]) * 180) / Math.PI
+      proj.scale(R).translate([cx, cy])
     }
     size()
     const ro = new ResizeObserver(size); ro.observe(cv)
@@ -73,9 +61,8 @@ export default function Earth() {
     const start = performance.now()
     const draw = (now: number) => {
       const s = rich ? (now - start) / 1000 : 9
-      // it turns like the Earth (eastward, about its own axis, a full turn every 30 s), from the view that frames both
-      // cities on load, keeping the same tilt
-      const rot: [number, number, number] = [-C[0] + (rich ? (12 * s) % 360 : 0), -C[1], gamma]
+      // it turns like the Earth: eastward, about its own (upright) axis, a full turn every 30 s
+      const rot: [number, number, number] = [-START_LON + (rich ? (12 * s) % 360 : 0), -VIEW_LAT, 0]
       proj.rotate(rot)
       ctx.clearRect(0, 0, W, H)
       // the sphere: deep purple, lit from the top
