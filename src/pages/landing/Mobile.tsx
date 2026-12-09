@@ -54,11 +54,9 @@ export function ballGeo() {
   return { r, mid: vh * 0.5, low: vh * 0.56 + r }
 }
 function HeroM({ G, tab }: { G: typeof PHONE; tab: boolean }) {
-  const TAGS_M = [
-    { t: 'Fragmented delivery', x: 0.36, offset: -72, rot: -4, dot: 0 },
-    { t: 'Unclear accountability', x: 0.64, offset: -24, rot: 3, dot: 1 },
-    { t: 'Difficulty scaling', x: 0.62, offset: 24, rot: 4, dot: 1 },
-    { t: 'Not delivering what was planned', x: 0.42, offset: 72, rot: -3, dot: 0 },
+  const tagRows = [
+    ['Fragmented delivery', 'Unclear accountability'],
+    ['Not delivering what was planned', 'Difficulty scaling'],
   ] as const
   const ref = useRef<HTMLElement>(null)
   const { scrollYProgress: t } = useScroll({ target: ref, offset: ['start start', 'end end'] })
@@ -77,14 +75,9 @@ function HeroM({ G, tab }: { G: typeof PHONE; tab: boolean }) {
     return { r, y: y + (g.low - g.mid) * b, o: v > 0.999 ? 0 : 1 }
   })
   const bx = { left: useTransform(ball, (q) => `calc(50% - ${q.r}px)`), top: useTransform(ball, (q) => q.y - q.r), width: useTransform(ball, (q) => 2 * q.r), height: useTransform(ball, (q) => 2 * q.r), opacity: useTransform(ball, (q) => q.o) }
-  const spots = TAGS_M.map(({ x, offset }) => useTransform(ball, (q) => {
-    const width = Math.min(window.innerWidth, G.cap)
-    const dx = (x - 0.5) * width * 1.5
-    const side = Math.sign(offset)
-    // The cursor centre sits on a circle 14px outside the ball, towards the outer end of its tag.
-    const dy = side * Math.sqrt(Math.max(0, (q.r + 14) ** 2 - dx ** 2))
-    return { tagY: q.y + side * q.r + offset, cursorX: width / 2 + dx, cursorY: q.y + dy, angle: Math.atan2(-dy, -dx) * 180 / Math.PI }
-  }))
+  const rowTop = [useTransform(ball, (q) => q.y - q.r - 9), useTransform(ball, (q) => q.y + q.r + 9)]
+  const rowWidth = useTransform(ball, (q) => `min(calc(100% - 28px), ${2 * q.r + 100}px)`)
+  const challengeFont = useTransform(ball, (q) => Math.min(48, q.r * 0.23))
   const enter = (d: number) => (rich ? { initial: { opacity: 0, y: 20 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.9, delay: d, ease: [0.22, 1, 0.36, 1] as const } } : {})
   return (
     <section ref={ref} id="hero-m" className="relative bg-black" style={{ height: rich ? '330svh' : 'auto' }}>
@@ -112,23 +105,24 @@ function HeroM({ G, tab }: { G: typeof PHONE; tab: boolean }) {
 
           {rich && (<>
             {/* 2. the challenges, inside the ball, and the four problems around it */}
-            <motion.h2 className="pointer-events-none absolute inset-x-0 z-[47] text-center !font-sans font-bold !tracking-[-0.01em] !text-white" style={{ top: useTransform(ball, (q) => q.y), y: '-50%', opacity: chIn, fontSize: 'clamp(30px, 10vw, 56px)', lineHeight: 1.15 }}>
+            <motion.h2 className="pointer-events-none absolute inset-x-0 z-[47] text-center !font-sans font-bold !tracking-[-0.01em] !text-white" style={{ top: useTransform(ball, (q) => q.y), y: '-50%', opacity: chIn, fontSize: challengeFont, lineHeight: 1.15 }}>
               The challenges<br /><span className="!text-[#a98ddd]">we solve.</span>
             </motion.h2>
-            {TAGS_M.map((g, i) => {
-              const sp = spots[i]
-              return (
-                <motion.div key={g.t} className="pointer-events-none absolute left-0 top-0 z-[47]" style={{ opacity: tagOn[i] }}>
-                  <motion.svg viewBox="0 0 32 32" className="absolute h-5 w-5 drop-shadow-[0_3px_8px_rgba(0,0,0,.5)]" style={{ x: useTransform(sp, (s) => s.cursorX - 10), y: useTransform(sp, (s) => s.cursorY - 10), rotate: useTransform(sp, (s) => s.angle) }}>
-                    <path d="M3 4 L29 16 L3 28 L9 16 Z" fill="#fff" />
-                  </motion.svg>
-                  <motion.span className={`${glass} absolute inline-flex items-center whitespace-nowrap rounded-full font-body text-white`}
-                    style={{ x: `clamp(14px, calc(${m(G.base * g.x)} - 50%), calc(${m(G.base)} - 14px - 100%))`, y: useTransform(sp, (s) => s.tagY), translateY: '-50%', rotate: g.rot, fontSize: m(G.tagF), gap: m(7), paddingLeft: m(13), paddingRight: m(13), height: m(34), boxShadow: '0 7px 16px rgba(0,0,0,.25)' }}>
-                    <img alt="" src={g.dot ? IMG.chipDotB : IMG.chipDotA} style={{ width: m(6), height: m(6) }} />{g.t}
+            {tagRows.map((labels, row) => (
+              <motion.div key={labels[0]} className="pointer-events-none absolute left-1/2 z-[47] flex items-center justify-center gap-2.5"
+                style={{ top: rowTop[row], width: rowWidth, x: '-50%', y: row === 0 ? '-100%' : 0 }}>
+                {labels.map((label, col) => (
+                  <motion.span key={label} className={`${glass} relative rounded-full px-2 py-2 text-center font-body font-medium text-white`}
+                    style={{ opacity: tagOn[row * 2 + col], fontSize: 'clamp(12px, 3.35vw, 15px)', lineHeight: 1.2, textWrap: 'balance' }}>
+                    {label}
+                    <svg aria-hidden="true" viewBox="0 0 16 16" className="absolute h-4 w-4"
+                      style={{ left: col === 0 ? '70%' : '30%', top: row === 0 ? '100%' : '0%', transform: `translate(-50%, ${row === 0 ? '-2px' : 'calc(-100% + 2px)'}) rotate(${(row === 0 ? 1 : -1) * (col === 0 ? 62 : 118)}deg)` }}>
+                      <path d="M1 2 L15 8 L1 14 L4 8 Z" fill="white" />
+                    </svg>
                   </motion.span>
-                </motion.div>
-              )
-            })}
+                ))}
+              </motion.div>
+            ))}
           </>)}
 
           {/* 3. the closing line and its next step, the button resting on the ball's top */}
