@@ -28,7 +28,7 @@ export const BANNER_H = 'h-[clamp(500px,79svh,660px)] sm:h-[clamp(520px,min(41vw
 export const ART_W = '' // kept so pages can still pass it; the size comes from the height now
 // art: any other illustration (its own layers and motion), with its wrapper's width classes and its width / height
 // ratio (of the part that must stay clear of the heading); no sparks. flush: it runs off the foot (no gap under it)
-type Art = { node: ReactNode; className: string; ratio: number; flush?: boolean }
+type Art = { node: ReactNode; className: string; ratio: number; flush?: boolean; max?: number } // max: widest it may be, as a share of the banner (cqw)
 export default function HeadHero({ title, intro, img, imgW = 734, imgH = 1485, layers, art, pops = false, pad = 'pt-28 lg:pt-[max(7rem,6.6vw)]', full = false }: { title: ReactNode; intro: string; img?: string; imgW?: number; imgH?: number; layers?: Layers; art?: Art; pops?: boolean; pad?: string; full?: boolean }) {
   // the head rises in once its picture has loaded; the sparks and pops start only after that, so nothing appears
   // before the head does
@@ -56,7 +56,7 @@ export default function HeadHero({ title, intro, img, imgW = 734, imgH = 1485, l
       </div>
       {fig && (<div className={`flex min-h-0 flex-1 items-end justify-center pt-[clamp(14px,1.6vw,28px)] ${art ? (art.flush ? '' : 'pb-[clamp(12px,1.2vw,24px)]') : ''}`} style={{ containerType: 'size' }}>
       {/* the head, rising from the bottom edge */}
-      <motion.div className="relative shrink-0" style={{ width: art?.flush ? `calc(100cqh * ${ratio})` : `min(calc(100cqh * ${ratio}), 94cqw)` }}
+      <motion.div className="relative shrink-0" style={{ width: art?.flush ? `calc(100cqh * ${ratio})` : `min(calc(100cqh * ${ratio}), ${art?.max ?? 94}cqw)` }}
         initial={rich ? { opacity: 0, y: 60 } : false} animate={!rich || loaded ? { opacity: 1, y: 0 } : undefined} transition={{ duration: 1.2, delay: 0.1, ease }}>
         {/* a glow breathing above the open head */}
         {!art && <div aria-hidden className={`absolute left-[-30%] right-[-30%] top-[-6%] aspect-square rounded-full bg-[radial-gradient(closest-side,rgba(169,141,221,.35),rgba(109,63,192,.15)_55%,rgba(109,63,192,0))] ${rich ? 'brain-breathe' : ''}`} />}

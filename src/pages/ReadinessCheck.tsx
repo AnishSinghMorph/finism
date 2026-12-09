@@ -70,9 +70,15 @@ export default function ReadinessCheck() {
                 <motion.div key={done ? 'done' : step} className="mt-9 lg:mt-11" initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -24 }} transition={{ duration: 0.3, ease }}>
                   <p className={`text-[13px] uppercase tracking-[.06em] text-purple md:text-[14px] ${done ? 'font-sans' : 'font-body'}`}>{done ? 'Your answers' : `Question ${step + 1} of 3`}</p>
                   {!done && <h2 className="mt-3 !font-sans font-medium leading-tight !tracking-normal text-deep" style={{ fontSize: 'clamp(26px, 1.9vw, 34px)' }}>{q?.title}</h2>}
-                  <div className={`grid ${done ? "mt-8 gap-2 md:mt-12" : "mt-6 gap-3 md:mt-8"}`}>
+                  <div className={`grid ${done ? "mt-6 md:mt-9" : "mt-6 gap-3 md:mt-8"}`}>
                     {done
-                      ? qs.map((qq, n) => <p key={qq.key} className="!font-sans font-medium leading-[1.35] text-deep" style={{ fontSize: 'clamp(24px, 2.1vw, 38px)' }}>{n + 1}.{qq.opts.find(([v]) => v === a[qq.key])?.[1]}</p>)
+                      ? qs.map((qq, n) => (
+                        // each question, then the answer given to it
+                        <div key={qq.key} className="mb-5 last:mb-0">
+                          <p className="font-body text-[16px] leading-snug text-ink md:text-[clamp(16px,1.15vw,20px)]">{n + 1}. {qq.title}</p>
+                          <p className="mt-1.5 !font-sans font-medium leading-[1.3] text-deep" style={{ fontSize: 'clamp(22px, 1.75vw, 32px)' }}>{qq.opts.find(([v]) => v === a[qq.key])?.[1]}</p>
+                        </div>
+                      ))
                       : q?.opts.map(([v, l], n) => (
                         <button key={v} onClick={() => pick(q.key, v)} className="group flex items-center gap-4 rounded-2xl border border-hairline bg-white px-4 py-3.5 text-left !font-sans leading-snug text-deep transition-[border-color,background-color,transform] duration-300 hover:-translate-y-0.5 hover:border-purple hover:bg-pale focus-visible:border-purple focus-visible:outline-none md:px-5 md:py-4" style={{ fontSize: 'clamp(17px, 1.2vw, 21px)' }}>
                           <span aria-hidden className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-pale font-body text-[14px] font-semibold text-purple transition-colors duration-300 group-hover:bg-purple group-hover:text-white">{n + 1}</span>

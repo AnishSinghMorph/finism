@@ -49,15 +49,17 @@ function Glass({ big, role = 'Founder', name = 'Charu', bio = BIO }: { big: bool
   )
 }
 
-function Exp({ big, name = 'Charu' }: { big: boolean; name?: string }) {
+// the row of three white cards under a panel's glass card (Charu: her GCC experience; Lamar: the rest of his bio, in
+// smaller type, as it runs longer)
+function Exp({ big, title = 'Charu’s GCC experience', items = exp, dense = false }: { big: boolean; title?: string; items?: string[][]; dense?: boolean }) {
   return (
     <>
-      <h3 className={`!font-sans font-semibold !tracking-normal !text-white ${big ? 'absolute' : 'mt-8 text-[26px]'}`} style={big ? { fontSize: u(36), left: u(25), top: u(518) } : undefined}>{name}’s GCC experience</h3>
-      <div className={big ? 'absolute flex' : 'mt-4 grid gap-3 sm:grid-cols-3'} style={big ? { left: u(25), top: u(579), gap: u(18) } : undefined}>
-        {exp.map(([t, d]) => (
-          <div key={t} className="bg-white" style={big ? { width: u(416), height: u(167), borderRadius: u(15), boxShadow: CARD_SHADOW, padding: `${u(25)} ${u(20)}` } : { borderRadius: 15, boxShadow: CARD_SHADOW, padding: 20 }}>
-            <h4 className="!font-sans font-semibold !tracking-normal text-[#3b1f70]" style={{ fontSize: big ? u(24) : 22 }}>{t}</h4>
-            <p className="font-body font-medium leading-[1.55] text-black" style={{ fontSize: big ? u(15) : 15, marginTop: big ? u(20) : 12 }}>{d}</p>
+      <h3 className={`!font-sans font-semibold !tracking-normal !text-white ${big ? 'absolute' : 'mt-8 text-[26px]'}`} style={big ? { fontSize: u(36), left: u(25), top: u(dense ? 462 : 518) } : undefined}>{title}</h3>
+      <div className={big ? 'absolute flex' : 'mt-4 grid gap-3 sm:grid-cols-3'} style={big ? { left: u(25), top: u(dense ? 520 : 579), gap: u(18) } : undefined}>
+        {items.map(([t, d]) => (
+          <div key={t} className="bg-white" style={big ? { width: u(416), height: u(dense ? 226 : 167), borderRadius: u(15), boxShadow: CARD_SHADOW, padding: dense ? `${u(16)} ${u(18)}` : `${u(25)} ${u(20)}` } : { borderRadius: 15, boxShadow: CARD_SHADOW, padding: 20 }}>
+            <h4 className="!font-sans font-semibold !tracking-normal text-[#3b1f70]" style={{ fontSize: big ? u(dense ? 18 : 24) : 22 }}>{t}</h4>
+            <p className={`font-body font-medium text-black ${dense ? 'leading-[1.42]' : 'leading-[1.55]'}`} style={{ fontSize: big ? u(dense ? 12.5 : 15) : 15, marginTop: big ? u(dense ? 8 : 20) : 12 }}>{d}</p>
           </div>
         ))}
       </div>
@@ -65,24 +67,29 @@ function Exp({ big, name = 'Charu' }: { big: boolean; name?: string }) {
   )
 }
 
-// Lamar's panel: the same design and content as Charu's (photograph, glass card, experience row)
-// ponytail: Lamar shows Charu's bio and experience, as asked, until his own copy arrives
+// Lamar's panel: the same design as Charu's (photograph, glass card, a row of three cards), with his own bio (Lamar Lee
+// - Website Bio): its first paragraph on the glass card, the other three across the row
 // the portraits sit on near-black; their left edge fades into the panel so no seam shows
 const PHOTO_FADE = "linear-gradient(90deg, transparent, #000 30%)"
-const LAMAR = { role: 'Senior Vice President, Client Partnerships', name: 'Lamar', bio: BIO }
+const LAMAR = { role: 'Senior Vice President, Client Partnerships', name: 'Lamar Lee', bio: 'Lamar Lee leads U.S. client partnerships for Finism Solutions, working with organizations evaluating, establishing, and scaling global capability centers in India. He helps leadership teams clarify their business objectives, evaluate operating-model options, and align the talent, governance, service-delivery, and organizational capabilities required for successful execution.' }
+const LAMAR_ROW = [
+  ['Executive liaison', 'Lamar also serves as an ongoing executive liaison between Finism’s clients and its advisory and delivery teams. He maintains continuity throughout the relationship—from initial evaluation and solution development through implementation and ongoing operations—helping ensure that priorities, expectations, responsibilities, and key decisions remain aligned as client needs evolve.'],
+  ['Leadership experience', 'He brings extensive leadership experience across global operations, customer experience, shared services, and enterprise transformation within financial services, technology, education, and professional services. His career includes leading geographically distributed teams, establishing and scaling shared-services operations, redesigning client-service and onboarding models, and integrating people, process, and technology to improve organizational performance.'],
+  ['Client-side perspective', 'His client-side operating experience gives him a practical understanding of the decisions, dependencies, and organizational changes involved in building and sustaining a successful global delivery model. Lamar is based in the Chicago area.'],
+]
 function LamarBody({ big }: { big: boolean }) {
   if (!big) return (
     <div className="p-4 sm:p-6">
-      <img alt="Lamar, Senior Vice President, Client Partnerships" src={lamarImg} loading="lazy" decoding="async" className="aspect-[4/3] w-full rounded-[20px] object-cover object-[68%_30%]" />
+      <img alt="Lamar Lee, Senior Vice President, Client Partnerships" src={lamarImg} loading="lazy" decoding="async" className="aspect-[4/3] w-full rounded-[20px] object-cover object-[68%_30%]" />
       <div className="-mt-16 sm:-mt-24"><Glass big={false} {...LAMAR} /></div>
-      <Exp big={false} name="Lamar" />
+      <Exp big={false} title="About Lamar" items={LAMAR_ROW} dense />
     </div>
   )
   return (
     <>
-      <img alt="Lamar, Senior Vice President, Client Partnerships" src={lamarImg} loading="lazy" decoding="async" className="absolute object-cover object-[72%_30%]" style={{ WebkitMaskImage: PHOTO_FADE, maskImage: PHOTO_FADE, left: u(544), top: u(-63), width: u(961), height: u(750) }} />
-      <div className="absolute" style={{ left: u(25), top: u(25), width: u(695), height: u(457) }}><Glass big {...LAMAR} /></div>
-      <Exp big name="Lamar" />
+      <img alt="Lamar Lee, Senior Vice President, Client Partnerships" src={lamarImg} loading="lazy" decoding="async" className="absolute object-cover object-[72%_30%]" style={{ WebkitMaskImage: PHOTO_FADE, maskImage: PHOTO_FADE, left: u(544), top: u(-63), width: u(961), height: u(750) }} />
+      <div className="absolute" style={{ left: u(25), top: u(25), width: u(695), height: u(415) }}><Glass big {...LAMAR} /></div>
+      <Exp big title="About Lamar" items={LAMAR_ROW} dense />
     </>
   )
 }

@@ -120,3 +120,8 @@ html.lenis, html.lenis body { height: auto; }
 .wave-b { animation: wave-b 4.6s linear infinite; }
 @keyframes wave-a { from { translate: 0 0 } to { translate: -220px 0 } }
 @keyframes wave-b { from { translate: 0 0 } to { translate: 220px 0 } }
+/* Operating Models illustrations (pages/models/ModelArt.tsx): each shape rises into place in drawing order, then the
+   drawing floats */
+.op-art .op-p { transform-box: fill-box; animation: op-in .6s cubic-bezier(.22, 1, .36, 1) var(--d) both; }
+@keyframes op-in { from { opacity: 0; transform: translateY(18px) scale(.96) } to { opacity: 1; transform: none } }
+.op-float { animation: head-float 5s ease-in-out 1.2s infinite; }

@@ -54,7 +54,11 @@ function Row({ n, t, d }: { n: number; t: string; d: string }) {
       <div>
         <h2 className="!font-sans font-normal leading-[1.15] !tracking-normal text-deep" style={{ fontSize: 'clamp(28px, 2.6vw, 44px)' }}>{t}</h2>
         <p className="mt-4 max-w-[26em] font-body text-[16px] leading-snug text-black md:text-[17px]">{d}</p>
-        <img src={PICS[n]} alt="" loading="lazy" decoding="async" className="mt-6 aspect-[470/264] w-full max-w-[470px] rounded-[16px] bg-[#46307f] object-cover" />
+        <div className="relative mt-6 w-full max-w-[470px]">
+          <img src={PICS[n]} alt="" loading="lazy" decoding="async" className="block aspect-[470/264] w-full rounded-[16px] bg-[#46307f] object-cover" />
+          {/* the purple dot in the corner, as on the Services pages' capability cards */}
+          <span aria-hidden className="absolute rounded-full bg-[#6d3fc0] shadow-[0_0_0_6px_rgba(109,63,192,.25)]" style={{ left: '4%', top: '7%', width: '5.5%', aspectRatio: '1' }} />
+        </div>
       </div>
       <div aria-hidden className="w-40 justify-self-end md:w-[min(40vw,440px)]"><WaterNumber n={n} row={row} /></div>
     </div>

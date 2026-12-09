@@ -12,7 +12,7 @@ export default function WhyGcc() {
       <DarkBlock round={false} fade="0px">
         <HeadHero full title={<>A launch is a milestone.<br className="hidden sm:block" />{' '}<Glow>Sustained business value</Glow> is the outcome.</>}
           intro="Buyers want talent, a sound business case, control, integration and results that last. Explore how each is handled through the lifecycle."
-          art={{ node: <GrowthJourney />, className: ART_W, ratio: 1105 / 323 }} />
+          art={{ node: <GrowthJourney />, className: ART_W, ratio: 1105 / 323, max: 62 }} />
       </DarkBlock>
       <div className="h-10 bg-pale lg:h-14" />
       {/* why companies build one: the five questions the lifecycle below answers */}

@@ -3,20 +3,29 @@ import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'motion/
 import { rich } from '../../components/rich'
 import { smooth } from '../../components/useSmoothScroll'
 import { buyerQs, lifecycle } from '../../content'
-import talent from '../../assets/solutions/cap-talent.webp'
-import governance from '../../assets/solutions/cap-governance.webp'
-import operations from '../../assets/solutions/cap-operations.webp'
-import consulting from '../../assets/solutions/cap-consulting.webp'
-import infrastructure from '../../assets/solutions/cap-infrastructure.webp'
-import workspace from '../../assets/solutions/cap-workspace.webp'
-import desk from '../../assets/landing/india-photo.webp'
+import s1q1 from '../../assets/why/life-1-1.webp'
+import s1q2 from '../../assets/why/life-1-2.webp'
+import s1q3 from '../../assets/why/life-1-3.webp'
+import s1q4 from '../../assets/why/life-1-4.webp'
+import s1q5 from '../../assets/why/life-1-5.webp'
+import s2q1 from '../../assets/why/life-2-1.webp'
+import s2q2 from '../../assets/why/life-2-2.webp'
+import s2q3 from '../../assets/why/life-2-3.webp'
+import s2q4 from '../../assets/why/life-2-4.webp'
+import s2q5 from '../../assets/why/life-2-5.webp'
+import s3q1 from '../../assets/why/life-3-1.webp'
+import s3q2 from '../../assets/why/life-3-2.webp'
+import s3q3 from '../../assets/why/life-3-3.webp'
+import s3q4 from '../../assets/why/life-3-4.webp'
+import s3q5 from '../../assets/why/life-3-5.webp'
 
 // Explore the lifecycle (Figma 567:574): one card per stage, held on screen while you scroll. Each card is an accordion of
 // the five questions: the open one shows how it is handled at that stage (its checks, and its outcome where there is
 // one), and the photographs beside it change with it.
 // The card in front sits in a purple frame; the next waits blurred at the right edge and, with each step of the scroll,
 // springs up into place while the last one slips away to the left. The stage tabs under it fill as you go.
-const PICS = [[talent, governance], [operations, consulting], [governance, infrastructure], [workspace, consulting], [desk, talent]] // per question
+// one photograph per question at each stage
+const PICS = [[s1q1, s1q2, s1q3, s1q4, s1q5], [s2q1, s2q2, s2q3, s2q4, s2q5], [s3q1, s3q2, s3q3, s3q4, s3q5]]
 // the design's own copy where it gives it; elsewhere the stage's line from the content, split at its commas
 const COPY: Record<string, { checks: string[]; outcome?: string }> = {
   '0-0': { checks: ['Hiring plan and process agreed', 'Pay ranges, compensation and benefits benchmarked', 'Employer brand and onboarding ready before first offer'], outcome: 'Ready to hire the right people from the first week' },
@@ -44,9 +53,14 @@ function Card({ c }: { c: (typeof CARDS)[number] }) {
               return (
                 <div key={b.label} className="border-b border-[#d9d5e2]">
                   <button type="button" aria-expanded={on} onClick={() => setOpen(k)}
-                    className={`flex w-full items-center justify-between gap-4 py-[clamp(4px,.8svh,12px)] text-left font-sans transition-colors ${on ? 'text-[#3b1f70]' : 'text-black/70 hover:text-[#3b1f70]'}`} style={{ fontSize: 'clamp(14px, min(1vw, 2.2svh), 18px)' }}>
+                    className={`group flex w-full items-center justify-between gap-4 py-[clamp(4px,.8svh,12px)] text-left font-sans transition-colors ${on ? 'font-medium text-[#3b1f70]' : 'text-black/70 hover:text-[#3b1f70]'}`} style={{ fontSize: 'clamp(14px, min(1vw, 2.2svh), 18px)' }}>
                     {b.label}
-                    <motion.span aria-hidden animate={{ rotate: on ? 45 : 0 }} transition={{ duration: 0.25 }} className="grid h-6 w-6 shrink-0 place-items-center rounded-full border border-[#d9d5e2] text-[18px] leading-none text-[#6d3fc0]">+</motion.span>
+                    {/* closed: a soft lavender disc with a purple plus; open: a solid purple disc with a white minus (the plus's
+                        upright turns flat) */}
+                    <span aria-hidden className={`relative grid h-7 w-7 shrink-0 place-items-center rounded-full transition-colors duration-300 ${on ? 'bg-[#6d3fc0] shadow-[0_6px_14px_-6px_rgba(109,63,192,.8)]' : 'bg-[#f1ecfb] group-hover:bg-[#e3d8f8]'}`}>
+                      <span className={`absolute h-[2px] w-3 rounded-full transition-colors duration-300 ${on ? 'bg-white' : 'bg-[#6d3fc0]'}`} />
+                      <motion.span className={`absolute h-3 w-[2px] rounded-full transition-colors duration-300 ${on ? 'bg-white' : 'bg-[#6d3fc0]'}`} animate={{ rotate: on ? 90 : 0 }} transition={{ duration: 0.3 }} />
+                    </span>
                   </button>
                   <AnimatePresence initial={false}>
                     {on && (
@@ -63,18 +77,16 @@ function Card({ c }: { c: (typeof CARDS)[number] }) {
             })}
           </div>
         </div>
-        {/* the open question's photographs (crossfading), its outcome over the first */}
-        <div className="hidden grid-rows-[1.6fr_1fr] gap-4 p-3 pl-0 lg:grid lg:p-5 lg:pl-0">
-          {[0, 1].map((r) => (
-            <div key={r} className="relative overflow-hidden rounded-[18px] bg-[#2a1d48]">
-              {PICS.map((pair, k) => <img key={k} src={pair[r]} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover transition-opacity duration-500" style={{ opacity: open === k ? 1 : 0 }} />)}
-              {r === 0 && detail(c.n, open).outcome && (
-                <p className="absolute inset-x-4 bottom-4 rounded-[14px] border border-white/15 bg-black/35 px-5 py-4 font-body text-[15px] text-white backdrop-blur-md lg:text-[clamp(14px,1vw,18px)]">
-                  <span className="font-semibold text-[#ffd166]">Outcome:</span> {detail(c.n, open).outcome}
-                </p>
-              )}
-            </div>
-          ))}
+        {/* the open question's photograph (crossfading as the question changes), its outcome over it */}
+        <div className="hidden p-3 pl-0 lg:block lg:p-5 lg:pl-0">
+          <div className="relative h-full overflow-hidden rounded-[18px] bg-[#2a1d48]">
+            {PICS[c.n].map((src, k) => <img key={k} src={src} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover transition-opacity duration-500" style={{ opacity: open === k ? 1 : 0 }} />)}
+            {detail(c.n, open).outcome && (
+              <p className="absolute inset-x-4 bottom-4 rounded-[14px] border border-white/15 bg-black/35 px-5 py-4 font-body text-[15px] text-white backdrop-blur-md lg:text-[clamp(14px,1vw,18px)]">
+                <span className="font-semibold text-[#ffd166]">Outcome:</span> {detail(c.n, open).outcome}
+              </p>
+            )}
+          </div>
         </div>
       </div>
     </div>

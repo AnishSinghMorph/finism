@@ -3,51 +3,44 @@ import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion, useMotionValueEvent, useScroll, useSpring, useTransform } from 'motion/react'
 import { rich } from '../../components/rich'
 import { models } from '../../content'
+import ModelArt from './ModelArt'
 
-// Operating Models (Figma 247:287), the whole page: a GCC floor (40 seats in four pods on a dark plate). The desks that light up are the control
-// you hold under each model, so the five read from least to most control:
-//   Employer of Record   8 desks            Managed GCC   24 desks
-//   Hybrid               shifts between 16 and 32 desks ("Varies")
-//   Build-Operate-Transfer   starts at 16 and hands over desk by desk to all 40 as you scroll ("Rises over time")
-//   Company-owned        the whole floor, and the floor's outline lights
-// Held in the middle of the screen while you scroll: the model as a card on the left (it fades from one model to the
-// next), the floor on the right.
-// Desks light column by column, the same columns in every pod, with a small stagger, so it reads as a wave.
+// Operating Models (Figma 247:287), the whole page. Held in the middle of the screen while you scroll: the model as a
+// card on the left (it fades from one model to the next), its illustration on the right (ModelArt: it builds itself
+// each time the model changes), and under it the control reading, from least (Employer of Record) to most
+// (Company-owned): Hybrid's varies, Build-Operate-Transfer's rises as you scroll.
 
 const ease = [0.22, 1, 0.36, 1] as const
 const byName = (n: string) => models.find((m) => m.name === n)!
 export const ORDER = ['Employer of Record', 'Managed GCC', 'Hybrid', 'Build-Operate-Transfer', 'Company-owned'].map(byName)
 const N = ORDER.length, DESKS = 40
 const COUNT = { 1: 8, 2: 16, 3: 24, 5: 40 } as Record<number, number>
-// lighting order: column by column, left to right, the same column in all four pods at once, so each model adds whole
-// columns (8 = one column per pod, 16 = two, 24 = three, 40 = the full floor) and the pattern grows the same way every time
-const RA = [...Array(DESKS).keys()].map((d) => { const pod = Math.floor(d / 10), j = d % 10; return (j % 5) * 8 + Math.floor(j / 5) * 4 + pod })
 
-// lit dot: the design's gradient (Figma 247:287); unlit: a faint glass ring
-const LIT = 'linear-gradient(135deg, #3b1f70 0%, #6d3fc0 70%, #a98ddd 100%)'
-
-function Floor({ lit, full }: { lit: number; full: boolean }) {
-  const rank = RA
-  // four pods of 2 x 5 seats on a dark floor plate (design: 561 x 346, radius 35; pods 237 x 129, dashed, radius 17)
+// one model's content on the card
+function Body({ i }: { i: number }) {
+  const m = ORDER[i]
   return (
-    <div className={`relative flex h-full flex-col justify-center rounded-[clamp(22px,6.2cqw,35px)] border border-solid bg-[#24163e] p-[5.3cqw] shadow-[2px_2px_5px_rgba(0,0,0,.1),7px_7px_10px_rgba(0,0,0,.09),16px_16px_13px_rgba(0,0,0,.05)] transition-[border-color,box-shadow] duration-700 ${full ? 'border-[#a98ddd]/60 shadow-[0_0_0_6px_rgba(109,63,192,.14),0_30px_60px_-24px_rgba(59,31,112,.6)]' : 'border-white/10'}`}>
-      <div className="grid grid-cols-2 gap-x-[4.6cqw] gap-y-[3.9cqw]">
-        {[0, 1, 2, 3].map((pod) => (
-          <div key={pod} className="grid grid-cols-5 gap-x-[2.6cqw] gap-y-[2.6cqw] rounded-[clamp(12px,3cqw,17px)] border border-dashed border-[#f4f1fb]/80 px-[5.2cqw] py-[5.7cqw]">
-            {[...Array(10).keys()].map((j) => {
-              const d = pod * 10 + j, on = rank[d] < lit
-              // the lit face is its own layer that fades and grows in (a gradient cannot be colour-transitioned)
-              return (
-                <span key={j} className="relative aspect-square rounded-full bg-white/[.07] shadow-[inset_0_0_0_1px_rgba(255,255,255,.28)]">
-                  <span aria-hidden className={`absolute inset-0 rounded-full shadow-[inset_0_0_0_1px_rgba(255,255,255,.28)] transition-[opacity,scale] duration-500 ease-out will-change-[opacity,transform] ${on ? 'scale-100 opacity-100' : 'scale-75 opacity-0'}`}
-                    style={{ background: LIT, transitionDelay: on ? `${(rank[d] % 8) * 18}ms` : '0ms' }} />
-                </span>
-              )
-            })}
-          </div>
-        ))}
-      </div>
-    </div>
+    <>
+              <div className="relative mt-4 flex items-center gap-3 lg:mt-6">
+                <span className="grid h-10 w-10 place-items-center rounded-full bg-[#f1ecfb] text-[#6d3fc0]"><Icon i={i} /></span>
+                <span className="font-body text-[12px] font-semibold uppercase tracking-[.2em] text-purple">Model 0{i + 1} <span className="text-[#3b1f70]/35">/ 0{N}</span></span>
+              </div>
+              <h2 className="relative mt-4 !font-sans lg:mt-5 font-bold !tracking-normal !text-deep" style={{ fontSize: 'clamp(28px, 2.5vw, 44px)', lineHeight: 1.1 }}>{m.name}</h2>
+              <p className="relative mt-2 max-w-[30em] font-body text-[15px] lg:mt-3 lg:text-[16px] leading-[1.6] text-ink/75 lg:text-[17px]">{m.how}</p>
+              <div className="relative mt-auto grid grid-cols-2 gap-3 pt-4 lg:pt-6">
+                <div className="rounded-[16px] bg-pale px-4 py-3.5">
+                  <p className="font-body text-[11px] font-semibold uppercase tracking-[.16em] text-muted">Best for</p>
+                  <p className="mt-1 font-sans text-[15px] font-bold leading-snug text-deep lg:text-[16px]">{m.best}</p>
+                </div>
+                <div className="rounded-[16px] bg-pale px-4 py-3.5">
+                  <p className="font-body text-[11px] font-semibold uppercase tracking-[.16em] text-muted">Control</p>
+                  <p className="mt-1 font-sans text-[15px] font-bold leading-snug text-deep lg:text-[16px]">{m.label}</p>
+                  <span className="mt-2 flex gap-1" aria-hidden>
+                    {[1, 2, 3, 4, 5].map((n) => <span key={n} className={`h-1.5 flex-1 rounded-full ${m.varies ? (n >= 2 && n <= 4 ? 'bg-[#a98ddd]' : 'bg-[#3b1f70]/10') : n <= m.control ? 'bg-[#6d3fc0]' : 'bg-[#3b1f70]/10'}`} />)}
+                  </span>
+                </div>
+              </div>
+    </>
   )
 }
 
@@ -98,11 +91,7 @@ export default function ControlScene() {
     return () => { wheelGate.fn = null }
   }, [])
   const m = ORDER[k]
-  // Hybrid's control "varies": its floor keeps shifting between less and more (16 <-> 32 desks), so it never reads
-  // the same as Managed GCC's steady 24
-  const [alt, setAlt] = useState(false)
-  useEffect(() => { if (!rich || !m.varies) return; setAlt(true); const id = setInterval(() => setAlt((a) => !a), 1300); return () => clearInterval(id) }, [m.varies])
-  const shown = rich && m.varies ? (alt ? 32 : 16) : lit
+  const shown = lit
   // the control reading glides (a spring on transforms, no layout work while scrolling)
   const level = useSpring(shown / DESKS, { stiffness: 140, damping: 26 })
   useEffect(() => { level.set(shown / DESKS) }, [shown, level])
@@ -128,34 +117,19 @@ export default function ControlScene() {
               </div>
               {/* only the model's content swaps (the shell and the lines stay): out and in together, no waiting */}
               <div className="relative grid flex-1">
+              {/* every model's content, invisible, in the same cell: the card is always as tall as the tallest, so it
+                  never changes height (and nothing below it moves) as the models change */}
+              {ORDER.map((_, i) => <div key={i} aria-hidden className="invisible col-start-1 row-start-1 flex flex-col"><Body i={i} /></div>)}
               <AnimatePresence initial={false}>
               <motion.div key={k} className="col-start-1 row-start-1 flex flex-col" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.3, ease }}>
-              <div className="relative mt-4 flex items-center gap-3 lg:mt-6">
-                <span className="grid h-10 w-10 place-items-center rounded-full bg-[#f1ecfb] text-[#6d3fc0]"><Icon i={k} /></span>
-                <span className="font-body text-[12px] font-semibold uppercase tracking-[.2em] text-purple">Model 0{k + 1} <span className="text-[#3b1f70]/35">/ 0{N}</span></span>
-              </div>
-              <h2 className="relative mt-4 !font-sans lg:mt-5 font-bold !tracking-normal !text-deep" style={{ fontSize: 'clamp(28px, 2.5vw, 44px)', lineHeight: 1.1 }}>{m.name}</h2>
-              <p className="relative mt-2 max-w-[30em] font-body text-[15px] lg:mt-3 lg:text-[16px] leading-[1.6] text-ink/75 lg:text-[17px]">{m.how}</p>
-              <div className="relative mt-auto grid grid-cols-2 gap-3 pt-4 lg:pt-6">
-                <div className="rounded-[16px] bg-pale px-4 py-3.5">
-                  <p className="font-body text-[11px] font-semibold uppercase tracking-[.16em] text-muted">Best for</p>
-                  <p className="mt-1 font-sans text-[15px] font-bold leading-snug text-deep lg:text-[16px]">{m.best}</p>
-                </div>
-                <div className="rounded-[16px] bg-pale px-4 py-3.5">
-                  <p className="font-body text-[11px] font-semibold uppercase tracking-[.16em] text-muted">Control</p>
-                  <p className="mt-1 font-sans text-[15px] font-bold leading-snug text-deep lg:text-[16px]">{m.label}</p>
-                  <span className="mt-2 flex gap-1" aria-hidden>
-                    {[1, 2, 3, 4, 5].map((n) => <span key={n} className={`h-1.5 flex-1 rounded-full ${m.varies ? (n >= 2 && n <= 4 ? 'bg-[#a98ddd]' : 'bg-[#3b1f70]/10') : n <= m.control ? 'bg-[#6d3fc0]' : 'bg-[#3b1f70]/10'}`} />)}
-                  </span>
-                </div>
-              </div>
+              <Body i={k} />
               </motion.div>
               </AnimatePresence>
               </div>
             </article>
         </div>
 
-        <div className="mx-auto h-full w-full max-w-[300px] [container-type:inline-size] lg:max-w-none"><Floor lit={shown} full={shown === DESKS} /></div>
+        <div className="mx-auto h-full w-full max-w-[420px] [container-type:inline-size] lg:max-w-none"><ModelArt i={k} /></div>
 
         <div className="hidden lg:block" />
         {/* the control reading, under the floor */}

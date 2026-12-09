@@ -12,7 +12,7 @@ import mapUs from '../assets/landing/map-us.svg'
 // offices as a numbered list, then the two gradient cards and the closing band.
 const OFFICES = [
   { tag: 'Head office', place: 'Bengaluru, India', who: 'Finism', phone: '+91 6364819812', tel: '+916364819812', map: mapIn },
-  { tag: 'US client contact', place: 'Chicago, Illinois', who: 'Lamar, Senior Vice President, Client Partnerships', phone: '+1 (847) 269-2871', tel: '+18472692871', map: mapUs },
+  { tag: 'US client contact', place: 'Chicago, Illinois', who: 'Lamar Lee, Senior Vice President, Client Partnerships', phone: '+1 (847) 269-2871', tel: '+18472692871', map: mapUs },
 ]
 
 export default function Contact() {
@@ -53,7 +53,7 @@ export default function Contact() {
                       {o.phone}
                       <span aria-live="polite" className={`absolute -top-6 right-0 whitespace-nowrap font-body text-[12px] font-medium text-purple transition-opacity duration-300 ${copied === o.phone ? 'opacity-100' : 'opacity-0'}`}>{copied === o.phone ? 'Number copied' : ''}</span>
                     </span>
-                    <span aria-hidden className="text-purple transition-transform duration-300 group-hover:translate-x-2">→</span>
+                    <span aria-hidden className="text-purple transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5">↗</span>
                   </span>
                 </a>
               </Reveal>
