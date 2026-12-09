@@ -62,7 +62,9 @@ const TOTAL = CARDS.length
 const spring = { type: 'spring', stiffness: 170, damping: 22, mass: 0.9 } as const
 
 function Card({ c }: { c: (typeof CARDS)[number] }) {
-  const [open, setOpen] = useState(0)
+  // the open question (-1: all closed: its minus closes it); the photograph keeps the last one opened
+  const [open, setOpen] = useState(0), [shown, setShown] = useState(0)
+  const toggle = (k: number) => { if (open === k) setOpen(-1); else { setOpen(k); setShown(k) } }
   const words = c.stage.split(' '), last = words.pop()
   return (
     <div className="rounded-[28px] bg-[#3b2a6e] p-3 shadow-[0_40px_80px_-40px_rgba(0,0,0,.6)] lg:rounded-[40px] lg:p-5">
@@ -78,7 +80,7 @@ function Card({ c }: { c: (typeof CARDS)[number] }) {
               const on = open === k, dt = detail(c.n, k)
               return (
                 <div key={b.label} className="border-b border-[#d9d5e2]">
-                  <button type="button" aria-expanded={on} onClick={() => setOpen(k)}
+                  <button type="button" aria-expanded={on} onClick={() => toggle(k)}
                     className={`group flex w-full items-center justify-between gap-4 py-[clamp(4px,.8svh,12px)] text-left font-sans transition-colors ${on ? 'font-medium text-[#3b1f70]' : 'text-black/70 hover:text-[#3b1f70]'}`} style={{ fontSize: 'clamp(14px, min(1vw, 2.2svh), 18px)' }}>
                     {b.label}
                     {/* closed: a soft lavender disc with a purple plus; open: a solid purple disc with a white minus (the plus's
@@ -111,10 +113,10 @@ function Card({ c }: { c: (typeof CARDS)[number] }) {
         {/* the open question's photograph (crossfading as the question changes), its outcome over it */}
         <div className="hidden p-3 pl-0 lg:block lg:p-5 lg:pl-0">
           <div className="relative h-full overflow-hidden rounded-[18px] bg-[#2a1d48]">
-            {PICS[c.n].map((src, k) => <img key={k} src={src} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover transition-opacity duration-500" style={{ opacity: open === k ? 1 : 0 }} />)}
-            {detail(c.n, open).outcome && (
+            {PICS[c.n].map((src, k) => <img key={k} src={src} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover transition-opacity duration-500" style={{ opacity: shown === k ? 1 : 0 }} />)}
+            {detail(c.n, shown).outcome && (
               <p className="absolute inset-x-4 bottom-4 rounded-[14px] border border-white/15 bg-black/35 px-5 py-4 font-body text-[15px] text-white backdrop-blur-md lg:text-[clamp(14px,1vw,18px)]">
-                <span className="font-semibold text-[#ffd166]">Outcome:</span> {detail(c.n, open).outcome}
+                <span className="font-semibold text-[#ffd166]">Outcome:</span> {detail(c.n, shown).outcome}
               </p>
             )}
           </div>
