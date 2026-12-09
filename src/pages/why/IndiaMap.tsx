@@ -1,37 +1,59 @@
+import { motion } from 'motion/react'
 import { rich } from '../../components/rich'
-import indiaMap from '../../assets/why/india-map.svg'
+import { BORDERS, HUB_XY, MAP_H, MAP_W, OUTLINE, STATES } from './india-states'
 
-// The Why India banner: the map (the design's SVG, 940 x 984, the whole country) with a little life over it, drawn in
-// its own coordinates: a ring breathes out from each of the four cities, and small lights travel the links between them.
-const CITIES = [[356.9, 349.5], [531.7, 461.5], [280.5, 553.8], [364.3, 711.4]] as const
-const LINKS = [
-  'M356.863 349.461C421.7 359.31 479.972 396.653 531.678 461.49',
-  'M280.539 553.822C365.074 486.522 448.788 455.745 531.681 461.49',
-  'M280.538 553.822C272.331 468.467 297.774 400.347 356.866 349.462',
-  'M280.539 553.822C317.472 588.292 345.376 640.818 364.253 711.401',
-  'M364.252 711.401C400.364 607.99 456.173 524.686 531.68 461.491',
-]
+// The Why India banner: India as India draws it (the official boundary: all of Jammu and Kashmir and Ladakh), every
+// state and union territory its own shape, in the Contact globe's lavender. On load the states light up in a ripple
+// spreading out from Bengaluru, then a slow wave of light keeps rolling across the country from there; the GCC hubs
+// sit on top in gold, pulsing, labelled like the globe's cities. Data: india-states.ts (scripts/india-map.mjs).
+export const MAP_RATIO = MAP_W / MAP_H
+
+// label side per hub (Pune and Mumbai sit close: one each way)
+const SIDE: Record<string, 'left' | 'right'> = { Bengaluru: 'left', Hyderabad: 'right', Chennai: 'right', Pune: 'right', Mumbai: 'left', 'Delhi NCR': 'right' }
+const [, BX, BY] = HUB_XY[0] // Bengaluru: where the ripple starts
+const dist = (c: [number, number]) => Math.hypot(c[0] - BX, c[1] - BY) / Math.hypot(MAP_W, MAP_H) // 0..~0.8
+const ease = [0.22, 1, 0.36, 1] as const
+
 export default function IndiaMap() {
   return (
-    <div className="relative" style={{ aspectRatio: '720 / 790' }}>
-      {/* the file is drawn whole (its soft glow is never cut) and laid over the box that sizes it, which is just the
-          country (720 x 790 from x 100, y 110): the glow spills softly past it */}
-      <div className="absolute" style={{ left: `${(-100 / 720) * 100}%`, top: `${(-110 / 790) * 100}%`, width: `${(940 / 720) * 100}%`, height: `${(984 / 790) * 100}%` }}>
-      <img src={indiaMap} alt="" width={940} height={984} decoding="async" className="block h-full w-full" />
-      {rich && (
-        <svg viewBox="0 0 940 984" className="absolute inset-0 h-full w-full" aria-hidden>
-          {CITIES.map(([x, y], i) => (
-            <circle key={i} className="map-ring" cx={x} cy={y} r={18} fill="none" stroke="#e3d8ff" strokeWidth={2} style={{ animationDelay: `${i * 0.7}s` }} />
-          ))}
-          {LINKS.map((d, i) => (
-            <circle key={d} r={4.5} fill="#fff" opacity={0} style={{ filter: 'drop-shadow(0 0 6px #cdb8ff)' }}>
-              <animateMotion dur="3.2s" begin={`${i * 1.1}s`} repeatCount="indefinite" path={d} />
-              <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.15;.85;1" dur="3.2s" begin={`${i * 1.1}s`} repeatCount="indefinite" />
-            </circle>
-          ))}
-        </svg>
-      )}
-      </div>
+    <div className="relative" style={{ aspectRatio: `${MAP_W} / ${MAP_H}` }}>
+      <svg viewBox={`0 0 ${MAP_W} ${MAP_H}`} className="absolute inset-0 h-full w-full overflow-visible" role="img"
+        aria-label="Map of India, by state, with Finism's GCC hubs: Bengaluru, Hyderabad, Chennai, Pune, Mumbai and Delhi NCR">
+        <defs>
+          <radialGradient id="in-glow" cx="50%" cy="50%" r="50%">
+            <stop offset="0" stopColor="#7c4fd6" stopOpacity=".45" />
+            <stop offset="1" stopColor="#7c4fd6" stopOpacity="0" />
+          </radialGradient>
+        </defs>
+        <ellipse cx={MAP_W / 2} cy={MAP_H / 2} rx={MAP_W * 0.52} ry={MAP_H * 0.5} fill="url(#in-glow)" />
+
+        {/* the states: each lights up as the ripple from Bengaluru reaches it, then the wave keeps rolling through */}
+        {STATES.map((s) => {
+          const t = dist(s.c)
+          return (
+            <motion.g key={s.name} {...(rich ? { initial: { opacity: 0 }, animate: { opacity: 1 }, transition: { duration: 0.9, delay: 0.2 + t * 2.2, ease } } : {})}>
+              <path d={s.d} fill="#cdb8ff" fillOpacity={0.24} />
+              {rich && <path d={s.d} fill="#e3d8ff" className="in-wave" style={{ animationDelay: `${2.4 + t * 4}s` }} />}
+            </motion.g>
+          )
+        })}
+        {/* state borders, then the country's edge a little brighter */}
+        <path d={BORDERS} fill="none" stroke="#e3d8ff" strokeOpacity={0.45} strokeWidth={0.8} strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+        <path d={OUTLINE} fill="none" stroke="#cdb8ff" strokeWidth={1.5} strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+
+        {/* the hubs: gold, pulsing, labelled like the globe's cities */}
+        {HUB_XY.map(([name, x, y], i) => {
+          const hq = i === 0, left = SIDE[name] === 'left'
+          return (
+            <motion.g key={name} {...(rich ? { initial: { opacity: 0 }, animate: { opacity: 1 }, transition: { duration: 0.6, delay: 1.2 + i * 0.12, ease } } : {})}>
+              {rich && <circle className="map-ring" cx={x} cy={y} r={hq ? 13 : 9} fill="none" stroke="#ffd166" strokeWidth={1.5} style={{ animationDelay: `${i * 0.5}s` }} />}
+              <circle cx={x} cy={y} r={hq ? 9 : 6} fill="#ffd166" />
+              <text x={x + (left ? -20 : 20)} y={y + 9} textAnchor={left ? 'end' : 'start'} fill="#f3eeff" fontFamily="Inter, sans-serif" fontWeight={500} fontSize={hq ? 30 : 26} letterSpacing={3}
+                style={{ paintOrder: 'stroke', stroke: 'rgba(36,22,64,.55)', strokeWidth: 4 }}>{name.toUpperCase()}</text>
+            </motion.g>
+          )
+        })}
+      </svg>
     </div>
   )
 }

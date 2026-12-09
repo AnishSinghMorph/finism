@@ -39,7 +39,7 @@ export default function Earth() {
     const path = geoPath(proj, ctx)
     let W = 0, H = 0, R = 0, cx = 0, cy = 0, gamma = 0
     const size = () => {
-      const dpr = Math.min(1.5, window.devicePixelRatio || 1) // redrawn every frame: 1.5x is sharp enough for a soft globe and lighter than 2x
+      const dpr = Math.min(1.25, window.devicePixelRatio || 1) // redrawn every frame (it spins): 1.25x is sharp enough for a soft globe, and holds 60fps
       W = cv.clientWidth; H = cv.clientHeight
       cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr)
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
@@ -55,7 +55,9 @@ export default function Earth() {
     const start = performance.now()
     const draw = (now: number) => {
       const s = rich ? (now - start) / 1000 : 9
-      const rot: [number, number, number] = [-C[0] + (rich ? 30 * Math.tanh(2.4 * Math.sin(s * 0.75)) / Math.tanh(2.4) : 0), -C[1], gamma]
+      // it turns like the Earth (eastward, about its own axis, a full turn every 30 s), from the view that frames both
+      // cities on load, keeping the same tilt
+      const rot: [number, number, number] = [-C[0] + (rich ? (12 * s) % 360 : 0), -C[1], gamma]
       proj.rotate(rot)
       ctx.clearRect(0, 0, W, H)
       // the sphere: deep purple, lit from the top

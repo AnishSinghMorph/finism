@@ -100,7 +100,7 @@ function HeroM({ G, tab, phase }: { G: typeof PHONE; tab: boolean; phase: Motion
               A launch is a milestone. A centre that keeps delivering business value is the outcome. Finism designs it around your operating objectives and stays accountable from first decision to scale.
             </motion.p>
             <motion.div {...enter(0.45)} className={`absolute flex ${tab ? 'flex-row justify-center' : 'flex-col'}`} style={{ left: m(G.btn[0]), right: m(G.btn[0]), top: m(G.btn[1]), gap: m(tab ? 14 : 10) }}>
-              <HeroBtn to="/plan-your-gcc/readiness-check" label="Plan a new GCC" cls="bg-white text-deep" arrow={IMG.arrowInk} />
+              <HeroBtn to="/plan-your-gcc" label="Plan a new GCC" cls="bg-white text-deep" arrow={IMG.arrowInk} />
               <HeroBtn to="/plan-your-gcc/strategy-session" label="Optimise an existing centre" cls="border border-solid border-white/45 bg-white/[.08] text-white" arrow={IMG.arrowWhite} />
             </motion.div>
           </motion.div>

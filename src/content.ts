@@ -1,7 +1,7 @@
 // All page copy comes from the wireframe. Items marked DRAFT were filled in by us from the capability matrix and need client sign-off.
 export const stages = [
   { n: '1', title: 'Strategy and Advisory', body: 'Feasibility, business case, readiness, location, operating model.', outcome: 'A case and model you can defend.', cta: 'Discuss Your GCC Strategy', to: '/plan-your-gcc/strategy-session' },
-  { n: '2', title: 'Setup and Launch', body: 'Entity, talent, workspace, technology, security, compliance from day one.', outcome: 'A centre ready to operate.', cta: 'Plan Your GCC Setup', to: '/plan-your-gcc/business-case' },
+  { n: '2', title: 'Setup and Launch', body: 'Entity, talent, workspace, technology, security, compliance from day one.', outcome: 'A centre ready to operate.', cta: 'Plan Your GCC Setup', to: '/plan-your-gcc' },
   { n: '3', title: 'Operations and Scale', body: 'Finance, HR, filings, governance, attrition, vendor consolidation.', outcome: 'Sustained value that is governed.', cta: 'Discuss GCC Scaling', to: '/plan-your-gcc/strategy-session' },
 ]
 
@@ -30,8 +30,8 @@ export const segments = [
 ]
 export const situations: [string, string, string][] = [
   ['Building a first centre', 'Mid and small-scale company', 'ALSO FITS - PE portfolio company, enterprise business unit'],
-  ['Repeating the model across a portfolio', 'PE operating partner', 'Multi-division enterprise'],
-  ['Scaling, consolidating or fixing centres', 'Enterprise', 'Fast-growing mid and small-scale company'],
+  ['Repeating the model across a portfolio', 'PE operating partner', 'ALSO FITS - Multi-division enterprise'],
+  ['Scaling, consolidating or fixing centres', 'Enterprise', 'ALSO FITS - Fast-growing mid and small-scale company'],
 ]
 
 export const lifecycle = ['Set up', 'Stabilise', 'Scale']

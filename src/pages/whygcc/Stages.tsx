@@ -34,7 +34,7 @@ export default function Stages() {
                 {/* as the design: the words sit at the card's foot, from the bottom-left. All type is sized by the card's own width
                     (cqw), so the three keep the design's proportions and their stage names line up at any screen size */}
                 <div className="mt-auto">
-                  <h3 className={`!font-sans font-normal uppercase !tracking-normal ${s.label}`} style={{ fontSize: 'max(13px, 3.9cqw)' }}>{s.name}</h3>
+                  <h3 className={`!font-sans font-bold uppercase !tracking-normal ${s.label}`} style={{ fontSize: 'max(13px, 3.9cqw)' }}>{s.name}</h3>
                   <ul className="mt-[3cqw] flex flex-wrap gap-[1.6cqw]">
                     {s.pills.map((p) => <li key={p} className={`whitespace-nowrap rounded-full border border-solid px-[2.7cqw] py-[1cqw] font-body text-[max(11px,3cqw)] text-white ${s.pill}`}>{p}</li>)}
                   </ul>

@@ -3,7 +3,7 @@ import { motion, useScroll, useTransform } from 'motion/react'
 import { DarkBlock } from '../components/DarkHero'
 import HeadHero, { ART_W, Glow } from '../components/HeadHero'
 import CtaBand from '../components/CtaBand'
-import IndiaMap from './why/IndiaMap'
+import IndiaMap, { MAP_RATIO } from './why/IndiaMap'
 import { rich } from '../components/rich'
 import { india } from '../content'
 
@@ -71,7 +71,7 @@ export default function WhyIndia() {
       {/* the purple opening shared with the other pages: the map of India */}
       <DarkBlock round={false} fade="0px">
         <HeadHero full title={<>Where the talent, the ecosystem<br className="hidden sm:block" /> and <Glow>the support</Glow> already are.</>} intro="Three reasons companies place their centres in India."
-          art={{ node: <IndiaMap />, className: ART_W, ratio: 720 / 790 }} />
+          art={{ node: <IndiaMap />, className: ART_W, ratio: MAP_RATIO }} />
       </DarkBlock>
       <section className="px-6 pt-10 lg:pt-14">
         <div className="mx-auto max-w-6xl">

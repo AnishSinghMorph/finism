@@ -220,7 +220,7 @@ export default function Desktop() {
       </A>
       <A x={0} y={587} w={1920} h={53} reveal delay={0.35}>
         <div className="flex h-full items-center justify-center" style={{ gap: u(16) }}>
-          <PillBtn to="/plan-your-gcc/readiness-check" label="Plan a new GCC" fill="bg-white" labelColor="#3b1f70" arrow={IMG.arrowInk} />
+          <PillBtn to="/plan-your-gcc" label="Plan a new GCC" fill="bg-white" labelColor="#3b1f70" arrow={IMG.arrowInk} />
           <PillBtn to="/plan-your-gcc/strategy-session" label="Optimise an existing centre" fill="border border-solid border-white/45 bg-white/[.08]" labelColor="#fff" arrow={IMG.arrowWhite} />
         </div>
       </A>
@@ -233,7 +233,8 @@ export default function Desktop() {
       {rich ? (
         // a headline in its own right, where the hero's stood
         // in the middle of the ball
-        <A x={560} y={BALL.cy - 92} w={800} className="text-center">
+        // never catches clicks: it sits over the hero's buttons (invisible) before the scroll brings it in
+        <A x={560} y={BALL.cy - 92} w={800} className="pointer-events-none text-center">
           <motion.h2 className="!font-sans font-bold !tracking-[-0.01em] !text-white" style={{ opacity: labelOp, y: chY, willChange: 'transform, opacity', fontSize: fs(80, 36), lineHeight: 1.18 }}>
             <span className="block">The challenges</span>
             <span className="block"><span className="hero-title-gradient">we solve.</span></span>
