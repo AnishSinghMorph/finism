@@ -31,7 +31,14 @@ const PICS = [[s1q1, s1q2, s1q3, s1q4, s1q5], [s2q1, s2q2, s2q3, s2q4, s2q5], [s
 const COPY: Record<string, { checks: string[]; outcome?: string }> = {
   '0-0': { checks: ['Hiring plan and process agreed', 'Pay ranges, compensation and benefits benchmarked', 'Employer brand and onboarding ready before first offer'], outcome: 'Ready to hire the right people from the first week' },
 }
-const detail = (n: number, k: number) => COPY[`${n}-${k}`] ?? { checks: buyerQs[k].at[n].split(', ').map((x) => x[0].toUpperCase() + x.slice(1)) }
+// the outcome of each question at each stage (stage, then question in buyerQs order: talent, business case, control and
+// quality, integration, success after launch), from the outcomes sheet
+const OUTCOMES = [
+  ['Ready to hire the right people from the first week', 'A business case you can defend', 'Clear ownership before the door opens', 'A centre designed to fit, not bolted on', 'A shared definition of success'],
+  ['Team that is productive and staying', 'Confidence the numbers are tracking', 'Quality you can see, not assume', 'Two teams working as one', 'Early proof the centre is working'],
+  ['Capacity grows as fast as the business needs', 'Scope grows when results support it', 'Control that scales with the centre', 'Part of how the business operates', 'Sustained business value'],
+]
+const detail = (n: number, k: number) => ({ ...(COPY[`${n}-${k}`] ?? { checks: buyerQs[k].at[n].split(', ').map((x) => x[0].toUpperCase() + x.slice(1)) }), outcome: OUTCOMES[n][k] })
 const CARDS = lifecycle.map((stage, n) => ({ stage, n }))
 const TOTAL = CARDS.length
 const spring = { type: 'spring', stiffness: 170, damping: 22, mass: 0.9 } as const
