@@ -39,7 +39,7 @@ export default function Nav() {
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
         className={`mx-auto flex ${light ? 'max-w-none px-0 lg:max-w-[79.17vw]' : 'max-w-6xl px-6'} items-center justify-between rounded-full border py-3 transition-[colors,max-width,padding] duration-300 ${
-          scrolled ? 'border-hairline bg-white/80 shadow-[0_8px_30px_-12px_rgba(59,31,112,.25)] backdrop-blur-xl' : 'border-transparent bg-transparent'
+          scrolled ? 'border-hairline bg-white/85 shadow-[0_8px_30px_-12px_rgba(59,31,112,.25)] backdrop-blur-md' : 'border-transparent bg-transparent'
         }`}
         aria-label="Primary"
       >

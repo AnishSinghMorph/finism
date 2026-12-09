@@ -22,7 +22,7 @@ const LINE = ['Building new or already running a centre,', 'we help it keep deli
 const WORDS = LINE.map((l) => l.split(' '))
 const CHAR_N = LINE.join('').replace(/ /g, '').length
 const U = (n: number) => `${n * view.u}px` // design units -> px, for values computed per frame
-const glass = 'backdrop-blur-[8.7px] bg-[rgba(109,63,192,.4)] border-[1.5px] border-solid border-white/[.38]'
+const glass = 'bg-[rgba(109,63,192,.46)] border-[1.5px] border-solid border-white/[.38]'
 const chipShadow = '0 184px 52px rgba(0,0,0,0), 0 118px 47px rgba(0,0,0,.01), 0 66px 40px rgba(0,0,0,.05), 0 29px 29px rgba(0,0,0,.09), 0 7px 16px rgba(0,0,0,.1)'
 
 // a gentle push away from the cursor: the tag gives a little as the pointer comes near, then eases back

@@ -93,24 +93,23 @@ export function JourneyScene({ P }: { P: MotionValue<number> }) {
   useMotionValueEvent(P, 'change', (p) => { const t = T(p), i = t < 0.33 ? 0 : t < 0.65 ? 1 : 2; setSt((x) => (x === i ? x : i)) })
   const TO = ['/plan-your-gcc/readiness-check', '/plan-your-gcc/business-case', '/plan-your-gcc/strategy-session']
   const cardOp = (v: MotionValue<number>) => useTransform(v, (t) => 0.42 + 0.58 * t) // eslint-disable-line react-hooks/rules-of-hooks
-  const cardSat = (v: MotionValue<number>) => useTransform(v, (t) => `saturate(${0.45 + 0.55 * t})`) // eslint-disable-line react-hooks/rules-of-hooks
-
+  
   return (
     <>
       {/* the three stages as boxes down the left; the active one is full colour, the others step back */}
-      <Open x={200} y={3471} w={491} h={204} i={0} style={{ y: s0.y, opacity: cardOp(s0.v), filter: cardSat(s0.v) }} className="group overflow-hidden">
+      <Open x={200} y={3471} w={491} h={204} i={0} style={{ y: s0.y, opacity: cardOp(s0.v) }} className="group overflow-hidden">
         <motion.div className="absolute inset-0" style={{ borderRadius: u(21), background: 'rgba(109,63,192,.2)', boxShadow: s0.ring }} />
         <Link to={TO[0]} className="absolute inset-0 z-[3]" aria-label={journeyCopy[0].link} />
         <StageArt src={IMG.stageExploring} w={148} h={193} />
         <StageBody i={0} ink="text-black" />
       </Open>
-      <Open x={200} y={3687} w={491} h={204} i={1} style={{ y: s1.y, opacity: cardOp(s1.v), filter: cardSat(s1.v) }} className="group overflow-hidden">
+      <Open x={200} y={3687} w={491} h={204} i={1} style={{ y: s1.y, opacity: cardOp(s1.v) }} className="group overflow-hidden">
         <motion.div className="absolute inset-0" style={{ borderRadius: u(21), background: 'rgba(255,209,102,.2)', boxShadow: s1.ring }} />
         <Link to={TO[1]} className="absolute inset-0 z-[3]" aria-label={journeyCopy[1].link} />
         <StageArt src={IMG.stageSettingUp} w={140} h={229} />
         <StageBody i={1} ink="text-deep" />
       </Open>
-      <Open x={200} y={3903} w={491} h={204} i={2} style={{ y: s2.y, opacity: cardOp(s2.v), filter: cardSat(s2.v) }} className="group overflow-hidden">
+      <Open x={200} y={3903} w={491} h={204} i={2} style={{ y: s2.y, opacity: cardOp(s2.v) }} className="group overflow-hidden">
         <motion.div className="absolute inset-0" style={{ borderRadius: u(21), background: '#726887', boxShadow: s2.ring }} />
         <Link to={TO[2]} className="absolute inset-0 z-[3]" aria-label={journeyCopy[2].link} />
         <StageArt src={IMG.stageRunning} w={146} h={188} />
@@ -140,7 +139,7 @@ export function JourneyScene({ P }: { P: MotionValue<number> }) {
 
         {/* where the story is: a glass label and three progress bars, top left of the frame */}
         <div className="absolute z-[7] flex items-center" style={{ left: u(28), top: u(26), gap: u(14) }}>
-          <div className="relative overflow-hidden rounded-full border border-solid border-white/35 bg-white/10 backdrop-blur-md" style={{ height: u(40), width: u(250) }}>
+          <div className="relative overflow-hidden rounded-full border border-solid border-white/35 bg-black/30" style={{ height: u(40), width: u(250) }}>
             {STAGE.map((t, i) => (
               <motion.span key={t} className="absolute inset-0 flex items-center whitespace-nowrap font-body font-medium text-white" style={{ paddingLeft: u(18), gap: u(10), fontSize: fs(15, 11), opacity: prog(i), y: useTransform(stageOn[i], (v) => U((1 - v) * 10)) }}>
                 <span className="tabular-nums text-[#ffd166]">0{i + 1}</span>{t}
@@ -197,7 +196,7 @@ function Open({ x, y, w, h, i, className = '', style, children }: { x: number; y
 }
 function Follow({ i, d = 0, children }: { i: number; d?: number; children: ReactNode }) {
   return (
-    <motion.div className="absolute inset-0" initial={rich ? { opacity: 0, y: 18, filter: 'blur(6px)' } : false} whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }} viewport={VIEW}
+    <motion.div className="absolute inset-0" initial={rich ? { opacity: 0, y: 18 } : false} whileInView={{ opacity: 1, y: 0 }} viewport={VIEW}
       transition={{ duration: 0.8, delay: 0.55 + i * 0.12 + d, ease: EASE }}>{children}</motion.div>
   )
 }
@@ -232,7 +231,7 @@ export function IndiaScene({ P }: { P: MotionValue<number> }) {
       <Open x={200} y={4495} w={495} h={502} i={0} className="overflow-hidden bg-[#d9d9d9]">
         <motion.img alt="A person typing on a laptop" src={IMG.indiaPhoto} loading="lazy" decoding="async" onLoad={loaded} className="shimmer absolute max-w-none object-cover"
           style={{ left: u(-225), top: 0, width: u(756), height: u(503), y: phY, transformOrigin: '52% 74%' }}
-          initial={rich ? { scale: 1.22, filter: 'blur(8px)', x: 24 } : false} whileInView={{ scale: 1.04, filter: 'blur(0px)', x: 0 }} viewport={VIEW} transition={{ duration: 1.8, delay: 0.3, ease: EASE }} />
+          initial={rich ? { scale: 1.22, opacity: 0.4, x: 24 } : false} whileInView={{ scale: 1.04, opacity: 1, x: 0 }} viewport={VIEW} transition={{ duration: 1.8, delay: 0.3, ease: EASE }} />
       </Open>
 
       {/* Talent availability: gradient opens, a light passes, the words follow */}

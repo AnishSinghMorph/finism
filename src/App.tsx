@@ -26,6 +26,19 @@ const BusinessCase = lazy(() => import('./pages/BusinessCase'))
 const StrategySession = lazy(() => import('./pages/StrategySession'))
 const Contact = lazy(() => import('./pages/Contact'))
 
+// once the first page has loaded and the browser is idle, fetch the other pages' code in the background, so moving
+// between pages is instant (no blank screen while a page downloads). Heavy parts stay with their own pages (the 3D
+// field and the globe load only when those pages open).
+const PAGES = [() => import('./pages/Services'), () => import('./pages/OperatingModels'), () => import('./pages/WhoWeHelp'), () => import('./pages/WhyGcc'), () => import('./pages/WhyIndia'), () => import('./pages/WhyFinism'), () => import('./pages/Insights'), () => import('./pages/Faq'), () => import('./pages/Research'), () => import('./pages/Guide'), () => import('./pages/PlanYourGcc'), () => import('./pages/ReadinessCheck'), () => import('./pages/BusinessCase'), () => import('./pages/StrategySession'), () => import('./pages/Contact')]
+function usePrefetchPages() {
+  useEffect(() => {
+    const go = () => PAGES.forEach((load) => load().catch(() => {}))
+    const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number }
+    const t = w.requestIdleCallback ? w.requestIdleCallback(go, { timeout: 4000 }) : window.setTimeout(go, 2500)
+    return () => { if (!w.requestIdleCallback) window.clearTimeout(t) }
+  }, [])
+}
+
 // Built pages by path; everything else in `pages` still renders a stub.
 const built: Record<string, React.ComponentType> = {
   '/solutions/services': Services,
@@ -49,6 +62,7 @@ const built: Record<string, React.ComponentType> = {
 const LANDING_ONLY = false
 
 export default function App() {
+  usePrefetchPages()
   useSmoothScroll()
   const location = useLocation()
 

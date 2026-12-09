@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { geoDistance, geoGraticule10, geoInterpolate, geoOrthographic, geoPath, type GeoPermissibleObjects } from 'd3-geo'
-import { feature, mesh } from 'topojson-client'
+import { merge, mesh } from 'topojson-client'
 import type { Topology, GeometryCollection } from 'topojson-specification'
 import world from 'world-atlas/countries-110m.json'
 import { rich } from '../../components/rich'
@@ -10,7 +10,9 @@ import { rich } from '../../components/rich'
 // Frames are drawn only while it is on screen; reduced motion gets one still frame.
 const CHI: [number, number] = [-87.63, 41.88], BLR: [number, number] = [77.59, 12.97]
 const topo = world as unknown as Topology<{ countries: GeometryCollection }>
-const LAND = feature(topo, topo.objects.countries)
+// the land as one merged shape (not ~177 countries: filling those cost ~19ms a frame, so the globe ran at ~37fps);
+// the countries still show through the border lines drawn over it
+const LAND = merge(topo, topo.objects.countries.geometries as Parameters<typeof merge>[1])
 const BORDERS = mesh(topo, topo.objects.countries, (a, b) => a !== b)
 const GRID = geoGraticule10()
 const ARC = geoInterpolate(CHI, BLR)
@@ -33,11 +35,11 @@ export default function Earth() {
   const ref = useRef<HTMLCanvasElement>(null)
   useEffect(() => {
     const cv = ref.current!, ctx = cv.getContext('2d')!
-    const proj = geoOrthographic().clipAngle(90)
+    const proj = geoOrthographic().clipAngle(90).precision(0) // no adaptive resampling: the outlines are dense enough, and it roughly halves the per-frame maths
     const path = geoPath(proj, ctx)
     let W = 0, H = 0, R = 0, cx = 0, cy = 0, gamma = 0
     const size = () => {
-      const dpr = Math.min(2, window.devicePixelRatio || 1)
+      const dpr = Math.min(1.5, window.devicePixelRatio || 1) // redrawn every frame: 1.5x is sharp enough for a soft globe and lighter than 2x
       W = cv.clientWidth; H = cv.clientHeight
       cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr)
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)

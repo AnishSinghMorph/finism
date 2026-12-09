@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import { useEffect, useRef, useState } from 'react'
 import { motion, useAnimationFrame, useMotionValue, useMotionValueEvent, useScroll, useTransform, type MotionValue } from 'motion/react'
 import { CoreCircle, Deck, GLOW, SPHERE } from './Live'
-import { CH_IMG, OfficePlan } from './Scenes'
+import { CH_IMG } from './Scenes'
 import JourneyArc, { ARC_PHONE, WHO } from './JourneyArc'
 import { PlanBadge, SITEMAP } from './brand'
 import { WordmarkSheen } from './Scenes'
@@ -14,7 +14,7 @@ import { FIG_SHADOW } from './u'
 import { deck, questions, journeyCopy, india } from './copy'
 
 // Phones and tablets: the same story as the desktop design, stacked. Anchors for the 3D orb keep the same ids.
-const glass = 'backdrop-blur-[8.7px] bg-[rgba(109,63,192,.4)] border-[1.2px] border-solid border-white/[.38]'
+const glass = 'bg-[rgba(109,63,192,.46)] border-[1.2px] border-solid border-white/[.38]'
 const rise = { initial: { opacity: 0, y: 24 }, whileInView: { opacity: 1, y: 0 }, viewport: { once: true, margin: '0px 0px -8% 0px' }, transition: { duration: 0.7 } }
 
 const bandPos = ['50% 78%', '50% 60%', '50% 50%', '50% 50%', '50% 62%']
@@ -172,7 +172,6 @@ function JourneyM() {
   const w = (a: number, b: number) => (v: number) => { const x = Math.min(1, Math.max(0, (v - a) / (b - a))); return x * x * (3 - 2 * x) }
   const a2 = useTransform(t, (v) => (rich ? w(0.3, 0.5)(v) : 1)), a3 = useTransform(t, (v) => (rich ? w(0.64, 0.82)(v) : 1))
   const cap = useTransform(t, (v) => (rich ? w(0.84, 0.95)(v) : 1))
-  const planDraw = useTransform(t, (v) => (rich ? Math.min(1, v / 0.22) : 1)), planLabels = useTransform(planDraw, (d) => Math.max(0, (d - 0.7) / 0.3))
   const e1 = useTransform(a2, (b) => 1 - b), e2 = useTransform([a2, a3] as MotionValue<number>[], ([b, c]: number[]) => b * (1 - c))
   const on = [e1, e2, a3], STAGE = ['Exploring', 'Setting up', 'Already running']
   const bars = [useTransform(t, (v) => w(0, 0.3)(v)), useTransform(t, (v) => w(0.34, 0.62)(v)), useTransform(t, (v) => w(0.66, 0.9)(v))]
@@ -203,13 +202,10 @@ function JourneyM() {
           <img alt="" src={phoneImg(CH_IMG[0])} loading="lazy" decoding="async" onLoad={loaded} className="shimmer-dark absolute inset-0 h-full w-full max-w-none object-cover" />
           <motion.img alt="" src={phoneImg(CH_IMG[1])} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full max-w-none object-cover" style={{ opacity: a2 }} />
           <motion.img alt="An office team area" src={phoneImg(CH_IMG[2])} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full max-w-none object-cover" style={{ opacity: a3 }} />
-          <div aria-hidden className="absolute inset-0" style={{ background: 'linear-gradient(rgba(59,31,112,.42), rgba(36,22,64,.48))' }}>
-            <div className="absolute inset-0" style={{ backgroundImage: 'linear-gradient(rgba(205,184,255,.16) 1px, transparent 1px), linear-gradient(90deg, rgba(205,184,255,.16) 1px, transparent 1px)', backgroundSize: '22px 22px' }} />
-            <OfficePlan draw={planDraw} desks={a2} lit={a3} labels={planLabels} />
-          </div>
+          <div aria-hidden className="absolute inset-0" style={{ background: 'linear-gradient(rgba(59,31,112,.42), rgba(36,22,64,.48))' }} />
           <div className="absolute inset-0" style={{ background: 'linear-gradient(20deg, rgba(0,0,0,.9) 12%, transparent 62%)' }} />
           <div className="absolute left-3 top-3 flex items-center gap-2">
-            <div className="relative h-8 w-[152px] overflow-hidden rounded-full border border-solid border-white/35 bg-white/10 backdrop-blur-md">
+            <div className="relative h-8 w-[152px] overflow-hidden rounded-full border border-solid border-white/35 bg-black/30">
               {STAGE.map((s2, i) => <motion.span key={s2} className="absolute inset-0 flex items-center gap-2 whitespace-nowrap pl-3 font-body text-[13px] font-medium text-white" style={{ opacity: on[i] }}><span className="tabular-nums text-[#ffd166]">0{i + 1}</span>{s2}</motion.span>)}
             </div>
             <div className="flex gap-1">{bars.map((b, i) => <div key={i} className="h-[3px] w-7 overflow-hidden rounded-full bg-white/25"><motion.div className="h-full bg-[#ffd166]" style={{ width: useTransform(b, (v) => `${v * 100}%`) }} /></div>)}</div>
@@ -242,7 +238,7 @@ function IndiaOpen({ i, className = '', style, border, children }: { i: number; 
           <motion.rect x={0} y={0} width="100%" height="100%" rx={20} stroke="#7a57c8" strokeWidth={2} initial={rich ? { pathLength: 0 } : false} whileInView={{ pathLength: 1 }} viewport={v} transition={{ duration: 1.1, delay: 0.35, ease: 'easeInOut' }} />
         </svg>
       )}
-      <motion.div className="h-full" initial={rich ? { opacity: 0, y: 16, filter: 'blur(6px)' } : false} whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }} viewport={v} transition={{ duration: 0.8, delay: 0.45, ease: [0.22, 1, 0.36, 1] }}>{children}</motion.div>
+      <motion.div className="h-full" initial={rich ? { opacity: 0, y: 16 } : false} whileInView={{ opacity: 1, y: 0 }} viewport={v} transition={{ duration: 0.8, delay: 0.45, ease: [0.22, 1, 0.36, 1] }}>{children}</motion.div>
     </motion.div>
   )
 }
@@ -359,7 +355,7 @@ export default function Mobile() {
         <div className="mt-8 grid gap-4 sm:grid-cols-2">
           <IndiaOpen i={0} className="aspect-[495/400] overflow-hidden bg-[#d9d9d9]">
             <motion.img alt="A person typing on a laptop" src={IMG.indiaPhoto} loading="lazy" decoding="async" onLoad={loaded} className="shimmer h-full w-full object-cover" style={{ objectPosition: '70% 50%', transformOrigin: '60% 70%' }}
-              initial={rich ? { scale: 1.2, filter: 'blur(8px)' } : false} whileInView={{ scale: 1.04, filter: 'blur(0px)' }} viewport={{ once: true, margin: '0px 0px -12% 0px' }} transition={{ duration: 1.6, delay: 0.25, ease: [0.22, 1, 0.36, 1] }} />
+              initial={rich ? { scale: 1.2, opacity: 0.4 } : false} whileInView={{ scale: 1.04, opacity: 1 }} viewport={{ once: true, margin: '0px 0px -12% 0px' }} transition={{ duration: 1.6, delay: 0.25, ease: [0.22, 1, 0.36, 1] }} />
           </IndiaOpen>
           <IndiaOpen i={1} className="p-6" style={{ backgroundImage: 'linear-gradient(134.3deg, rgb(59,31,112) 7.22%, rgb(109,63,192) 70.66%, rgb(169,141,221) 98.12%)' }}>
             <img alt="" src={IMG.dotWhite} className="h-10 w-10" />

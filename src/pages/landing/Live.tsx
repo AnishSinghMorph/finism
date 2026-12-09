@@ -64,7 +64,7 @@ export function Surface({ P }: { P: MotionValue<number> }) {
   const lineY = useJ(P, () => 2951 * view.u, 2951 * view.u)
   return (
     <>
-      <motion.div aria-hidden className="pointer-events-none absolute left-0 top-0" style={{ width: px(2283), height: px(2283), x, y, scaleX: sx, scaleY: sy, transformOrigin: '50% 0' }}>
+      <motion.div aria-hidden className="pointer-events-none absolute left-0 top-0" style={{ width: px(2283), height: px(2283), x, y, scaleX: sx, scaleY: sy, transformOrigin: '50% 0', willChange: 'transform' }}>
         {/* the glow: the design's ellipse (r 1141.5, #5B3899) under a 105px Gaussian blur, drawn as the same falloff in a
             gradient. As an SVG filter it was re-blurred on every scroll frame while the bowl moved. */}
         <motion.div className="absolute rounded-full" style={{ left: px(-210.8), top: px(-210.8), width: px(2704.6), height: px(2704.6), opacity: hero, background: GLOW }} />
@@ -99,7 +99,7 @@ export function OrbBead({ P }: { P: MotionValue<number> }) {
 export function CoreCircle({ P }: { P: MotionValue<number> }) {
   const op = useJ(P, (p) => win(p, LAND - 50, LAND) * (1 - win(p, CORE_OUT[0], CORE_OUT[1])), 1)
   const scale = useJ(P, (p) => (1 + 0.06 * Math.sin(Math.PI * win(p, LAND, LAND + 90))) * (1 - 0.74 * win(p, 2290, 2395)), 1)
-  const bright = useJ(P, (p) => `brightness(${1 + 0.3 * Math.sin(Math.PI * win(p, LAND, LAND + 90))})`, 'none')
+  const bright = useJ(P, (p) => { const b = Math.sin(Math.PI * win(p, LAND, LAND + 90)); return b > 0.001 ? `brightness(${1 + 0.3 * b})` : 'none' }, 'none')
   const shock = useJ(P, (p) => win(p, LAND + 2, LAND + 130), 1)
   return (
     <>
@@ -316,7 +316,7 @@ function DeckCard({ item, i, d, c, P }: { item: DeckItem; i: number; d: MotionVa
   const opacity = useTransform([j, c], ([v, k]: number[]) => (v > 1 ? Math.max(0, 2 - v) : 1) * (1 - k))
   return (
     <motion.div className="absolute z-[45]" style={{ left: px(CORE.x - DECK_CARD.w / 2), top: px(CORE.y - DECK_CARD.h / 2), width: px(DECK_CARD.w), height: px(DECK_CARD.h), zIndex: 45 + i, y, rotate, scale, opacity, willChange: 'transform' }}>
-      <motion.div className="absolute inset-0 border border-solid border-[rgba(255,255,255,0.1)] bg-[rgba(255,255,255,0.05)] backdrop-blur-[2.4px]" style={{ borderRadius: px(20), visibility: darkVis }}>
+      <motion.div className="absolute inset-0 border border-solid border-[rgba(255,255,255,0.1)] bg-[rgba(255,255,255,0.06)]" style={{ borderRadius: px(20), visibility: darkVis }}>
         <DeckFace item={item} white={false} fill={fill} />
       </motion.div>
       <motion.div className="absolute inset-0 bg-white" style={{ borderRadius: px(20), boxShadow: WHITE_SHADOW, opacity: arrive }}>
