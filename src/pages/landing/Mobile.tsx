@@ -81,7 +81,9 @@ function HeroM({ G, tab, phase }: { G: typeof PHONE; tab: boolean; phase: Motion
   const enter = (d: number) => (rich ? { initial: { opacity: 0, y: 20 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.9, delay: d, ease: [0.22, 1, 0.36, 1] as const } } : {})
   return (
     <section ref={ref} id="hero-m" className="relative bg-black" style={{ height: rich ? '420svh' : 'auto' }}>
-      <div className={`${rich ? 'sticky top-0 z-[45] h-svh' : 'relative min-h-svh pb-16'} overflow-hidden`} style={{ ['--m' as string]: `calc(min(100vw, ${G.cap}px) / ${G.base})` }}>
+      {/* clipped sideways only: on phones the pinned frame is the small viewport (browser bars shown), and when the screen is
+          taller than that, a vertical clip cut the sphere's glow with a hard line; below the frame is the section's own black */}
+      <div className={`${rich ? 'sticky top-0 z-[45] h-svh' : 'relative min-h-svh pb-16'} overflow-x-clip`} style={{ ['--m' as string]: `calc(min(100vw, ${G.cap}px) / ${G.base})` }}>
         <div className="relative mx-auto h-full" style={{ width: `min(100vw, ${G.cap}px)` }}>
           {/* the sphere: its glow and dark body (its lower rim lit) */}
           <motion.div aria-hidden className="pointer-events-none absolute" style={bx}>

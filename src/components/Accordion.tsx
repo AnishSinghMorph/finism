@@ -14,10 +14,10 @@ export default function Accordion({ items }: { items: { q: string; a: string }[]
               <button
                 aria-expanded={on} aria-controls={`faq-${n}`}
                 onClick={() => setOpen(on ? null : n)}
-                className="flex w-full items-center justify-between gap-6 py-6 text-left font-sans text-xl text-deep transition-colors hover:text-purple md:text-2xl"
+                className="group flex w-full items-center justify-between gap-6 py-6 text-left font-sans text-xl text-deep transition-colors hover:text-purple md:text-2xl"
               >
                 {it.q}
-                <motion.span aria-hidden animate={{ rotate: on ? 45 : 0 }} transition={{ duration: 0.25, ease }} className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-hairline text-xl leading-none text-purple">+</motion.span>
+                <motion.span aria-hidden animate={{ rotate: on ? 45 : 0 }} transition={{ duration: 0.25, ease }} className={`grid h-9 w-9 shrink-0 place-items-center rounded-full text-xl leading-none transition-colors duration-300 ${on ? 'bg-[#6d3fc0] text-white shadow-[0_6px_14px_-6px_rgba(109,63,192,.8)]' : 'bg-[#f1ecfb] text-[#6d3fc0] group-hover:bg-[#e3d8f8]'}`}>+</motion.span>
               </button>
             </h3>
             <AnimatePresence initial={false}>
