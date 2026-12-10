@@ -72,6 +72,9 @@ const ld = (o) => `<script type="application/ld+json">${JSON.stringify(o).replac
 const done = []
 for (const r of routes) {
   const page = await browser.newPage()
+  // never count the build's own visits in Google Analytics
+  await page.setRequestInterception(true)
+  page.on('request', (q) => (/googletagmanager\.com|google-analytics\.com|analytics\.google\.com/.test(q.url()) ? q.abort() : q.continue()))
   await page.setViewport({ width: 1440, height: 900 })
   console.log(`pre-rendering ${r}`)
   // wait for the page to load and its content to be drawn, not for the network to go quiet (a page with live

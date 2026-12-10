@@ -13,6 +13,9 @@ export async function sendForm(subject: string, fields: Record<string, string>, 
   })
   const d = await r.json().catch(() => ({}))
   if (!r.ok || d.success === false) throw new Error(d.message || 'Send failed')
+  // Google Analytics: a successful enquiry counts as a lead (the same event the previous site sent), named by its form
+  const w = window as Window & { gtag?: (...a: unknown[]) => void }
+  w.gtag?.('event', 'generate_lead', { form_name: subject })
 }
 
 // opens the site-wide contact form (components/ContactDialog), from any "contact" link
