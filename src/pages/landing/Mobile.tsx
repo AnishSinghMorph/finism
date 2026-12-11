@@ -86,7 +86,7 @@ function QuestionsScene() {
   useMotionValueEvent(a, 'change', (v) => { const r = Math.round(v); setActive((p) => (p === r ? p : r)) })
   return (
     <section ref={ref} className="relative" style={{ height: rich ? '360vh' : 'auto', background: 'linear-gradient(180deg, #241640 0%, #2e1b55 55%, #3b1f70 100%)' }}>
-      <div className={rich ? 'sticky top-0 flex flex-col justify-center overflow-hidden' : 'py-16'} style={{ height: rich ? '100dvh' : 'auto', paddingTop: rich ? 72 : undefined }}>
+      <div className={rich ? 'sticky top-0 flex flex-col justify-start overflow-hidden' : 'py-16'} style={{ height: rich ? '100dvh' : 'auto', paddingTop: rich ? 'max(84px, 11dvh)' : undefined }}>
         <h2 className="mx-auto max-w-md px-6 text-center !font-sans font-medium !tracking-normal" style={{ fontSize: 'clamp(26px, 7.4vw, 36px)', lineHeight: 1.18 }}><span className="!text-white">Why companies build a GCC, </span><span className="!text-[#cdb8ff]">and what they must get right</span></h2>
         <p className="mx-auto mt-3 max-w-sm px-6 text-center font-body text-[15px] text-white/70">Five questions every leadership team asks. We connect each to what happens at setup, stabilisation and scale.</p>
         <div className="mx-auto w-full max-w-[880px]">
