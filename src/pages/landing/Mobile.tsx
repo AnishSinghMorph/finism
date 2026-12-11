@@ -1,7 +1,6 @@
 import { Link } from 'react-router-dom'
 import { useEffect, useRef, useState } from 'react'
-import { motion, useAnimationFrame, useMotionValue, useMotionValueEvent, useScroll, useTransform, type MotionValue } from 'motion/react'
-import { CoreCircle, Deck, GLOW, SPHERE } from './Live'
+import { motion, useMotionValueEvent, useScroll, useTransform } from 'motion/react'
 import { StagePhotos } from './Scenes'
 import { WHO } from './JourneyArc'
 import scaleMid from '../../assets/landing/scale-mid.webp'
@@ -9,209 +8,72 @@ import scalePe from '../../assets/landing/scale-pe.webp'
 import scaleEnt from '../../assets/landing/scale-enterprise.webp'
 import { PlanBadge, SITEMAP } from './brand'
 import { WordmarkSheen } from './Scenes'
-import { CORE, view } from './journey'
 import { rich } from '../../components/rich'
+import ScrollDot from '../../components/ScrollDot'
+import { INTRO_DELAY } from '../../components/Splash'
 import { loaded } from '../../components/shimmer'
 import { A as IMG } from './assets'
 import { FIG_SHADOW } from './u'
 import { deck, questions, journeyCopy, india } from './copy'
 
 // Phones and tablets: the same story as the desktop design, stacked. Anchors for the 3D orb keep the same ids.
-const glass = 'bg-[rgba(109,63,192,.46)] border-[1.2px] border-solid border-white/[.38]'
 const rise = { initial: { opacity: 0, y: 24 }, whileInView: { opacity: 1, y: 0 }, viewport: { once: true, margin: '0px 0px -8% 0px' }, transition: { duration: 0.7 } }
 
 const bandPos = ['50% 78%', '50% 60%', '50% 50%', '50% 50%', '50% 62%']
 const bands = [IMG.bandTalent, IMG.bandBusiness, IMG.bandControl, IMG.bandIntegration, IMG.bandSuccess]
 
-const m = (n: number) => `calc(var(--m) * ${n})`
-// hero canvas: phones a 390-unit portrait canvas (max 640px wide); tablets (>=768px) a wider 768-unit canvas (max 1032px)
-// with the buttons side by side and the tags spread along a bigger sphere's rim. The travelling sphere reads the same numbers.
-const PHONE = { base: 390, cap: 640, H: 960, cy: 488, r: 232, h1: [18, 116, 37], p: [24, 272, 15.5], btn: [24, 424], cap2: 796, btnF: 15.5, tagF: 13,
-  tags: [[100, 612, -6], [286, 628, -2], [140, 694, 5], [300, 752, 7]] }
-const TABLET = { base: 768, cap: 1032, H: 1205, cy: 700, r: 340, h1: [90, 140, 56], p: [140, 372, 19], btn: [0, 526], cap2: 1030, btnF: 17, tagF: 15,
-  tags: [[205, 858, -6], [565, 846, -3], [300, 948, 5], [585, 975, 7]] }
-const heroGeo = () => (window.innerWidth >= 768 ? TABLET : PHONE)
-function HeroBtn({ to, label, cls, arrow }: { to: string; label: string; cls: string; arrow: string }) {
-  return (
-    <Link to={to} className={`flex items-center justify-center rounded-full font-body font-semibold ${cls}`} style={{ height: 'max(48px, calc(var(--m) * 50))', fontSize: m(heroGeo().btnF), gap: m(9), paddingLeft: m(30), paddingRight: m(30) }}>
-      {label}<img alt="" src={arrow} style={{ width: m(16), height: m(16) }} />
-    </Link>
-  )
-}
-// THE OPENING (phones and tablets): the desktop's three states, played by scroll while the section is pinned.
-//   1. the headline, its paragraph and buttons over the sphere's glowing lower arc
-//   2. the sphere shrinks to a whole dark ball mid-screen: "The challenges we solve." inside it, the four problems around
-//      it, each with a cursor pointing at it
-//   3. the ball sinks; the closing line sits above it
-// Then the deck section's travelling sphere takes the ball from where it rests (see DeckScene).
 const smt = (t: number, a: number, b: number) => { const x = Math.min(1, Math.max(0, (t - a) / (b - a))); return x * x * (3 - 2 * x) }
-// the ball's size and centres on the pinned screen (px): mid-screen for state 2, lower for state 3
-export function ballGeo(vh = window.innerHeight) {
-  const W = Math.min(window.innerWidth, 640)
-  const r = Math.min(W * 0.34, vh * 0.2)
-  return { r, mid: vh * 0.5, low: vh * 0.56 + r }
-}
-type SpherePhase = 'hero' | 'travel' | 'deck'
-function HeroM({ G, tab, phase }: { G: typeof PHONE; tab: boolean; phase: MotionValue<SpherePhase> }) {
-  const tagRows = [
-    ['Fragmented delivery', 'Unclear accountability'],
-    ['Not delivering what was planned', 'Difficulty scaling'],
-  ] as const
-  const ref = useRef<HTMLElement>(null)
-  const { scrollYProgress: t } = useScroll({ target: ref, offset: ['start start', 'end end'] })
-  // the three states play over the first 85% of the pinned scroll; the rest is a short pause on the finished closing line
-  const S = (v: number) => Math.min(1, v / 0.85)
-  const T = (f: (v: number) => number, still: number) => useTransform(t, (v) => (rich ? f(S(v)) : still)) // eslint-disable-line react-hooks/rules-of-hooks
-  const heroOp = T((v) => 1 - smt(v, 0.04, 0.16), 1), heroY = T((v) => -40 * smt(v, 0.04, 0.16), 0)
-  const chIn = T((v) => smt(v, 0.28, 0.36) * (1 - smt(v, 0.58, 0.64)), 0)
-  const tagOn = [0, 1, 2, 3].map((k) => T((v) => smt(v, 0.32 + 0.05 * k, 0.39 + 0.05 * k) * (1 - smt(v, 0.58, 0.64)), 0))
-  const lineIn = T((v) => smt(v, 0.66, 0.74), 1)
-  // the ball: the hero arc (its canvas geometry) -> mid-screen -> low; hidden once the deck's travelling sphere takes it
-  const ball = useTransform(t, (v) => {
-    const mm = Math.min(window.innerWidth, G.cap) / G.base, g = ballGeo(ref.current?.firstElementChild?.clientHeight)
-    if (!rich) return { r: G.r * mm, y: G.cy * mm }
-    const w = S(v), a = smt(w, 0.08, 0.3), b = smt(w, 0.62, 0.78)
-    const r = G.r * mm + (g.r - G.r * mm) * a, y = G.cy * mm + (g.mid - G.cy * mm) * a
-    return { r, y: y + (g.low - g.mid) * b }
-  })
-  const bx = { left: useTransform(ball, (q) => `calc(50% - ${q.r}px)`), top: useTransform(ball, (q) => q.y - q.r), width: useTransform(ball, (q) => 2 * q.r), height: useTransform(ball, (q) => 2 * q.r), opacity: useTransform(phase, (p) => (!rich || p === 'hero' ? 1 : 0)) }
-  const rowTop = [useTransform(ball, (q) => q.y - q.r - 9), useTransform(ball, (q) => q.y + q.r + 9)]
-  const rowWidth = useTransform(ball, (q) => `min(calc(100% - 28px), ${2 * q.r + 100}px)`)
-  const challengeFont = useTransform(ball, (q) => Math.min(48, q.r * 0.23))
-  const enter = (d: number) => (rich ? { initial: { opacity: 0, y: 20 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.9, delay: d, ease: [0.22, 1, 0.36, 1] as const } } : {})
+const heroGeo = () => (window.innerWidth >= 768 ? 'tablet' : 'phone')
+// the fourth card's wave (Figma "Group 205")
+import diff04 from '../../assets/landing/diff-04.webp'
+// THE OPENING (phones and tablets), as the desktop (Figma "Homel_transition"): deep violet fading to near black with a
+// faint grid, the headline and paragraph, then the challenges as a ruled list. Then the four cards, stacked.
+const DIFF_M = [
+  { ...deck[0], bg: 'linear-gradient(113deg, #3b1f70 9%, #6d3fc0 58%, #a98ddd 100%)', ink: '#ffffff', num: 'rgba(255,255,255,.28)' },
+  { ...deck[2], bg: '#ebe8f6', border: '1.5px solid rgba(169,141,221,.7)', ink: '#726887', num: 'rgba(114,104,135,.3)' },
+  { ...deck[1], bg: '#fdf5e1', border: '1.5px solid rgba(255,209,102,.45)', ink: '#726887', num: 'rgba(114,104,135,.28)' },
+  { ...deck[3], bg: `#141032 url(${diff04}) center / cover no-repeat`, ink: '#ffffff', num: 'rgba(255,255,255,.25)' },
+] as { t: string; d: string; bg: string; border?: string; ink: string; num: string }[]
+function OpeningM({ tab }: { tab: boolean }) {
+  const enter = (d: number) => (rich ? { initial: { opacity: 0, y: 18 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.9, delay: INTRO_DELAY + d, ease: [0.22, 1, 0.36, 1] as const } } : {})
   return (
-    <section ref={ref} id="hero-m" className="relative bg-black" style={{ height: rich ? '360svh' : 'auto' }}>
-      {/* clipped sideways only: on phones the pinned frame is the small viewport (browser bars shown), and when the screen is
-          taller than that, a vertical clip cut the sphere's glow with a hard line; below the frame is the section's own black */}
-      <div className={`${rich ? 'sticky top-0 z-[45] h-svh' : 'relative min-h-svh pb-16'} overflow-x-clip`} style={{ ['--m' as string]: `calc(min(100vw, ${G.cap}px) / ${G.base})` }}>
-        <div className="relative mx-auto h-full" style={{ width: `min(100vw, ${G.cap}px)` }}>
-          {/* the sphere: its glow and dark body (its lower rim lit) */}
-          <motion.div aria-hidden className="pointer-events-none absolute" style={bx}>
-            <div className="absolute rounded-full" style={{ inset: '-9.23%', background: GLOW, opacity: 0.85 }} />
-            <div className="absolute inset-0 rounded-full" style={{ background: SPHERE }} />
-          </motion.div>
-
-          {/* 1. the hero */}
-          <motion.div className="absolute inset-0 z-[47]" style={{ opacity: heroOp, y: heroY, pointerEvents: useTransform(heroOp, (o) => (o > 0.3 ? 'auto' : 'none')) }}>
-            <motion.h1 {...enter(0.1)} className="absolute text-center !font-sans font-bold !tracking-[-0.01em] !text-white" style={{ left: m(G.h1[0]), right: m(G.h1[0]), top: m(G.h1[1]), fontSize: m(G.h1[2]), lineHeight: 1.15 }}>
-              Build your <span className="hero-title-gradient">Global Capability Centre</span> right the first time.
-            </motion.h1>
-            <motion.p {...enter(0.3)} className="absolute text-center font-body text-white/90" style={{ left: m(G.p[0]), right: m(G.p[0]), top: m(G.p[1]), fontSize: m(G.p[2]), lineHeight: 1.5 }}>
-              A launch is a milestone. A centre that keeps delivering business value is the outcome. Finism designs it around your operating objectives and stays accountable from first decision to scale.
-            </motion.p>
-            <motion.div {...enter(0.45)} className={`absolute flex ${tab ? 'flex-row justify-center' : 'flex-col'}`} style={{ left: m(G.btn[0]), right: m(G.btn[0]), top: m(G.btn[1]), gap: m(tab ? 14 : 10) }}>
-              <HeroBtn to="/plan-your-gcc" label="Plan a new GCC" cls="bg-white text-deep" arrow={IMG.arrowInk} />
-              <HeroBtn to="/plan-your-gcc/strategy-session" label="Optimise an existing centre" cls="border border-solid border-white/45 bg-white/[.08] text-white" arrow={IMG.arrowWhite} />
-            </motion.div>
-          </motion.div>
-
-          {rich && (<>
-            {/* 2. the challenges, inside the ball, and the four problems around it */}
-            <motion.h2 className="pointer-events-none absolute inset-x-0 z-[47] text-center !font-sans font-bold !tracking-[-0.01em] !text-white" style={{ top: useTransform(ball, (q) => q.y), y: '-50%', opacity: chIn, fontSize: challengeFont, lineHeight: 1.15 }}>
-              The challenges<br /><span className="hero-title-gradient">we solve.</span>
-            </motion.h2>
-            {tagRows.map((labels, row) => (
-              <motion.div key={labels[0]} className="pointer-events-none absolute left-1/2 z-[47] flex items-center justify-center gap-2.5"
-                style={{ top: rowTop[row], width: rowWidth, x: '-50%', y: row === 0 ? '-100%' : 0 }}>
-                {labels.map((label, col) => (
-                  <motion.span key={label} className={`${glass} relative rounded-full px-2 py-2 text-center font-body font-medium text-white`}
-                    style={{ opacity: tagOn[row * 2 + col], fontSize: 'clamp(12px, 3.35vw, 15px)', lineHeight: 1.2, textWrap: 'balance' }}>
-                    {label}
-                    <svg aria-hidden="true" viewBox="0 0 16 16" className="absolute h-4 w-4"
-                      style={{ left: col === 0 ? '70%' : '30%', top: row === 0 ? '100%' : '0%', transform: `translate(-50%, ${row === 0 ? '-2px' : 'calc(-100% + 2px)'}) rotate(${(row === 0 ? 1 : -1) * (col === 0 ? 62 : 118)}deg)` }}>
-                      <path d="M1 2 L15 8 L1 14 L4 8 Z" fill="white" />
-                    </svg>
-                  </motion.span>
-                ))}
-              </motion.div>
+    <>
+      <section className="relative overflow-hidden px-5 pb-12 pt-32 text-center" style={{ background: 'linear-gradient(180deg, #4a2c82 0%, #34205f 26%, #170d2b 62%, #07040d 76%, #150c28 90%, #2a1a4f 100%)' }}>
+        <div aria-hidden className="absolute inset-0" style={{ backgroundImage: 'linear-gradient(rgba(205,184,255,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(205,184,255,.07) 1px, transparent 1px)', backgroundSize: '36px 36px', WebkitMaskImage: 'radial-gradient(80% 50% at 50% 30%, #000 20%, transparent 75%)', maskImage: 'radial-gradient(80% 50% at 50% 30%, #000 20%, transparent 75%)' }} />
+        <motion.h1 {...enter(0.1)} className="relative !font-sans font-bold !tracking-[-0.01em] !text-white" style={{ fontSize: tab ? 'clamp(40px, 6.4vw, 60px)' : 'clamp(32px, 9.4vw, 44px)', lineHeight: 1.2 }}>
+          Build your <span className="hero-title-gradient">Global Capability Centre</span> right the first time.
+        </motion.h1>
+        <motion.p {...enter(0.3)} className="relative mx-auto mt-5 max-w-[600px] font-body text-white/90" style={{ fontSize: tab ? 19 : 15.5, lineHeight: 1.5 }}>
+          A launch is a milestone. A centre that keeps delivering business value is the outcome. Finism designs it around your operating objectives and stays accountable from first decision to scale.
+        </motion.p>
+        <motion.div {...enter(0.45)} className="relative mx-auto mt-14 max-w-[620px] border-y border-solid border-white/15 py-6 text-left">
+          <p className="font-sans text-[22px] font-semibold text-white"><span className="hero-title-gradient">The challenges</span> we solve.</p>
+          <ul className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {['Fragmented delivery', 'Not delivering what was planned', 'Unclear accountability', 'Difficulty scaling'].map((t) => (
+              <li key={t} className="flex items-center gap-3 font-body text-[15px] text-white/90"><span className="h-2 w-2 shrink-0 rounded-full bg-[#a98ddd]" />{t}</li>
             ))}
-          </>)}
-
-          {/* 3. the closing line above the ball and its action just inside the upper arc */}
-          <motion.p className="absolute inset-x-0 z-[47] px-5 text-center font-sans font-bold text-white" style={rich ? { top: useTransform(ball, (q) => q.y - q.r - 18), y: '-100%', opacity: lineIn, fontSize: 'clamp(26px, 7.6vw, 44px)', lineHeight: 1.18 } : { position: 'relative', marginTop: m(G.btn[1] + 150), fontSize: 26, lineHeight: 1.2 }}>
-            Building new or already running a centre, we <span className="hero-title-gradient">help it keep delivering</span>.
-          </motion.p>
-
-        </div>
-      </div>
-    </section>
-  )
-}
-
-// The desktop deck + circle, re-centred and scaled for a phone. The section pins (sticky) while its scroll progress is
-// mapped onto the desktop timeline, so the cards rise, the gold bars fill and the stack collapses exactly as on desktop.
-function DeckScene({ phase }: { phase: MotionValue<SpherePhase> }) {
-  const ref = useRef<HTMLElement>(null)
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] })
-  const P = useTransform(scrollYProgress, (t) => (rich ? 1450 + t * 990 : 2240)) // desktop P: before card 1 fills -> stack collapsed
-  const [k, setK] = useState(0.5)
-  useEffect(() => {
-    const set = () => { const v = Math.min(window.innerWidth, 760) * 0.9 / 687; setK(v); view.u = v }
-    set(); window.addEventListener('resize', set); return () => window.removeEventListener('resize', set)
-  }, [])
-  const pinned = useTransform(phase, (p) => (p === 'deck' ? 1 : 0))
-  const ringOp = useTransform(P, (p) => Math.min(1, Math.max(0, (p - 1385) / 40)) * (1 - Math.min(1, Math.max(0, (p - 2290) / 110))))
-
-  // the hero sphere travels down into this section's circle: from its place in the hero
-  // it sinks and shrinks onto the circle; the moment the section pins, the circle itself takes over
-  // measured live (not cached): a stale measurement after a resize or toolbar change left the sphere parked in the wrong place
-  const tr = useMotionValue({ r: 0, y: 0, e: 0 })
-  useEffect(() => {
-    if (!rich) return
-    const sec = ref.current, stage = document.querySelector<HTMLElement>('#hero-m > div')
-    const core = sec?.querySelector<HTMLElement>('#orb-core')
-    if (!sec || !stage || !core) return
-    const update = () => {
-      // Mobile browser chrome can change innerHeight while the sticky hero keeps its small viewport height.
-      const distance = sec.getBoundingClientRect().top, height = stage.clientHeight
-      if (distance >= height) { phase.set('hero'); return }
-      if (distance <= 0) { phase.set('deck'); return }
-      const g = ballGeo(height), c = core.getBoundingClientRect()
-      const e = smt(1 - distance / height, 0, 1)
-      const startY = g.low - (height - distance), endY = c.top + c.height / 2
-      tr.set({ r: g.r * Math.pow(c.width / (2 * g.r), e), y: startY + (endY - startY) * e, e })
-      phase.set('travel')
-    }
-    const id = requestAnimationFrame(update)
-    window.addEventListener('scroll', update, { passive: true })
-    window.addEventListener('resize', update)
-    return () => { cancelAnimationFrame(id); window.removeEventListener('scroll', update); window.removeEventListener('resize', update) }
-  }, [k, tr, phase])
-  const box = { left: useTransform(tr, (t) => `calc(50% - ${t.r}px)`), top: useTransform(tr, (t) => t.y - t.r), width: useTransform(tr, (t) => 2 * t.r), height: useTransform(tr, (t) => 2 * t.r), opacity: useTransform(phase, (p) => (p === 'travel' ? 1 : 0)) }
-  // the glowing rim turns into the solid circle as it arrives, so the hand-over to the section's circle is exact
-  const solidOp = useTransform(tr, (t) => Math.min(1, Math.max(0, (t.e - 0.62) / 0.36)))
-  const rimOp = useTransform(tr, (t) => 1 - Math.min(1, Math.max(0, (t.e - 0.7) / 0.3)))
-  return (
-    <section ref={ref} data-deck className="relative bg-ink" style={{ height: rich ? '420vh' : 'auto' }}>
-      {/* the opening above is black: this section starts black and fades into its own purple, so there is no hard edge
-          where the two meet (the ball passes over the join) */}
-      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[45vh]" style={{ background: 'linear-gradient(180deg, #000 0%, rgba(0,0,0,.6) 40%, rgba(36,22,64,0) 100%)' }} />
-        <div aria-hidden className="pointer-events-none fixed inset-0 z-[44] overflow-hidden">
-        <motion.div className="absolute" style={box}>
-          <motion.div className="absolute inset-0" style={{ opacity: rimOp }}>
-            <div className="absolute rounded-full" style={{ inset: '-9.23%', background: GLOW, opacity: 0.85 }} />
-            <div className="absolute inset-0 rounded-full" style={{ background: SPHERE }} />
-          </motion.div>
-          <motion.img alt="" src={IMG.circleCore} className="absolute max-w-none" style={{ opacity: solidOp, left: `${-1 / 3.74}%`, top: `${-5 / 3.74}%`, width: `${398 / 3.74}%`, height: `${388 / 3.74}%` }} />
+          </ul>
         </motion.div>
+      </section>
+      <section className="px-5 pb-6 pt-14 text-center">
+        <motion.h2 {...rise} className="!font-sans text-[30px] font-medium leading-tight !tracking-normal !text-deep">What makes Finism different?</motion.h2>
+        <motion.p {...rise} className="mx-auto mt-3 max-w-[520px] font-body text-[15px] text-muted">Building new or already running a centre, we help it keep delivering.</motion.p>
+        <div className="mx-auto mt-8 grid max-w-[880px] gap-3 text-left sm:grid-cols-2">
+          {DIFF_M.map((c, i) => (
+            <motion.div key={c.t} {...rise} className="relative min-h-[220px] overflow-hidden rounded-[18px] p-6" style={{ background: c.bg, border: c.border ?? 'none' }}>
+              <span aria-hidden className="absolute right-5 top-4 font-sans text-[48px] font-bold leading-none" style={{ color: c.num }}>0{i + 1}</span>
+              <div className="absolute bottom-6 left-6 right-6">
+                <h3 className="!font-sans text-[26px] font-medium leading-tight !tracking-normal" style={{ color: c.ink }}>{c.t}</h3>
+                <p className="mt-2 font-body text-[15px] leading-snug" style={{ color: c.ink, opacity: 0.9 }}>{c.d}</p>
+              </div>
+            </motion.div>
+          ))}
         </div>
-      <div className="sticky top-0 z-[45] flex flex-col items-center overflow-hidden" style={{ height: '100dvh' }}>
-        <div aria-hidden className="pointer-events-none absolute inset-0" style={{ backgroundImage: 'linear-gradient(rgb(255 255 255 / .07) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255 / .07) 1px, transparent 1px)', backgroundSize: '34px 34px', WebkitMaskImage: 'radial-gradient(ellipse 85% 60% at 50% 58%, #000 30%, transparent 75%)', maskImage: 'radial-gradient(ellipse 85% 60% at 50% 58%, #000 30%, transparent 75%)' }} />
-        <h2 className="relative z-[47] text-center !font-sans font-medium !tracking-normal !text-white" style={{ marginTop: 'max(84px, 10dvh)', fontSize: 'clamp(30px, 8.6vw, 44px)', lineHeight: 1.18 }}>What makes<br />Finism different?</h2>
-        <div className="relative w-full flex-1" style={{ ['--u' as string]: `${k}px` }}>
-          <div className="absolute" style={{ left: `calc(50% - ${CORE.x}px * ${k})`, top: `calc(38% - ${CORE.y}px * ${k})` }}>
-            <motion.img alt="" src={IMG.ringDashed} className="pointer-events-none absolute max-w-none" style={{ left: `calc(var(--u) * ${CORE.x - 277})`, top: `calc(var(--u) * ${CORE.y - 277})`, width: 'calc(var(--u) * 554)', height: 'calc(var(--u) * 554)', opacity: ringOp }} />
-            <motion.div style={{ opacity: pinned }}><CoreCircle P={P} /></motion.div>
-            <Deck P={P} items={deck} />
-          </div>
-        </div>
-      </div>
-    </section>
+      </section>
+    </>
   )
 }
 
-// Why companies build a GCC: the section pins and scroll walks the row through all five cards (the active one grows),
-// as on desktop.
 function QuestionsScene() {
   const ref = useRef<HTMLElement>(null)
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] })
@@ -297,9 +159,6 @@ function JourneyM() {
   )
 }
 
-// the deck's circle hands over to the travelling orb at this point of the deck section's progress
-const HAND = 0.955
-const orbFrom = { x: 0, y: 0, r: 0, set: false }
 // a Why India card that opens upward from its bottom edge when it enters (clip-path), content following; outlined
 // cards draw their border clockwise
 function IndiaOpen({ i, className = '', style, border, children }: { i: number; className?: string; style?: React.CSSProperties; border?: boolean; children: React.ReactNode }) {
@@ -350,58 +209,14 @@ function ScaleM() {
   )
 }
 
-function OrbRider() {
-  // read every frame (not on scroll events): the circle's own scale updates in the same frame, so reading on scroll
-  // would use last frame's size
-  const st = useMotionValue({ x: 0, y: 0, r: 0, o: 0 })
-  // ...but only while something moves: it keeps going a few frames after the scroll settles (the circle's scale
-  // catches up), then rests, so a still page costs nothing (it read layout every frame before)
-  const idle = useRef({ sy: -1, w: 0, h: 0, quiet: 0 })
-  useAnimationFrame(() => {
-    const q = idle.current, sy = window.scrollY
-    if (sy !== q.sy || window.innerWidth !== q.w || window.innerHeight !== q.h) { q.sy = sy; q.w = window.innerWidth; q.h = window.innerHeight; q.quiet = 0 }
-    else if (++q.quiet > 8) return
-    st.set(calc(sy))
-  })
-  const calc = (sy: number) => {
-    if (!rich) return { x: 0, y: 0, r: 0, o: 0 }
-    const deck = document.querySelector('[data-deck]') as HTMLElement | null, core = document.getElementById('orb-core'), end = document.getElementById('dot-end')
-    if (!deck || !core) return { x: 0, y: 0, r: 0, o: 0 }
-    const vw = window.innerWidth, vh = window.innerHeight
-    const t0 = deck.offsetTop + HAND * (deck.offsetHeight - vh) // same instant the deck's circle hides
-    // one object: in the same frame the orb appears, the deck's circle is hidden (and shown again if you scroll back)
-    if (sy >= t0) {
-      if (!orbFrom.set) { const c0 = core.getBoundingClientRect(); orbFrom.x = c0.left + c0.width / 2; orbFrom.y = c0.top + c0.height / 2; orbFrom.r = c0.width / 2; orbFrom.set = true }
-      if (core.style.visibility !== 'hidden') core.style.visibility = 'hidden'
-    } else { orbFrom.set = false; if (core.style.visibility) core.style.visibility = '' }
-    if (sy < t0) return { x: 0, y: 0, r: 0, o: 0 }
-    const cx = orbFrom.x, cy = orbFrom.y
-    const lane = { x: vw - 12, y: vh * (0.25 + 0.5 * Math.min(1, Math.max(0, (sy - t0) / Math.max(1, document.documentElement.scrollHeight - vh - t0)))) }
-    const k = Math.min(1, Math.max(0, (sy - t0) / (vh * 0.7))), e = k * k * (3 - 2 * k)
-    let x = cx + (lane.x - cx) * e, y = cy + (lane.y - cy) * e + Math.sin(Math.PI * e) * vh * 0.08, r = orbFrom.r + (7.5 - orbFrom.r) * e
-    if (end) {
-      const left = document.documentElement.scrollHeight - vh - sy, d0 = Math.min(1, Math.max(0, 1 - left / (vh * 0.7))), d = d0 * d0 * (3 - 2 * d0)
-      const er = end.getBoundingClientRect()
-      x += (er.left + er.width / 2 - x) * d; y += (er.top + er.height / 2 - y) * d; r += (er.width / 2 - r) * d
-    }
-    return { x, y, r, o: Math.min(1, (sy - t0) / (vh * 0.05)) }
-  }
-  const style = { left: useTransform(st, (v) => v.x - v.r), top: useTransform(st, (v) => v.y - v.r), width: useTransform(st, (v) => 2 * v.r), height: useTransform(st, (v) => 2 * v.r), opacity: useTransform(st, (v) => v.o) }
-  return <motion.div aria-hidden className="pointer-events-none fixed z-[46] rounded-full" style={{ ...style, background: 'radial-gradient(circle at 35% 30%, #d9c8ff 0%, #8b62d8 28%, #5a33b0 62%, #2c1760 100%)', boxShadow: '0 0 14px rgba(169,141,221,.55)' }} />
-}
-
 export default function Mobile() {
-  const phase = useMotionValue<SpherePhase>(rich ? 'hero' : 'deck')
   const [G, setG] = useState(heroGeo)
   useEffect(() => { const f = () => setG(heroGeo()); window.addEventListener('resize', f); return () => window.removeEventListener('resize', f) }, [])
-  const tab = G === TABLET
+  const tab = G === 'tablet'
   return (
     <div className="landing overflow-x-clip bg-pale">
-      <HeroM G={G} tab={tab} phase={phase} />
-
-      {/* what makes Finism different: the desktop deck scene itself, pinned while it plays (see DeckScene) */}
-      <DeckScene phase={phase} />
-      <OrbRider />
+      <OpeningM tab={tab} />
+      <ScrollDot />
 
       <QuestionsScene />
 

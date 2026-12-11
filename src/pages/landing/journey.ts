@@ -6,12 +6,13 @@ export const view = { u: 1, vhd: 1080, holds: true, left: 0 } // pixels per desi
 // HOLDS: stretches of scroll during which the page stays put while the story keeps moving, so each scene plays out with its
 // section fully on screen. A hold of `len` design units adds exactly `len` to the page and to the timeline, so P (real scroll
 // position) is the timeline everywhere; `at` is where in the design (page y at the viewport centre) the section is centred.
-export const HOLDS = [{ at: 1600, len: 620 }, { at: 2830, len: 560 }, { at: 3700, len: 1300 }, { at: 4760, len: 700 }, { at: 5500, len: 0 }] as const
+export const HOLDS = [{ at: 1600, len: 0 }, // (the card deck no longer holds the page: the four cards are a plain grid)
+  { at: 2830, len: 560 }, { at: 3700, len: 1300 }, { at: 4760, len: 700 }, { at: 5500, len: 0 }] as const
 export const PAGE_H = 6890 // the Figma's 6090 plus the scale scene inserted after Why India (now a short band)
 export const HOLD_TOTAL = HOLDS.reduce((a, h) => a + h.len, 0)
 // the hero's own scroll at the very top (design units): the page stays put while the hero plays its intro (Desktop.tsx).
 // The journey timeline (P) starts after it, so nothing below needs to know it exists.
-export const HERO_L = 900
+export const HERO_L = 0 // the Eclipse opening plays on load, not on a held scroll
 export const heroLen = () => (view.holds ? HERO_L : 0)
 // P at which hold k begins (the scene is centred and the page stops moving)
 export const holdStart = (k: number) => HOLDS[k].at + HOLDS.slice(0, k).reduce((a, h) => a + h.len, 0)
@@ -25,11 +26,11 @@ export const toP = (scrollY: number) => scrollY / view.u + view.vhd / 2
 // pauses: over each stretch of scroll nothing moves (the story's clock, P, stands still at `at`), so a step can be read
 // before the next arrives; everything after runs exactly as before, only later. effY maps the real scroll to the scroll
 // the story sees, rawY back. All sit inside holds (the page is still while they run).
-const JOURNEY_AT = 3700 + 620 + 560 // holdStart(2), written out: the journey hold, 1300 long
+const JOURNEY_AT = 3700 + 560 // holdStart(2), written out: the journey hold, 1300 long
 export const LINE_AT = 1205 // P at which the closing line (design y ~1150-1260) is centred on screen
 export const FREEZES = [
-  { at: LINE_AT, len: 1000 }, // the closing line types itself out, then is held to be read (Desktop.tsx); its progress is freezeT(sy, 0)
-  { at: 1600, len: 160 }, { at: 1840, len: 160 }, { at: 2080, len: 160 }, { at: 2240, len: 160 }, // each card of the deck, full
+  { at: LINE_AT, len: 0 }, // (no pause on the closing line any more: it is a plain section under the Eclipse opening)
+  { at: 1600, len: 0 }, { at: 1840, len: 0 }, { at: 2080, len: 0 }, { at: 2240, len: 0 }, // (the deck's pauses: gone with the deck)
   { at: JOURNEY_AT + 0.2 * 1300, len: 260 }, { at: JOURNEY_AT + 0.53 * 1300, len: 260 }, { at: JOURNEY_AT + 0.86 * 1300, len: 260 }, // each journey stage
 ] as const
 export const FREEZE_TOTAL = FREEZES.reduce((a, f) => a + f.len, 0)
@@ -50,6 +51,7 @@ export function freezeT(sy: number, k: number) {
   if (!view.holds) return 1
   let acc = 0
   for (let i = 0; i < k; i++) acc += FREEZES[i].len * view.u
+  if (!FREEZES[k].len) return 1
   return Math.min(1, Math.max(0, (sy - fStart(FREEZES[k].at) - acc) / (FREEZES[k].len * view.u)))
 }
 export function rawY(e: number) {
@@ -73,10 +75,12 @@ export const CARD_P = [1700, 1830, 1960, 2090] as const // activation of 01, 04,
 export const CARD_ORDER = [0, 3, 1, 2] as const // the design's cards: 01 top-left, 02 bottom-left, 03 bottom-right, 04 top-right
 const COLLAPSE = [2290, 2400] as const // cards pulled in, orbit contracts, circle shrinks back to the orb
 const STRETCH = [2400, 2700] as const // orbit becomes a horizontal trajectory
-export const SCAN = [3480, 3980] as const // the orb scans the five question cards (during the hold at the question section)
+// GONE: the card deck's 620-unit hold; every timeline point after it moves up by this much
+const GONE = 620
+export const SCAN = [3480 - GONE, 3980 - GONE] as const // the orb scans the five question cards (during the hold at the question section)
 const TRAV = [2400, 3450] as const // the orb travels from the core to the first question card, the trajectory line with it
 const SEAM = 2951 // y of the seam between the text and image bands of the question cards (the trajectory)
-export const SCANNER_FADE = 4060
+export const SCANNER_FADE = 4060 - GONE
 export const CORE_OUT = [2395, 2425] as const // the circle hands over to the orb here
 
 // ---- the hero surface (the giant sphere's bowl) ----
@@ -102,8 +106,8 @@ export function surface(P: number, h = 1) {
   const sx = lerp(1, 4.6, s), sy = lerp(1, 0.07, s)
   return {
     cx: H.cx, cy, R, sx, sy, stretchY,
-    hero: 1 - win(P, LINE_AT + 80, LAND - 20), // the dark ball's look stays until it shrinks into the circle
-    ring: win(P, top() + 200, LINE_AT - 80) * (1 - win(P, STRETCH[0] + 80, STRETCH[1])), // the dashed ring joins as it sinks
+    hero: 0, // the giant sphere is gone (the Eclipse opening has its own orb)
+    ring: win(P, LAND - 160, LAND - 20) * (1 - win(P, STRETCH[0] + 80, STRETCH[1])), // the dashed ring arrives with the finism circle
     line: win(P, STRETCH[0] + 120, STRETCH[1]) * (1 - win(P, SCANNER_FADE, SCANNER_FADE + 220)),
     rot: P * 0.004, // the orbit turns extremely slowly
   }
@@ -129,8 +133,8 @@ export function qLayout(P: number) {
 
 // ---- the journey (Exploring -> Setting Up) ----
 export const MARK = { x: 701, e: 3625, s: 3954 }
-export const jState = (P: number) => win(P, 5000, 5300) // 0 Exploring .. 1 Setting Up
-export const jPhoto = (P: number) => ({ a: win(P, 4900, 4980) * (1 - win(P, 5200, 5260)), b: win(P, 5240, 5320) * (1 - win(P, 5460, 5560)) })
+export const jState = (P: number) => win(P, 5000 - GONE, 5300 - GONE) // 0 Exploring .. 1 Setting Up
+export const jPhoto = (P: number) => ({ a: win(P, 4280, 4360) * (1 - win(P, 4580, 4640)), b: win(P, 4620, 4700) * (1 - win(P, 4840, 4940)) })
 
 // ---- India: one orb becomes three nodes, then they reunite ----
 export const NODE = [{ x: 766.5, y: 4547.5 }, { x: 1279.5, y: 4545.5 }, { x: 1279.5, y: 4806.5 }]

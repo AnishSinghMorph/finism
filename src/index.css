@@ -107,6 +107,9 @@ html.lenis, html.lenis body { height: auto; }
 .holo-sweep { position: absolute; top: 0; bottom: 0; left: -30%; width: 22%; background: linear-gradient(100deg, rgba(255,255,255,0), rgba(255,255,255,.55), rgba(255,255,255,0)); animation: holo-sweep 5s ease-in-out infinite; will-change: transform; }
 @keyframes holo-sweep { 0% { transform: translateX(0) } 40%, 100% { transform: translateX(650%) } }
 /* the Why India map: a ring breathes out from each city */
+/* the homepage's floating particles (components/ScrollDot): each wanders a little, forever */
+.particle-float { animation: particle-float 7s ease-in-out infinite; }
+@keyframes particle-float { 0%, 100% { transform: translate(0, 0) } 33% { transform: translate(10px, -14px) } 66% { transform: translate(-8px, 8px) } }
 .map-ring { transform-box: fill-box; transform-origin: center; animation: map-ring 2.8s ease-out infinite; }
 @keyframes map-ring { from { transform: scale(1); opacity: .75 } to { transform: scale(2.6); opacity: 0 } }
 /* the Why GCC growth journey (pages/whygcc/GrowthJourney.tsx) */
