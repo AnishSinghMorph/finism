@@ -39,12 +39,12 @@ const PEOPLE: Person[] = [
   {
     // Lamar Lee - Website Bio
     role: 'Senior Vice President, Client Partnerships', name: 'Lamar Lee', img: lamarImg, alt: 'Lamar Lee, Senior Vice President, Client Partnerships', linkedin: 'https://www.linkedin.com/in/lamarlee2000',
-    bio: 'Lamar Lee leads U.S. client partnerships for Finism Solutions, working with organizations evaluating, establishing, and scaling global capability centers in India. He helps leadership teams clarify their business objectives, evaluate operating-model options, and align the talent, governance, service-delivery, and organizational capabilities required for successful execution.',
+    bio: 'Lamar Lee leads U.S. client partnerships with Finism Solutions. He works with leadership teams evaluating, building, or scaling Global Capability Centres in India. He helps clients decide what work the centre should take on, how it will work with their existing teams, and how they’ll govern it as it grows.',
     rowTitle: 'About Lamar',
     row: [
-      ['Executive liaison', 'Lamar also serves as an ongoing executive liaison between Finism’s clients and its advisory and delivery teams. He maintains continuity throughout the relationship—from initial evaluation and solution development through implementation and ongoing operations—helping ensure that priorities, expectations, responsibilities, and key decisions remain aligned as client needs evolve.'],
-      ['Leadership experience', 'He brings extensive leadership experience across global operations, customer experience, shared services, and enterprise transformation within financial services, technology, education, and professional services. His career includes leading geographically distributed teams, establishing and scaling shared-services operations, redesigning client-service and onboarding models, and integrating people, process, and technology to improve organizational performance.'],
-      ['Client-side perspective', 'His client-side operating experience gives him a practical understanding of the decisions, dependencies, and organizational changes involved in building and sustaining a successful global delivery model. Lamar is based in the Chicago area.'],
+      ['Client partnership', 'Lamar works with client leaders and Finism’s advisory and delivery teams from initial evaluation through implementation and ongoing operations. He helps keep priorities, responsibilities, and key decisions aligned as the work progresses.'],
+      ['Experience', 'Lamar brings more than 20 years of leadership experience in global operations, customer experience, shared services, and business transformation, including roles at Anderson Business Advisors and CME Group. He has led geographically distributed teams, built and scaled shared services operations, and redesigned how organisations deliver service.'],
+      ['Background', 'Lamar’s background is in leading operations from the client side. He brings a practical understanding of how to integrate a global delivery team into an existing business, establish clear accountability, and maintain service quality as the operation grows. He is based in the Chicago area.'],
     ],
   },
 ]
