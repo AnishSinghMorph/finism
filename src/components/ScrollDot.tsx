@@ -6,7 +6,7 @@ import { rich } from './rich'
 // with the scroll, like a marker of where you are; at the very end it settles into the dot of the footer's wordmark
 // (#dot-end). Scrolling back up releases the particles again. Written straight to the elements on scroll (transforms
 // and opacity only), nothing drawn while the page is still.
-const N = 34
+const N = 14
 // fixed seeds (the same every load): where each particle floats, its size, its drift and its turn in the gathering
 const PARTS = [...Array(N).keys()].map((i) => ({ x: (i * 0.618034 * 100) % 100, y: 8 + ((i * 37) % 84), s: 2 + ((i * 7) % 4), d: 6 + ((i * 5) % 7), k: (i * 13) % N / N }))
 const DOT = 18 // the dot's diameter, px

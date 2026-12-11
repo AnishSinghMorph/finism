@@ -144,13 +144,14 @@ export default function Desktop() {
         </A>
       ))}
 
-      {/* ---------- why companies build a GCC ---------- */}
+      {/* ---------- why companies build a GCC: its own dark band, edge to edge ---------- */}
+      <A z={false} y={2200} w={1920} h={1060} style={{ left: 'calc((100% - 100vw) / 2)', width: '100vw', background: 'linear-gradient(180deg, #241640 0%, #2e1b55 55%, #3b1f70 100%)', borderRadius: u(40) }} />
       <A x={622} y={2289} w={676} reveal className="text-center">
         <h2 className="!font-sans font-medium !tracking-normal" style={{ fontSize: fs(48, 30), lineHeight: 1.264 }}>
-          <span className="!text-black">Why companies build a GCC, </span><br /><span className="!text-deep">and what they must get right</span>
+          <span className="!text-white">Why companies build a GCC, </span><br /><span className="!text-[#cdb8ff]">and what they must get right</span>
         </h2>
       </A>
-      <A x={511} y={2426} w={898} reveal className="text-center font-body font-normal text-muted" style={{ fontSize: fs(20), lineHeight: 'normal' }}>
+      <A x={511} y={2426} w={898} reveal className="text-center font-body font-normal text-white/70" style={{ fontSize: fs(20), lineHeight: 'normal' }}>
         Five questions every leadership team asks. We connect each to what happens at setup, stabilisation and scale.
       </A>
       <A x={0} y={2414.5} w={1920} h={820} className="overflow-hidden" style={{ left: 'calc((100% - 100vw) / 2)', width: '100vw' }}>

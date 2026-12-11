@@ -85,10 +85,10 @@ function QuestionsScene() {
   const [active, setActive] = useState(0)
   useMotionValueEvent(a, 'change', (v) => { const r = Math.round(v); setActive((p) => (p === r ? p : r)) })
   return (
-    <section ref={ref} className="relative bg-pale" style={{ height: rich ? '360vh' : 'auto' }}>
+    <section ref={ref} className="relative" style={{ height: rich ? '360vh' : 'auto', background: 'linear-gradient(180deg, #241640 0%, #2e1b55 55%, #3b1f70 100%)' }}>
       <div className={rich ? 'sticky top-0 flex flex-col justify-center overflow-hidden' : 'py-16'} style={{ height: rich ? '100dvh' : 'auto', paddingTop: rich ? 72 : undefined }}>
-        <h2 className="mx-auto max-w-md px-6 text-center !font-sans font-medium !tracking-normal" style={{ fontSize: 'clamp(26px, 7.4vw, 36px)', lineHeight: 1.18 }}><span className="!text-black">Why companies build a GCC, </span><span className="!text-deep">and what they must get right</span></h2>
-        <p className="mx-auto mt-3 max-w-sm px-6 text-center font-body text-[15px] text-muted">Five questions every leadership team asks. We connect each to what happens at setup, stabilisation and scale.</p>
+        <h2 className="mx-auto max-w-md px-6 text-center !font-sans font-medium !tracking-normal" style={{ fontSize: 'clamp(26px, 7.4vw, 36px)', lineHeight: 1.18 }}><span className="!text-white">Why companies build a GCC, </span><span className="!text-[#cdb8ff]">and what they must get right</span></h2>
+        <p className="mx-auto mt-3 max-w-sm px-6 text-center font-body text-[15px] text-white/70">Five questions every leadership team asks. We connect each to what happens at setup, stabilisation and scale.</p>
         <div className="mx-auto w-full max-w-[880px]">
         <motion.div className="mt-7 flex items-center" style={{ x: rich ? x : 0, gap }}>
           {questions.map((q, i) => {
@@ -108,7 +108,7 @@ function QuestionsScene() {
         </motion.div>
         </div>
         <div className="mt-5 flex justify-center gap-1.5">
-          {questions.map((q, i) => <span key={q.label} className="h-1.5 rounded-full transition-all duration-300" style={{ width: active === i ? 18 : 6, background: active === i ? '#6d3fc0' : '#c9bde6' }} />)}
+          {questions.map((q, i) => <span key={q.label} className="h-1.5 rounded-full transition-all duration-300" style={{ width: active === i ? 18 : 6, background: active === i ? '#cdb8ff' : 'rgba(255,255,255,.25)' }} />)}
         </div>
       </div>
     </section>
