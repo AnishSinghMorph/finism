@@ -25,10 +25,10 @@ export const india = [
 
 // the capability deck (Figma "What makes Finism different")
 export const deck = [
-  { n: '01', t: 'Experienced practitioners', d: 'Led by seasoned practitioners with hands-on experience in building and running Global Capability Centres.' },
-  { n: '02', t: 'One integrated team', d: 'Setup, build and run under one delivery model.' },
-  { n: '03', t: 'Clear accountability', d: 'One senior lead and defined milestones.' },
-  { n: '04', t: 'Designed around you', d: 'Your operating objectives shape the centre.' },
+  { n: '01', t: 'Experienced practitioners', d: 'Led by seasoned practitioners with hands-on experience in building and running Global Capability Centres' },
+  { n: '02', t: 'One integrated team', d: 'Setup, build and run under one delivery model' },
+  { n: '03', t: 'Clear accountability', d: 'One senior lead and defined milestones' },
+  { n: '04', t: 'Designed around you', d: 'Your operating objectives shape the centre' },
 ]
 
 // Enterprise-grade delivery, sized to your scale: the three scales

@@ -47,7 +47,7 @@ function OpeningM({ tab }: { tab: boolean }) {
           A launch is a milestone. A centre that keeps delivering business value is the outcome. Finism designs it around your operating objectives and stays accountable from first decision to scale.
         </motion.p>
         <motion.div {...enter(0.45)} className="relative mx-auto mt-14 max-w-[620px] border-y border-solid border-white/15 py-6 text-left">
-          <p className="font-sans text-[22px] font-semibold text-white"><span className="hero-title-gradient">The challenges</span> we solve.</p>
+          <p className="font-sans text-[22px] font-semibold text-white"><span className="hero-title-gradient">The challenges</span> we solve</p>
           <ul className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
             {['Fragmented delivery', 'Not delivering what was planned', 'Unclear accountability', 'Difficulty scaling'].map((t) => (
               <li key={t} className="flex items-center gap-3 font-body text-[15px] text-white/90"><span className="h-2 w-2 shrink-0 rounded-full bg-[#a98ddd]" />{t}</li>
@@ -231,7 +231,7 @@ export default function Mobile() {
             </span>
           ))}
         </h2>
-        <div className="mt-8 grid gap-4 sm:grid-cols-2">
+        <div className="mt-14 grid gap-4 sm:grid-cols-2">
           <IndiaOpen i={0} className="aspect-[495/400] overflow-hidden bg-[#d9d9d9]">
             <motion.img alt="A person typing on a laptop" src={IMG.indiaPhoto} loading="lazy" decoding="async" onLoad={loaded} className="shimmer h-full w-full object-cover" style={{ objectPosition: '70% 50%', transformOrigin: '60% 70%' }}
               initial={rich ? { scale: 1.2, opacity: 0.4 } : false} whileInView={{ scale: 1.04, opacity: 1 }} viewport={{ once: true, margin: '0px 0px -12% 0px' }} transition={{ duration: 1.6, delay: 0.25, ease: [0.22, 1, 0.36, 1] }} />

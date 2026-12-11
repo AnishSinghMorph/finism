@@ -194,7 +194,7 @@ export function IndiaScene({ P }: { P: MotionValue<number> }) {
 
   return (
     <>
-      <A x={200} y={4368}>
+      <A x={200} y={4328}>
         <h2 className="relative whitespace-nowrap !font-sans font-medium !tracking-normal !text-white" style={{ fontSize: fs(50, 32), lineHeight: 'normal' }}>
           <Letters text="Why India?" />
           <motion.span aria-hidden className="pointer-events-none absolute inset-x-0" style={{ bottom: '0.12em', height: u(2), backgroundImage: 'linear-gradient(90deg, transparent, rgba(255,255,255,.85), transparent)', backgroundSize: '35% 100%', backgroundRepeat: 'no-repeat' }}

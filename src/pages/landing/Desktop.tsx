@@ -116,7 +116,7 @@ export default function Desktop() {
       {/* the challenges: one ruled row, the label on the left, the four problems on the right */}
       <A x={200} y={747} w={1518} h={88} reveal delay={INTRO_DELAY + 0.45}>
         <div className="flex h-full items-center justify-between border-y border-solid border-white/15" style={{ paddingLeft: u(30), paddingRight: u(30) }}>
-          <p className="whitespace-nowrap font-sans font-semibold text-white" style={{ fontSize: fs(30, 18) }}><span className="hero-title-gradient">The challenges</span> we solve.</p>
+          <p className="whitespace-nowrap font-sans font-semibold text-white" style={{ fontSize: fs(30, 18) }}><span className="hero-title-gradient">The challenges</span> we solve</p>
           <ul className="flex items-center" style={{ gap: u(40) }}>
             {['Fragmented delivery', 'Not delivering what was planned', 'Unclear accountability', 'Difficulty scaling'].map((t) => (
               <li key={t} className="flex items-center whitespace-nowrap font-body text-white/90" style={{ gap: u(14), fontSize: fs(20, 12) }}>
@@ -163,7 +163,7 @@ export default function Desktop() {
       </A>
 
       {/* ---------- where are you on the journey ---------- */}
-      <A x={752} y={3305} w={417} reveal className="text-center">
+      <A x={752} y={3320} w={417} reveal className="text-center">
         <h2 className="!font-sans font-medium !tracking-normal" style={{ fontSize: fs(42, 28), lineHeight: 1.12 }}>
           <span className="!text-black">Where are you on </span><br /><span className="!text-deep">the journey?</span>
         </h2>
