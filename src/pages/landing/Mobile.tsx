@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { motion, useMotionValueEvent, useScroll, useTransform } from 'motion/react'
 import { StagePhotos } from './Scenes'
 import { WHO } from './JourneyArc'
+import QuestionList from './QuestionList'
 import scaleMid from '../../assets/landing/scale-mid.webp'
 import scalePe from '../../assets/landing/scale-pe.webp'
 import scaleEnt from '../../assets/landing/scale-enterprise.webp'
@@ -13,14 +14,11 @@ import ScrollDot from '../../components/ScrollDot'
 import { INTRO_DELAY } from '../../components/Splash'
 import { loaded } from '../../components/shimmer'
 import { A as IMG } from './assets'
-import { FIG_SHADOW } from './u'
-import { deck, questions, journeyCopy, india } from './copy'
+import { deck, journeyCopy, india } from './copy'
 
 // Phones and tablets: the same story as the desktop design, stacked. Anchors for the 3D orb keep the same ids.
 const rise = { initial: { opacity: 0, y: 24 }, whileInView: { opacity: 1, y: 0 }, viewport: { once: true, margin: '0px 0px -8% 0px' }, transition: { duration: 0.7 } }
 
-const bandPos = ['50% 78%', '50% 60%', '50% 50%', '50% 50%', '50% 62%']
-const bands = [IMG.bandTalent, IMG.bandBusiness, IMG.bandControl, IMG.bandIntegration, IMG.bandSuccess]
 
 const smt = (t: number, a: number, b: number) => { const x = Math.min(1, Math.max(0, (t - a) / (b - a))); return x * x * (3 - 2 * x) }
 const heroGeo = () => (window.innerWidth >= 768 ? 'tablet' : 'phone')
@@ -75,41 +73,14 @@ function OpeningM({ tab }: { tab: boolean }) {
 }
 
 function QuestionsScene() {
-  const ref = useRef<HTMLElement>(null)
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] })
-  const [vw, setVw] = useState(390)
-  useEffect(() => { const f = () => setVw(Math.min(window.innerWidth, 880)); f(); window.addEventListener('resize', f); return () => window.removeEventListener('resize', f) }, [])
-  const cw = vw * 0.74, gap = 14 // vw is the column width (capped on tablets)
-  const a = useTransform(scrollYProgress, (t) => { const v = Math.min(1, Math.max(0, (t - 0.06) / 0.88)) * 4; const k = Math.floor(Math.min(v, 3.999)), f = v - k; return k + (f < 0.25 ? 0 : f > 0.75 ? 1 : (f - 0.25) / 0.5) })
-  const x = useTransform(a, (v) => (vw - cw) / 2 - v * (cw + gap))
-  const [active, setActive] = useState(0)
-  useMotionValueEvent(a, 'change', (v) => { const r = Math.round(v); setActive((p) => (p === r ? p : r)) })
   return (
-    <section ref={ref} className="relative" style={{ height: rich ? '360vh' : 'auto', background: 'linear-gradient(180deg, #241640 0%, #2e1b55 55%, #3b1f70 100%)' }}>
-      <div className={rich ? 'sticky top-0 flex flex-col justify-start overflow-hidden' : 'py-16'} style={{ height: rich ? '100dvh' : 'auto', paddingTop: rich ? 'max(84px, 11dvh)' : undefined }}>
-        <h2 className="mx-auto max-w-md px-6 text-center !font-sans font-medium !tracking-normal" style={{ fontSize: 'clamp(26px, 7.4vw, 36px)', lineHeight: 1.18 }}><span className="!text-white">Why companies build a GCC, </span><span className="!text-[#cdb8ff]">and what they must get right</span></h2>
-        <p className="mx-auto mt-3 max-w-sm px-6 text-center font-body text-[15px] text-white/70">Five questions every leadership team asks. We connect each to what happens at setup, stabilisation and scale.</p>
-        <div className="mx-auto w-full max-w-[880px]">
-        <motion.div className="mt-7 flex items-center" style={{ x: rich ? x : 0, gap }}>
-          {questions.map((q, i) => {
-            const on = active === i
-            return (
-              <Link key={q.label} to={q.to} className="relative flex shrink-0 flex-col overflow-hidden rounded-[20px] bg-white transition-[transform,box-shadow,opacity] duration-500 ease-[cubic-bezier(.22,1,.36,1)]"
-                style={{ width: cw, height: 'min(52dvh, 560px)', transform: `scale(${on ? 1 : 0.92})`, opacity: on ? 1 : 0.6, boxShadow: on ? `${FIG_SHADOW}, 0 0 0 1.5px rgba(169,141,221,.8), 0 24px 54px rgba(109,63,192,.3)` : FIG_SHADOW }}>
-                <div className="relative flex-1 p-6">
-                  <p className="font-sans text-sm font-medium uppercase text-deep">{q.label}</p>
-                  <p className="mt-3 font-body font-medium leading-[1.18] text-black" style={{ fontSize: 'clamp(22px, 6.6vw, 28px)' }}>{q.q}</p>
-                  <span className="absolute bottom-5 right-5 grid h-11 w-11 place-items-center rounded-full bg-deep"><img alt="" src={IMG.arrowWhite} className="h-6 w-6" /></span>
-                </div>
-                <img alt="" src={bands[i]} loading="lazy" decoding="async" onLoad={loaded} className="shimmer w-full object-cover" style={{ height: '28%', objectPosition: bandPos[i] }} />
-              </Link>
-            )
-          })}
-        </motion.div>
-        </div>
-        <div className="mt-5 flex justify-center gap-1.5">
-          {questions.map((q, i) => <span key={q.label} className="h-1.5 rounded-full transition-all duration-300" style={{ width: active === i ? 18 : 6, background: active === i ? '#cdb8ff' : 'rgba(255,255,255,.25)' }} />)}
-        </div>
+    <section className="px-5 py-14" style={{ background: 'linear-gradient(180deg, #241640 0%, #2e1b55 55%, #3b1f70 100%)' }}>
+      <div className="mx-auto max-w-[880px]">
+        <motion.h2 {...rise} className="!font-sans font-medium !tracking-normal" style={{ fontSize: 'clamp(28px, 7.8vw, 38px)', lineHeight: 1.2 }}>
+          <span className="!text-white">Why companies build a GCC, </span><span className="!text-[#cdb8ff]">and what they must get right</span>
+        </motion.h2>
+        <motion.p {...rise} className="mt-4 font-body text-[15px] leading-relaxed text-white/85">Five questions every leadership team asks. We connect each to what happens at setup, stabilisation and scale.</motion.p>
+        <motion.div {...rise} className="mt-8"><QuestionList rowH="84px" /></motion.div>
       </div>
     </section>
   )

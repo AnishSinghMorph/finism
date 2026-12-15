@@ -5,11 +5,11 @@ import Magnetic from '../../components/Magnetic'
 import { rich } from '../../components/rich'
 import ScrollDot from '../../components/ScrollDot'
 import { INTRO_DELAY } from '../../components/Splash'
-import { loaded } from '../../components/shimmer'
 import { A as IMG } from './assets'
-import { A, u, fs, FIG_SHADOW, useUnit } from './u'
-import { deck, questions } from './copy'
-import { HOLD_TOTAL, RowShift, useHeldLayer, useP, useScanState, useViewSync } from './Live'
+import { A, u, fs, useUnit } from './u'
+import { deck } from './copy'
+import { HOLD_TOTAL, useHeldLayer, useP, useViewSync } from './Live'
+import QuestionList from './QuestionList'
 import { FREEZE_TOTAL, HERO_L, PAGE_H } from './journey'
 import { FooterFx, IndiaScene, JourneyScene, WordmarkSheen } from './Scenes'
 import ScaleScene from './ScaleScene'
@@ -41,37 +41,6 @@ function PillBtn({ to, label, fill, labelColor, arrow }: { to: string; label: st
   )
 }
 
-function QCard({ q, active, index }: { q: (typeof questions)[number]; active: boolean; index: number }) {
-  const band = [IMG.bandTalent, IMG.bandBusiness, IMG.bandControl, IMG.bandIntegration, IMG.bandSuccess][index]
-  const pos = ['50% 78%', '50% 60%', '50% 50%', '50% 50%', '50% 62%'][index]
-  return (
-    <Link
-      to={q.to} aria-label={q.label} data-active={active ? '' : undefined}
-      className="relative block shrink-0 overflow-hidden bg-white transition-[width,height,box-shadow] duration-[600ms] ease-[cubic-bezier(.22,1,.36,1)]"
-      style={{ width: u(active ? 460 : 379), height: u(active ? 657 : 541), borderRadius: u(20), boxShadow: active ? `${FIG_SHADOW}, 0 0 0 1.5px rgba(169,141,221,.8), 0 24px 54px rgba(109,63,192,.35)` : 'none' }}
-    >
-      <div className="absolute inset-x-0 top-0 bg-white transition-[height] duration-[600ms]" style={{ height: u(active ? 467 : 385) }}>
-        <p className="absolute font-sans font-medium uppercase text-deep transition-all duration-[600ms]" style={{ opacity: active ? 1 : 'var(--dim, 1)', left: u(active ? 61 : 50), top: u(active ? 112 : 92), fontSize: fs(active ? 20 : 16) }}>{q.label}</p>
-        <p className="absolute font-body font-medium text-black transition-all duration-[600ms]" style={{ opacity: active ? 1 : 'var(--dim, 1)', left: u(active ? 61 : 50), top: u(active ? 162 : 133), width: u(active ? 337 : 278), fontSize: fs(active ? 42 : 36, 20), lineHeight: 1.176 }}>{q.q}</p>
-        {active ? (
-          <>
-            <img alt="" src={IMG.arrowCircleBig} className="absolute" style={{ left: u(352), top: u(389.6), width: u(46.1), height: u(46.1) }} />
-            <img alt="" src={IMG.arrowGlyphBig} className="absolute" style={{ left: u(369), top: u(406.8), width: u(12.1), height: u(12.1) }} />
-          </>
-        ) : (
-          <>
-            <img alt="" src={IMG.arrowCircle} className="absolute" style={{ left: u(290), top: u(321), width: u(38), height: u(38) }} />
-            <img alt="" src={IMG.arrowWhite} className="absolute" style={{ left: u(297), top: u(328), width: u(24), height: u(24) }} />
-          </>
-        )}
-      </div>
-      <div className="absolute inset-x-0 bottom-0 overflow-hidden transition-[height] duration-[600ms]" style={{ height: u(active ? 190 : 156), borderBottomLeftRadius: u(20), borderBottomRightRadius: u(20) }}>
-        <img alt="" src={band} loading="lazy" decoding="async" onLoad={loaded} className="shimmer h-full w-full max-w-none object-cover transition-transform duration-[900ms] ease-out" style={{ objectPosition: pos, transform: active ? 'scale(1.08) translateY(-3%)' : 'none' }} />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#241640]/45 to-transparent transition-opacity duration-[600ms]" style={{ opacity: active ? 1 : 0 }} />
-      </div>
-    </Link>
-  )
-}
 
 
 export default function Desktop() {
@@ -85,8 +54,6 @@ export default function Desktop() {
     Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1200))]).then(() => { if (on) requestAnimationFrame(() => setHeroGo(true)) })
     return () => { on = false }
   }, [])
-  const [active, setActive] = useState(0) // the active question card: the first until the scan moves on
-  useScanState(P, (i) => setActive((a) => (a === i ? a : i)))
   const layer = useRef<HTMLDivElement>(null)
   useHeldLayer(layer)
 
@@ -146,21 +113,16 @@ export default function Desktop() {
 
       {/* ---------- why companies build a GCC: its own dark band, edge to edge ---------- */}
       <A z={false} y={2200} w={1920} h={1060} style={{ left: 'calc((100% - 100vw) / 2)', width: '100vw', background: 'linear-gradient(180deg, #241640 0%, #2e1b55 55%, #3b1f70 100%)', borderRadius: u(40) }} />
-      <A x={622} y={2289} w={676} reveal className="text-center">
-        <h2 className="!font-sans font-medium !tracking-normal" style={{ fontSize: fs(48, 30), lineHeight: 1.264 }}>
-          <span className="!text-white">Why companies build a GCC, </span><br /><span className="!text-[#cdb8ff]">and what they must get right</span>
+      {/* the heading on the left, the five questions as rows on the right (QuestionList) */}
+      <A x={200} y={2420} w={640} reveal>
+        <h2 className="!font-sans font-medium !tracking-normal" style={{ fontSize: fs(56, 30), lineHeight: 1.22 }}>
+          <span className="!text-white">Why companies build a GCC, </span><span className="!text-[#cdb8ff]">and what they must get right</span>
         </h2>
+        <p className="font-body text-white/85" style={{ fontSize: fs(22, 14), lineHeight: 1.4, marginTop: u(28), maxWidth: u(500) }}>
+          Five questions every leadership team asks. We connect each to what happens at setup, stabilisation and scale.
+        </p>
       </A>
-      <A x={511} y={2426} w={898} reveal className="text-center font-body font-normal text-white/70" style={{ fontSize: fs(20), lineHeight: 'normal' }}>
-        Five questions every leadership team asks. We connect each to what happens at setup, stabilisation and scale.
-      </A>
-      <A x={0} y={2414.5} w={1920} h={820} className="overflow-hidden" style={{ left: 'calc((100% - 100vw) / 2)', width: '100vw' }}>
-        <RowShift P={P}>
-          <div className="flex h-full w-max items-center" style={{ paddingLeft: `calc(${u(200)} + (100vw - min(100vw, 213vh)) / 2)`, paddingRight: u(200), gap: u(20) }}>
-            {questions.map((q, i) => <QCard key={q.label} q={q} index={i} active={active === i} />)}
-          </div>
-        </RowShift>
-      </A>
+      <A x={900} y={2420} w={820} reveal delay={0.1}><QuestionList rowH={u(112)} /></A>
 
       {/* ---------- where are you on the journey ---------- */}
       <A x={752} y={3320} w={417} reveal className="text-center">

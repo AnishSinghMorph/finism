@@ -3,7 +3,7 @@ import Reveal from './Reveal'
 
 // the band's light (design fills: #EAE9F4, #794CC9, #6D3FC0 and a radial): pale lavender on the left, a violet glow
 // rising from the lower middle and spreading to the right
-const BAND_BG = 'radial-gradient(ellipse 42% 75% at 50% 112%, rgba(121,76,201,.95) 0%, rgba(121,76,201,.55) 40%, rgba(121,76,201,0) 100%), radial-gradient(ellipse 60% 130% at 92% 70%, rgba(121,76,201,.75) 0%, rgba(169,141,221,.55) 45%, rgba(234,233,244,0) 100%)'
+export const BAND_BG = 'radial-gradient(ellipse 42% 75% at 50% 112%, rgba(121,76,201,.95) 0%, rgba(121,76,201,.55) 40%, rgba(121,76,201,0) 100%), radial-gradient(ellipse 60% 130% at 92% 70%, rgba(121,76,201,.75) 0%, rgba(169,141,221,.55) 45%, rgba(234,233,244,0) 100%)'
 
 // The closing call to action (Figma 396:550): a pale lavender band with a violet glow; the question on the left (with an optional second line), the purple pill on the right with
 // its arrow in a deep purple circle. 1520 wide at the design size, 40px corners.
