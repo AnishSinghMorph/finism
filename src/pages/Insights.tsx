@@ -18,10 +18,12 @@ export default function Insights() {
   return (
     <>
       <DarkBlock fade="0px">
-        <HeadHero art={{ node: <HoloArt w={1248} h={533} beam={{ x: 50, y: 87, top: 0, width: 60 }}
+        <HeadHero art={{
+          node: <HoloArt w={1248} h={533} beam={{ x: 50, y: 87, top: 0, width: 60 }}
             base={[{ src: bkGlow, className: rich ? 'book-glow' : '' }, { src: bkBook }]}
             floats={[{ src: bkVideo, origin: '28% 51%', delay: 0 }, { src: bkDoc, origin: '50% 35%', delay: -1.6 }, { src: bkChart, origin: '72.5% 47.5%', delay: -3.1 }]} />,
-            className: ART_W, ratio: 1248 / 533 }} intro="Plain-language guides, answers and research. No forms, no sales pitch."
+          className: ART_W, ratio: 1248 / 533
+        }} intro="Plain-language guides, answers and research. No forms, no sales pitch."
           title={<>Learn before you<br /><img src={decide} alt="decide." className="mt-[.12em] inline-block" style={{ width: `${237.43 / 75}em`, height: `${54.45 / 75}em` }} /></>} />
       </DarkBlock>
       <div className="h-10 lg:h-14" />
@@ -45,7 +47,7 @@ export default function Insights() {
         <div className="mx-auto grid max-w-6xl gap-4 md:grid-cols-2">
           {[
             ['FAQ', 'What a GCC is, size and fit, cost and payback, models, and how to choose a partner.', 'Read the FAQ', '/insights/faq'],
-            ['Research and events', 'Original research and invite-only roundtables.', 'See what is new', '/insights/research'],
+            ['Research and Events', 'Original research and invite-only roundtables.', 'See what is new', '/insights/research'],
           ].map(([t, d, a, to], n) => (
             <Reveal key={t} delay={n * 0.1}>
               {/* Figma frames 77 / 78: the brand gradient ("Fin tri grade"), white type, the link's arrow in a white circle */}

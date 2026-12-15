@@ -10,7 +10,7 @@ export const SITEMAP = [
   { h: 'Solutions', links: [['Services', '/solutions/services'], ['Operating Models', '/solutions/operating-models'], ['Who We Help', '/solutions/who-we-help']] },
   { h: 'Why a GCC?', links: [['Why a GCC?', '/why-gcc'], ['Why India?', '/why-gcc/why-india']] },
   { h: 'Why Finism?', links: [['Why Finism?', '/why-finism'], ['Contact us', '/contact']] },
-  { h: 'Insights', links: [['Guides', '/insights'], ['FAQ', '/insights/faq'], ['Research and events', '/insights/research']] },
+  { h: 'Insights', links: [['Guides', '/insights'], ['FAQ', '/insights/faq'], ['Research and Events', '/insights/research']] },
 ] as const
 // the closing call to action as a seal: a gold core with an arrow, ringed by slowly turning type; speeds up on hover
 const RING_TEXT = '\u00a0PLAN YOUR GCC RIGHT THE FIRST TIME\u00a0\u00a0\u2022\u00a0'

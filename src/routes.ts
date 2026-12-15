@@ -1,21 +1,27 @@
 export type NavItem = { label: string; to: string; children?: { label: string; to: string }[] }
 
 export const nav: NavItem[] = [
-  { label: 'Solutions', to: '/solutions/services', children: [
-    { label: 'Services', to: '/solutions/services' },
-    { label: 'Operating Models', to: '/solutions/operating-models' },
-    { label: 'Who We Help', to: '/solutions/who-we-help' },
-  ] },
-  { label: 'Why a GCC', to: '/why-gcc', children: [
-    { label: 'Why a GCC', to: '/why-gcc' },
-    { label: 'Why India', to: '/why-gcc/why-india' },
-  ] },
+  {
+    label: 'Solutions', to: '/solutions/services', children: [
+      { label: 'Services', to: '/solutions/services' },
+      { label: 'Operating Models', to: '/solutions/operating-models' },
+      { label: 'Who We Help', to: '/solutions/who-we-help' },
+    ]
+  },
+  {
+    label: 'Why a GCC', to: '/why-gcc', children: [
+      { label: 'Why a GCC', to: '/why-gcc' },
+      { label: 'Why India', to: '/why-gcc/why-india' },
+    ]
+  },
   { label: 'Why Finism', to: '/why-finism' },
-  { label: 'Insights', to: '/insights', children: [
-    { label: 'Guides', to: '/insights' },
-    { label: 'FAQ', to: '/insights/faq' },
-    { label: 'Research and events', to: '/insights/research' },
-  ] },
+  {
+    label: 'Insights', to: '/insights', children: [
+      { label: 'Guides', to: '/insights' },
+      { label: 'FAQ', to: '/insights/faq' },
+      { label: 'Research and Events', to: '/insights/research' },
+    ]
+  },
   { label: 'Contact us', to: '/contact' },
 ]
 
@@ -32,7 +38,7 @@ export const pages: { path: string; title: string; desc: string }[] = [
   { path: '/why-finism', title: 'Why Finism', desc: 'Meet the senior practitioners behind every Finism build and the GCC Brain, the method they bring to yours.' },
   { path: '/insights', title: 'Insights', desc: 'Guides, answers and research on building and running a Global Capability Centre in India.' },
   { path: '/insights/faq', title: 'FAQ', desc: 'Answers to common questions about GCCs in India: what a GCC is, size and fit, cost and payback, operating models and how to choose a partner.' },
-  { path: '/insights/research', title: 'Research and events', desc: 'Original research and invite-only roundtables on Global Capability Centres in India.' },
+  { path: '/insights/research', title: 'Research and Events', desc: 'Original research and invite-only roundtables on Global Capability Centres in India.' },
   { path: '/plan-your-gcc', title: 'Plan Your GCC', desc: 'Plan your GCC in India: take the Readiness Check, request a Business Case or book a Strategy Session.' },
   { path: '/plan-your-gcc/readiness-check', title: 'Readiness Check', desc: 'A short Readiness Check to see whether a GCC in India fits your business and which model to consider first.' },
   { path: '/plan-your-gcc/business-case', title: 'Business Case', desc: 'Request a GCC business case: an initial view of costs, staffing and financial feasibility for a centre in India.' },
