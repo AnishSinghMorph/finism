@@ -6,7 +6,7 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { Color, type Group, type InstancedMesh } from 'three'
 import type { MotionValue } from 'motion/react'
 import { HOLDS, holdStart, win } from './journey'
-import { rich } from '../../components/rich'
+import { gl, rich } from '../../components/rich'
 
 const K = 4 // index of this scene's hold in HOLDS
 const N = 2600
@@ -141,6 +141,7 @@ export function Field({ P, prog, lite = false }: { P: MotionValue<number>; prog?
 
 // the desktop canvas: it draws frames only while the section is near the screen (`run`)
 export default function ScaleCanvas({ P, run }: { P: MotionValue<number>; run: boolean }) {
+  if (!gl) return null
   return (
     <Canvas frameloop={run ? 'always' : 'never'} dpr={[1, 2]} gl={{ alpha: true, antialias: true }} camera={{ position: [0, 0, 1400], fov: 30, near: 10, far: 4000 }} style={{ position: 'absolute', inset: 0 }}>
       <Field P={P} />
