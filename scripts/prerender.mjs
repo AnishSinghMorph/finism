@@ -73,19 +73,25 @@ const esc = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g
 const ld = (o) => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`
 const done = []
 for (const r of routes) {
-  const page = await browser.newPage()
-  // never count the build's own visits in Google Analytics
-  await page.setRequestInterception(true)
-  page.on('request', (q) => (/googletagmanager\.com|google-analytics\.com|analytics\.google\.com/.test(q.url()) ? q.abort() : q.continue()))
-  await page.setViewport({ width: 1440, height: 900 })
-  console.log(`pre-rendering ${r}`)
-  // wait for the page to load and its content to be drawn, not for the network to go quiet (a page with live
-  // animation may never go quiet, especially on a build machine with no graphics card)
-  await page.goto(`http://localhost:${port}${r}`, { waitUntil: 'load', timeout: 90000 })
-  await page.waitForFunction(() => (document.querySelector('main')?.textContent.trim().length ?? 0) > 100, { timeout: 60000 })
-  await new Promise((ok) => setTimeout(ok, 1500))
-  const x = await page.evaluate(extract)
-  await page.close()
+  // a page can come out empty on the build machine (no graphics card: a 3D scene may fail and take the page down a moment
+  // later), so try it up to 3 times, logging its errors, before giving up
+  let x = { html: '' }
+  for (let attempt = 1; attempt <= 3 && x.html.length < 200; attempt++) {
+    const page = await browser.newPage()
+    page.on('pageerror', (e) => console.log(`  ${r}: ${e.message}`))
+    // never count the build's own visits in Google Analytics
+    await page.setRequestInterception(true)
+    page.on('request', (q) => (/googletagmanager\.com|google-analytics\.com|analytics\.google\.com/.test(q.url()) ? q.abort() : q.continue()))
+    await page.setViewport({ width: 1440, height: 900 })
+    console.log(`pre-rendering ${r}${attempt > 1 ? ` (try ${attempt})` : ''}`)
+    // wait for the page to load and its content to be drawn, not for the network to go quiet (a page with live
+    // animation may never go quiet, especially on a build machine with no graphics card)
+    await page.goto(`http://localhost:${port}${r}`, { waitUntil: 'load', timeout: 90000 })
+    await page.waitForFunction(() => (document.querySelector('main')?.textContent.trim().length ?? 0) > 100, { timeout: 60000 })
+    await new Promise((ok) => setTimeout(ok, 1500))
+    x = await page.evaluate(extract).catch(() => ({ html: '' }))
+    await page.close()
+  }
   if (x.html.length < 200) throw new Error(`pre-render: ${r} came out (nearly) empty`)
   const head = [
     `<link rel="canonical" href="${pageUrl(r)}" />`,
