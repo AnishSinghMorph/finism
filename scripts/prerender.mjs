@@ -22,7 +22,9 @@ const ORG = {
 // every page: the route list and the guides, from the source (so new pages are picked up)
 const routes = ['/', ...[...readFileSync('src/routes.ts', 'utf8').matchAll(/path: '([^']+)'/g)].map((m) => m[1]),
   ...[...readFileSync('src/content.ts', 'utf8').matchAll(/slug: '([^']+)'/g)].map((m) => `/insights/guides/${m[1]}`)]
-const pageUrl = (r) => SITE + (r === '/' ? '/' : r + '/') // GitHub Pages serves /page/ directly (/page redirects to it)
+// the address every link on the site uses (no trailing slash): GitHub Pages serves /page from page.html with no redirect,
+// so Google never meets a redirecting address (/page/ still works, from page/index.html, and names /page as canonical)
+const pageUrl = (r) => SITE + r
 
 // a tiny static server for the build output; unknown paths get the app (as the real host does)
 const shell = readFileSync(join(DIST, 'index.html'), 'utf8')
@@ -103,6 +105,7 @@ for (const r of routes) {
   const dir = r === '/' ? DIST : join(DIST, r)
   mkdirSync(dir, { recursive: true })
   writeFileSync(join(dir, 'index.html'), html)
+  if (r !== '/') writeFileSync(join(DIST, r.slice(1) + '.html'), html)
   done.push({ r, title: x.title, desc: x.desc, chars: x.html.replace(/<[^>]+>/g, '').length })
 }
 await browser.close(); server.close()
