@@ -18,7 +18,7 @@ export default function Nav() {
   const { pathname } = useLocation()
   const home = pathname === '/'
   // pages that open on a black hero: transparent nav, white type, gold button
-  const dark = home || DARK_PAGES.includes(pathname) || pathname.startsWith('/insights/guides/')
+  const dark = home || DARK_PAGES.includes(pathname) || pathname.startsWith('/insights/guides/') || pathname.startsWith('/why-finism/case-studies/')
   const light = dark && !scrolled
 
   useEffect(() => { setMenu(false); setDrop(null) }, [pathname])

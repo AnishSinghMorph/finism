@@ -15,6 +15,8 @@ const WhoWeHelp = lazy(() => import('./pages/WhoWeHelp'))
 const WhyGcc = lazy(() => import('./pages/WhyGcc'))
 const WhyIndia = lazy(() => import('./pages/WhyIndia'))
 const WhyFinism = lazy(() => import('./pages/WhyFinism'))
+const CaseStudyPropertyAccounting = lazy(() => import('./pages/CaseStudyPropertyAccounting'))
+const CaseStudyRoadmap = lazy(() => import('./pages/CaseStudyRoadmap'))
 const Insights = lazy(() => import('./pages/Insights'))
 const Faq = lazy(() => import('./pages/Faq'))
 const Research = lazy(() => import('./pages/Research'))
@@ -28,7 +30,7 @@ const Contact = lazy(() => import('./pages/Contact'))
 // once the first page has loaded and the browser is idle, fetch the other pages' code in the background, so moving
 // between pages is instant (no blank screen while a page downloads). Heavy parts stay with their own pages (the 3D
 // field and the globe load only when those pages open).
-const PAGES = [() => import('./pages/Services'), () => import('./pages/OperatingModels'), () => import('./pages/WhoWeHelp'), () => import('./pages/WhyGcc'), () => import('./pages/WhyIndia'), () => import('./pages/WhyFinism'), () => import('./pages/Insights'), () => import('./pages/Faq'), () => import('./pages/Research'), () => import('./pages/Guide'), () => import('./pages/PlanYourGcc'), () => import('./pages/ReadinessCheck'), () => import('./pages/BusinessCase'), () => import('./pages/StrategySession'), () => import('./pages/Contact')]
+const PAGES = [() => import('./pages/Services'), () => import('./pages/OperatingModels'), () => import('./pages/WhoWeHelp'), () => import('./pages/WhyGcc'), () => import('./pages/WhyIndia'), () => import('./pages/WhyFinism'), () => import('./pages/CaseStudyPropertyAccounting'), () => import('./pages/CaseStudyRoadmap'), () => import('./pages/Insights'), () => import('./pages/Faq'), () => import('./pages/Research'), () => import('./pages/Guide'), () => import('./pages/PlanYourGcc'), () => import('./pages/ReadinessCheck'), () => import('./pages/BusinessCase'), () => import('./pages/StrategySession'), () => import('./pages/Contact')]
 function usePrefetchPages() {
   useEffect(() => {
     const go = () => PAGES.forEach((load) => load().catch(() => {}))
@@ -46,6 +48,8 @@ const built: Record<string, React.ComponentType> = {
   '/why-gcc': WhyGcc,
   '/why-gcc/why-india': WhyIndia,
   '/why-finism': WhyFinism,
+  '/why-finism/case-studies/property-accounting-gcc': CaseStudyPropertyAccounting,
+  '/why-finism/case-studies/india-gcc-roadmap': CaseStudyRoadmap,
   '/insights': Insights,
   '/insights/faq': Faq,
   '/insights/research': Research,

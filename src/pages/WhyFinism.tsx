@@ -1,6 +1,7 @@
 import CtaBand from '../components/CtaBand'
 import Reveal from '../components/Reveal'
 import Brain from './why/Brain'
+import CaseStudies from './why/CaseStudies'
 import founderImg from '../assets/why/founder.webp'
 import lamarImg from '../assets/why/lamar.webp'
 import glowA from '../assets/why/glow-a.svg'
@@ -146,6 +147,7 @@ export default function WhyFinism() {
         <div className="h-10 lg:h-14" />
         <Leadership />
         <Brain />
+        <CaseStudies />
       </div>
 
 

@@ -36,6 +36,8 @@ export const pages: { path: string; title: string; desc: string }[] = [
   { path: '/why-gcc', title: 'Why a GCC', desc: 'Why companies build a GCC, the five questions every leadership team asks, and how each is handled from set-up to stabilisation and scale.' },
   { path: '/why-gcc/why-india', title: 'Why India', desc: 'Why India for a Global Capability Centre: talent availability, a large GCC ecosystem and government policies that support GCCs.' },
   { path: '/why-finism', title: 'Why Finism', desc: 'Meet the senior practitioners behind every Finism build and the GCC Brain, the method they bring to yours.' },
+  { path: '/why-finism/case-studies/property-accounting-gcc', title: 'Case Study: A 300-Person Property Accounting GCC', desc: 'How a global commercial real estate services firm built a greenfield property accounting GCC in Hyderabad, from zero to 300 people, without disrupting client service.' },
+  { path: '/why-finism/case-studies/india-gcc-roadmap', title: 'Case Study: A Data-Backed Roadmap to a Leaner India GCC', desc: 'How Finism diagnosed an India GCC end to end and put numbers on the gaps, from hiring cycles to office cost, to build a leaner, better-governed centre.' },
   { path: '/insights', title: 'Insights', desc: 'Guides, answers and research on building and running a Global Capability Centre in India.' },
   { path: '/insights/faq', title: 'FAQ', desc: 'Answers to common questions about GCCs in India: what a GCC is, size and fit, cost and payback, operating models and how to choose a partner.' },
   { path: '/insights/research', title: 'Research and Events', desc: 'Original research and invite-only roundtables on Global Capability Centres in India.' },
