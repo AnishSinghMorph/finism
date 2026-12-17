@@ -1,4 +1,5 @@
-import type { CSSProperties, ReactNode } from 'react'
+import { useState, type CSSProperties, type ReactNode } from 'react'
+import { motion } from 'motion/react'
 import CtaBand from '../components/CtaBand'
 import Reveal from '../components/Reveal'
 import { DarkBlock } from '../components/DarkHero'
@@ -57,7 +58,29 @@ export const STEPS: string[][] = [
   ['Transition and SOPs', 'Designed a phased transition by process complexity. Ran knowledge transfer and authored the SOPs.', '#6d3fc0'],
   ['Onboard and handover', 'Set up HR policies and performance KPIs. Governed with business and project stakeholders through onboarding and handover.', '#3b206e'],
 ]
-const STEP_SHADOW = '0 -16px 36px rgba(0,0,0,.1), 0 -65px 65px rgba(0,0,0,.09), 0 -145px 87px rgba(0,0,0,.05)'
+// a list of rows split by hairlines: title left, step number right, what was done below; the row under the
+// pointer (or tapped) lifts onto a purple panel
+function Steps({ steps }: { steps: string[][] }) {
+  const [on, setOn] = useState(-1)
+  return (
+    <ol className="border-t border-[#3b1f70]/15" style={{ marginTop: v(56, 28) }} onMouseLeave={() => setOn(-1)}>
+      {steps.map(([title, body], i) => { const a = on === i; return (
+        <li key={title} className="relative cursor-default border-b border-[#3b1f70]/15" onMouseEnter={() => setOn(i)} onClick={() => setOn(a ? -1 : i)}>
+          <div aria-hidden className={`absolute inset-0 rounded-[16px] bg-[linear-gradient(120deg,#6d3fc0,#3b1f70)] transition-opacity duration-300 ${a ? 'opacity-100' : 'opacity-0'}`} />
+          <Reveal className="relative" >
+            <div style={{ padding: `${v(40, 22)} ${v(40, 16)}` }}>
+              <div className="flex items-baseline justify-between gap-6">
+                <h3 className={`font-sans font-bold leading-[1.2] !tracking-normal ${a ? '!text-white' : '!text-[#241640]'}`} style={{ fontSize: v(44, 22) }}>{title}</h3>
+                <span className={`shrink-0 font-sans font-bold leading-none ${a ? 'text-white/70' : 'text-[#6d3fc0]'}`} style={{ fontSize: v(44, 22) }}>//{String(i + 1).padStart(2, '0')}</span>
+              </div>
+              <p className={`mt-3 max-w-[760px] font-body font-medium leading-[1.3] ${a ? 'text-white/90' : 'text-[#726887]'}`} style={{ fontSize: v(22, 15) }}>{body}</p>
+            </div>
+          </Reveal>
+        </li>
+      ) })}
+    </ol>
+  )
+}
 
 const DIFF = [
   ['One engagement, start to finish', 'The same Finism team carried the work from the first model through to handover. Nothing fell between phases.', c1],
@@ -67,20 +90,24 @@ const DIFF = [
 
 // the delivery model: three tiers hanging from the band
 function Tiers() {
+  const wide = typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px)').matches
   return (
-        <section className="mt-16 rounded-[28px] bg-[#3b1f70] px-6 pb-6 pt-6 lg:rounded-[40px] lg:pt-0" style={{ marginTop: v(157, 64), paddingBottom: v(135, 24) }}>
-          <div className="mx-auto grid max-w-[1520px] gap-4 lg:grid-cols-3 lg:items-start lg:gap-0">
+        <section className="mt-16 overflow-hidden rounded-[28px] bg-[#3b1f70] pr-6 lg:overflow-visible pt-6 lg:rounded-[40px] lg:px-6 lg:pt-0" style={{ marginTop: v(157, 64), paddingBottom: v(135, 24) }}>
+          <div className="mx-auto grid max-w-[1520px] gap-0 lg:grid-cols-3 lg:items-start lg:gap-0">
             {TIERS.map((t, i) => (
-              <Reveal key={t.n} delay={i * 0.08}>
-                <div className={`flex min-h-[260px] flex-col justify-between rounded-[20px] lg:min-h-[var(--h)] lg:rounded-t-none`}
-                  style={{ background: t.bg, '--h': v(t.h, 300), padding: `${v(59, 24)} ${v(33, 22)} ${v(33, 22)}` } as CSSProperties}>
-                  <div>
-                    <p className="font-sans font-bold leading-[1.264]" style={{ fontSize: v(64, 40), ...grad(t.title) }}>{t.n}</p>
-                    <p className="max-w-[410px] font-sans font-bold leading-[1.3]" style={{ fontSize: v(32, 20), color: t.ink }}>{t.sub}</p>
-                  </div>
-                  <p className="mt-10 max-w-[381px] font-body font-medium leading-[1.2]" style={{ fontSize: v(24, 16), color: t.ink }}>{t.body}</p>
-                </div>
-              </Reveal>
+              // each card fills in like a loading bar when the band scrolls in: sideways on phones, downwards on desktop
+              <motion.div key={t.n} initial="off" whileInView="on" viewport={{ once: true, amount: 0.5 }}
+                className="relative flex min-h-[150px] w-[var(--w)] flex-col justify-between lg:w-auto lg:min-h-[var(--h)]"
+                style={{ '--h': v(t.h, 300), '--w': `${Math.round(t.h / 7.6)}%`, padding: `${v(59, 20)} ${v(33, 20)} ${v(33, 20)}` } as CSSProperties}>
+                <motion.div aria-hidden className="absolute inset-0 origin-left rounded-r-[20px] lg:origin-top lg:rounded-[20px] lg:rounded-t-none" style={{ background: t.bg }}
+                  variants={{ off: wide ? { scaleY: 0 } : { scaleX: 0 }, on: wide ? { scaleY: 1 } : { scaleX: 1 } }} transition={{ duration: 0.9, delay: i * 0.18, ease: [0.22, 1, 0.36, 1] }} />
+                <motion.div className="relative" variants={{ off: { opacity: 0 }, on: { opacity: 1 } }} transition={{ duration: 0.5, delay: i * 0.18 + 0.5 }}>
+                  <p className="font-sans font-bold leading-[1.264]" style={{ fontSize: v(64, 34), ...grad(t.title) }}>{t.n}</p>
+                  <p className="max-w-[410px] font-sans font-bold leading-[1.3]" style={{ fontSize: v(32, 18), color: t.ink }}>{t.sub}</p>
+                </motion.div>
+                <motion.p className="relative mt-4 max-w-[381px] font-body font-medium leading-[1.2]" style={{ fontSize: v(24, 15), color: t.ink }}
+                  variants={{ off: { opacity: 0 }, on: { opacity: 1 } }} transition={{ duration: 0.5, delay: i * 0.18 + 0.6 }}>{t.body}</motion.p>
+              </motion.div>
             ))}
           </div>
         </section>
@@ -151,22 +178,12 @@ export function CaseStudy({ content = CASE1, middle, steps = STEPS, stepsIntro =
         {middle ?? <Tiers />}
 
         {/* what Finism delivered: four steps stacked, running off the right edge */}
-        {steps.length > 0 && (<section className="grid gap-10 lg:grid-cols-2 lg:gap-0" style={{ marginTop: v(168, 64) }}>
-          <Reveal className="px-6 lg:pl-[max(24px,calc(50vw-760px))] lg:pr-10">
+        {steps.length > 0 && (<section className={WRAP} style={{ marginTop: v(168, 64) }}>
+          <Reveal className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
             <h2 className={H2} style={{ fontSize: v(48, 28) }}>What Finism <span className="text-purple">delivered.</span></h2>
-            {stepsIntro && <p className="mt-4 max-w-[471px] font-body font-medium leading-[1.2] text-[#726887]" style={{ fontSize: v(24, 16) }}>{stepsIntro}</p>}
+            {stepsIntro && <p className="max-w-[471px] font-body font-medium leading-[1.2] text-[#726887] lg:text-right" style={{ fontSize: v(24, 16) }}>{stepsIntro}</p>}
           </Reveal>
-          <ol className="px-6 lg:pl-[10px] lg:pr-0">
-            {steps.map(([title, body], i) => { const bg = STEPS[i % 4][2]; return (
-              <li key={title} className="relative rounded-[21px] lg:rounded-r-none" style={{ background: bg, marginTop: i ? `-${v(95, 24)}` : 0, boxShadow: i ? STEP_SHADOW : undefined, padding: `${v(37, 22)} ${v(36, 22)} ${i < steps.length - 1 ? `calc(${v(95, 24)} + ${v(40, 22)})` : v(30, 22)}` }}>
-                <Reveal>
-                  <p className="font-sans font-bold leading-[1.264]" style={{ fontSize: v(64, 40), ...grad('linear-gradient(196deg, #fff 33%, #6d3fc0 98%)') }}>{i + 1}</p>
-                  <h3 className="mt-[0.4em] font-sans font-bold leading-[1.264] !tracking-normal !text-white" style={{ fontSize: v(48, 26) }}>{title}</h3>
-                  <p className="mt-2 max-w-[680px] font-body font-medium leading-[1.2] text-white" style={{ fontSize: v(24, 16) }}>{body}</p>
-                </Reveal>
-              </li>
-            ) })}
-          </ol>
+          <Steps steps={steps} />
         </section>)}
 
         {after}
