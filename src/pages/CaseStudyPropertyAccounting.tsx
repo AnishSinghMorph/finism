@@ -92,7 +92,7 @@ const DIFF = [
 function Tiers() {
   const wide = typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px)').matches
   return (
-        <section className="mt-16 overflow-hidden rounded-[28px] bg-[#3b1f70] pr-6 lg:overflow-visible pt-6 lg:rounded-[40px] lg:px-6 lg:pt-0" style={{ marginTop: v(157, 64), paddingBottom: v(135, 24) }}>
+        <section className="mt-16 pr-6 lg:rounded-[40px] lg:bg-[#3b1f70] lg:px-6 lg:pt-0" style={{ marginTop: v(157, 64), paddingBottom: v(135, 24) }}>
           <div className="mx-auto grid max-w-[1520px] gap-0 lg:grid-cols-3 lg:items-start lg:gap-0">
             {TIERS.map((t, i) => (
               // each card fills in like a loading bar when the band scrolls in: sideways on phones, downwards on desktop
