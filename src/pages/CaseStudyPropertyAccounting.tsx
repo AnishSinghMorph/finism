@@ -42,7 +42,7 @@ const TILES: Tile[] = [
 const STORY: [ReactNode, string][] = [
   [<>The <span className="text-purple">opportunity.</span></>, 'A global commercial real estate services firm set out to build a greenfield GCC in Hyderabad for its property accounting operations. The brief ran end to end: design the operating model, build the business case for 300 FTEs, stand up the team, and move the work to India without disrupting client service.'],
   [<>The question behind <span className="text-purple">the numbers.</span></>, 'Property accounting works close to clients and property managers. So the task was not only how many people to hire. It was deciding which work could move to India, which should stay near the client, and in what order to move it.'],
-  [<>A delivery model built <span className="text-purple">around the work.</span></>, 'Property accounting works close to clients and property managers. So the task was not only how many people to hire. It was deciding which work could move to India, which should stay near the client, and in what order to move it.'],
+  [<>A delivery model built <span className="text-purple">around the work.</span></>, 'Finism designed a three-tier delivery model. Work moved to India by process complexity. Language-dependent and client-negotiation roles stayed onshore.'],
 ]
 
 // the three tiers hang from the top of the band, each a little longer than the last
@@ -70,10 +70,10 @@ function Steps({ steps }: { steps: string[][] }) {
           <Reveal className="relative" >
             <div style={{ padding: `${v(40, 22)} ${v(40, 16)}` }}>
               <div className="flex items-baseline justify-between gap-6">
-                <h3 className={`font-sans font-bold leading-[1.2] !tracking-normal ${a ? '!text-white' : '!text-[#241640]'}`} style={{ fontSize: v(44, 22) }}>{title}</h3>
+                <h3 className={`font-sans font-medium leading-[1.2] !tracking-normal ${a ? '!text-white' : '!text-[#241640]'}`} style={{ fontSize: v(36, 20) }}>{title}</h3>
                 <span className={`shrink-0 font-sans font-bold leading-none ${a ? 'text-white/70' : 'text-[#6d3fc0]'}`} style={{ fontSize: v(44, 22) }}>//{String(i + 1).padStart(2, '0')}</span>
               </div>
-              <p className={`mt-3 max-w-[760px] font-body font-medium leading-[1.3] ${a ? 'text-white/90' : 'text-[#726887]'}`} style={{ fontSize: v(22, 15) }}>{body}</p>
+              <p className={`mt-3 max-w-[760px] font-body font-medium leading-[1.3] ${a ? 'text-white/90' : 'text-[#726887]'}`} style={{ fontSize: v(20, 15) }}>{body}</p>
             </div>
           </Reveal>
         </li>
@@ -181,7 +181,7 @@ export function CaseStudy({ content = CASE1, middle, steps = STEPS, stepsIntro =
         {steps.length > 0 && (<section className={WRAP} style={{ marginTop: v(168, 64) }}>
           <Reveal className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
             <h2 className={H2} style={{ fontSize: v(48, 28) }}>What Finism <span className="text-purple">delivered.</span></h2>
-            {stepsIntro && <p className="max-w-[471px] font-body font-medium leading-[1.2] text-[#726887] lg:text-right" style={{ fontSize: v(24, 16) }}>{stepsIntro}</p>}
+            {stepsIntro && <p className="max-w-[471px] font-body font-medium leading-[1.2] text-[#726887] lg:text-right" style={{ fontSize: v(20, 15) }}>{stepsIntro}</p>}
           </Reveal>
           <Steps steps={steps} />
         </section>)}

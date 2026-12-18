@@ -75,4 +75,11 @@ const CASE2: CaseContent = {
   story: [],
 }
 
-export default function CaseStudyRoadmap() { return <CaseStudy content={CASE2} middle={<Gaps />} steps={[]} after={<Impact />} difference={false} /> }
+const STEPS2 = [
+  ['A three-tier governance model', 'Gave every stakeholder a clear forum and a fixed cadence.'],
+  ['Clear decision rights', 'Rebuilt decision rights across all parties to end the overlap that slowed delivery.'],
+  ['A formal service menu', 'Defined services backed by KPIs and SLAs, so the centre runs as a service and not a staffing desk.'],
+  ['Faster, lower-cost hiring', 'Rebalanced hiring toward faster, lower-cost channels and consolidated a fragmented vendor pool.'],
+]
+
+export default function CaseStudyRoadmap() { return <CaseStudy content={CASE2} middle={<Gaps />} steps={STEPS2} stepsIntro="" after={<Impact />} difference={false} /> }
